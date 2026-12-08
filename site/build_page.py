@@ -133,6 +133,14 @@ def gate_text(gates):
         pvt.append(f"closed-loop peaking ≤ {one('cl_peaking_max_pvt_dB'):g} dB")
     if "CMRR_dB" in g:
         parts.append(f"CMRR ≥ {one('CMRR_dB'):g} dB")
+    if "abs_iin_A" in g:
+        parts.append(f"|<i>I</i><sub>in,DC</sub>| ≤ {si(one('abs_iin_A'), 'A')}")
+    if "settled_pvt" in g:
+        pvt.append("settles within ±2 % (±50 mV &amp; ±200 mV, 4 cycles)")
+    if "cm_err_max_pvt_V" in g:
+        pvt.append(f"|<i>V</i><sub>cm,out</sub> − 0.9 V| ≤ {si(one('cm_err_max_pvt_V'), 'V')}")
+    if "T_settle_s" in g:
+        parts.append(f"settling time ≤ {si(one('T_settle_s'), 's')}")
     if "resolved_pvt" in g:
         pvt += ["resolves", f"resets to within {si(one('reset_max_pvt_V'), 'V')}"]
     if "offset_3sigma_V" in g:
@@ -175,7 +183,8 @@ def gate_text(gates):
     return out[0].upper() + out[1:]
 
 
-AMP_TB = "1.8 V supply, 1 µA into IB, 0.9 V through 50 Ω on INP, 1 GH / 1 F DC loop OUT→INN, 2 pF load, plus CMRR bench"
+AMP_TB = "1.8 V supply, 1 µA into IB, 0.9 V through 50 Ω on INP (metered), 1 GH / 1 F DC loop OUT→INN, 2 pF load, plus CMRR bench"
+AMP_CLK_TB = "1.8 V supply, 100 MHz CLK through 50 Ω, differential SC ×2 stage (CS=200 fF, CF=100 fF, CL=200 fF), inputs & VCM through 50 Ω (all 5 sources metered)"
 COMP_TB = "1.8 V supply, 500 MHz clock through 50 Ω, inputs 0.9 V ± 0.5 mV through 1 kΩ, 5 fF on each output"
 PD_TB = "1.8 V supply, 50 MHz reference through 50 Ω, 50 MHz VCO sine 0.9 ± 0.3 V through 1 kΩ, OUT at 0.9 V through 50 Ω, 10 µA from IB"
 VCO_TB = "1.8 V supply, 0.9 V through 50 Ω on VCTRL, 10 fF load on OUT; ideal inductors (0.2–20 nH) get Q = 10 at 2.1 GHz"
@@ -187,6 +196,13 @@ AMP_M = [
     (FU, lambda r: si(r["fu_Hz"], "Hz")),
     ("Phase margin", lambda r: f"{r['PM_deg']:.0f}°"),
     ("Worst PVT", lambda r: f"{db(r['A0_min_pvt_dB'])}, {r['PM_min_pvt_deg']:.0f}°, {si(r['fu_min_pvt_Hz'], 'Hz')}"),
+]
+AMP_CLK_M = [
+    ("Settling time (±2 %)", lambda r: si(r["T_settle_s"], "s")),
+    ("Energy (worst cycle)", lambda r: si(r["E_J"], "J")),
+    ("Input noise", lambda r: si(r["vn_in_rms_V"], "V") + " rms"),
+    ("Settling error", lambda r: f"{r['err_rel'] * 100:.2f} %"),
+    ("Output CM error", lambda r: si(r["cm_err_V"], "V")),
 ]
 COMP_M = [
     ("Delay at 1 mV", lambda r: si(r["delay_s"], "s")),
@@ -225,12 +241,18 @@ PREVIOUS = {
 }
 
 QUESTIONS = [
-    ("Q1", f'Amplifier structure that maximises <span class="m">{FU}/<i>P</i></span>', "amp", "amp_sky130", AMP_TB,
+    ("Q1", f'Continuous-time amplifier that maximises <span class="m">{FU}/<i>P</i></span>', "amp", "amp_sky130", AMP_TB,
      "Current-reuse OTA: stacked PMOS and NMOS input pairs sharing one bias current", ".ac .noise · CMRR · PVT",
      ("fu_per_P_Hz_per_W", lambda v: f"{v / 1e12:.3g} MHz/µW"), AMP_M),
-    ("Q2", 'Amplifier structure that minimises <span class="m"><i>S</i><sub>in</sub>·<i>P</i></span>', "amp", "amp_sky130", AMP_TB,
+    ("Q1c", 'Clocked / dynamic amplifier that minimises <span class="m"><i>T</i><sub>settle</sub>·<i>E</i>/cycle</span>', "amp_clk", "amp_clk_sky130", AMP_CLK_TB,
+     "Clock-gated differential current-reuse OTA with resistive CMFB in a 100 MHz SC ×2 stage", ".tran (4 cycles) · PVT · LPTV",
+     ("TsE_sJ", TDE), AMP_CLK_M),
+    ("Q2", 'Continuous-time amplifier that minimises <span class="m"><i>S</i><sub>in</sub>·<i>P</i></span>', "amp", "amp_sky130", AMP_TB,
      "Current-reuse OTA: band-averaged input-referred noise PSD (1 MHz to πf_u/2) × power", ".ac .noise · CMRR · PVT",
      ("S_in_P_V2W_per_Hz", fmt_sin_p), [("Input noise", lambda r: si(r["vn_rms_V"], "V") + " rms")] + AMP_M[:3]),
+    ("Q2c", 'Clocked / dynamic amplifier that minimises <span class="m"><i>v</i><sub>n,rms</sub><sup>2</sup>·<i>E</i>/cycle</span>', "amp_clk", "amp_clk_sky130", AMP_CLK_TB,
+     "Clock-gated differential current-reuse OTA with resistive CMFB in a 100 MHz SC ×2 stage", ".tran + LPTV noise · PVT",
+     ("v2E_V2J", V2E), AMP_CLK_M),
     ("Q3", 'Comparator structure that minimises <span class="m"><i>T</i><sub>delay</sub>·<i>E</i>/conv</span>', "comp", "comp_sky130", COMP_TB,
      "StrongARM latch sized for delay × energy", ".tran · PVT · MC", ("TdE_sJ", TDE), COMP_M),
     ("Q4", 'Comparator structure that minimises <span class="m"><i>v</i><sub>n,rms</sub><sup>2</sup>·<i>E</i>/conv</span>', "comp", "comp_sky130", COMP_TB,
@@ -249,16 +271,20 @@ QUESTIONS = [
      ("TC_worst_corners_ppm_per_C", lambda v: f"{v:.1f} ppm/°C"), OSC_M),
 ]
 
-CIRCUIT = {"Q1": "Amplifier", "Q2": "Amplifier", "Q3": "Comparator", "Q4": "Comparator", "Q5": "PLL phase detector",
+CIRCUIT = {"Q1": "CT Amplifier", "Q1c": "Clocked Amplifier", "Q2": "CT Amplifier", "Q2c": "Clocked Amplifier",
+           "Q3": "Comparator", "Q4": "Comparator", "Q5": "PLL phase detector",
            "Q6": "VCO", "Q7": "VCO", "Q8": "On-chip oscillator"}
 GOAL = {"Q1": f'max <span class="m">{FU}/<i>P</i></span>',
+        "Q1c": 'min <span class="m"><i>T</i><sub>settle</sub>·<i>E</i></span>',
         "Q2": 'min <span class="m"><i>S</i><sub>in</sub>·<i>P</i></span>',
+        "Q2c": 'min <span class="m"><i>v</i><sub>n,rms</sub><sup>2</sup>·<i>E</i></span>',
         "Q3": 'min <span class="m"><i>T</i><sub>delay</sub>·<i>E</i></span>',
         "Q4": 'min <span class="m"><i>v</i><sub>n,rms</sub><sup>2</sup>·<i>E</i></span>',
         "Q5": 'min <span class="m"><i>t</i><sub>rms</sub><sup>2</sup>·<i>P</i></span>',
         "Q6": "min VCO FoM", "Q7": "min worst-corner 1/<i>f</i><sup>3</sup> FoM",
         "Q8": 'min worst-corner <span class="m">Δ<i>f</i>/<i>T</i><sub>range</sub></span>'}
-STRUCT = {"Q1": "current-reuse OTA", "Q2": "current-reuse OTA", "Q3": "StrongARM (T·E sizing)",
+STRUCT = {"Q1": "current-reuse OTA", "Q1c": "clock-gated diff. CR-OTA", "Q2": "current-reuse OTA",
+          "Q2c": "clock-gated diff. CR-OTA", "Q3": "StrongARM (T·E sizing)",
           "Q4": "StrongARM (v²·E sizing)", "Q5": "sampling PD", "Q6": "LC VCO, resistor tail",
           "Q7": "LC VCO, resistor tail", "Q8": "TC-compensated RC relaxation osc."}
 
@@ -267,9 +293,15 @@ FACTORS = {
     "Q1": [(f"{FU}", "", "unity-gain frequency into 2 pF", lambda r: U("Hz")(r["fu_Hz"])),
            (I("P"), "÷", "total power, bias included", lambda r: U("W")(r["P_W"])),
            (f"{FU}/{I('P')}", "=", "", lambda r: f"{r['fu_per_P_Hz_per_W'] / 1e12:.3g} MHz/µW")],
+    "Q1c": [(f"{I('T')}<sub>settle</sub>", "", "worst ±2 % settling time (±50 mV & ±200 mV)", lambda r: U("s")(r["T_settle_s"])),
+            (I("E"), "×", "worst-cycle energy (all 5 external sources)", lambda r: U("J")(r["E_J"])),
+            (f"{I('T')}<sub>settle</sub>·{I('E')}", "=", "", lambda r: TDE(r["TsE_sJ"]))],
     "Q2": [(f"{I('S')}<sub>in</sub>", "", f"band-avg. input noise PSD, 1 MHz to π{FU}/2", fmt_sin_rms),
-           (I("P"), "×", "total power, bias included", lambda r: U("W")(r["P_W"])),
+           (I("P"), "×", "total power, bias & input included", lambda r: U("W")(r["P_W"])),
            (f"{I('S')}<sub>in</sub>·{I('P')}", "=", "proportional to PEF = NEF²·VDD", lambda r: fmt_sin_p(r["S_in_P_V2W_per_Hz"]))],
+    "Q2c": [(f"{I('v')}<sub>n,rms</sub><sup>2</sup>", "", "LPTV sampled input noise (10 kHz to 50 MHz)", lambda r: U("V", square=True)(r["vn_in_rms_V"])),
+            (I("E"), "×", "worst-cycle energy (all 5 external sources)", lambda r: U("J")(r["E_J"])),
+            (f"{I('v')}<sub>n,rms</sub><sup>2</sup>·{I('E')}", "=", "", lambda r: V2E(r["v2E_V2J"]))],
     "Q3": [(f"{I('T')}<sub>delay</sub>", "", "delay at a 1 mV input", lambda r: U("s")(r["delay_s"])),
            (I("E"), "×", "energy per decision (VDD + CLK + inputs)", lambda r: U("J")(r["E_J"])),
            (f"{I('T')}<sub>delay</sub>·{I('E')}", "=", "", lambda r: TDE(r["TdE_sJ"]))],
@@ -458,10 +490,10 @@ def main():
   <header>
     <h1>Analog and Mixed-Signal Circuit Design Grand Challenges</h1>
     <p class="lede">Open-ended, fundamental problems in analog and mixed-signal circuit design. Each runnable question fixes a testbench around a black-box DUT; only the box is designed. The baseline is the best verified structure so far and scores 0; score is log<sub>10</sub> of the improvement over it. Everything runs on open tools: SKY130 with ngspice.</p>
-    <p class="byline">Questions Q1–Q8 authored by <strong>Taekwang Jang</strong> (ETH Zurich).</p>
+    <p class="byline">Questions Q1–Q8 (including clocked amplifier variants Q1c, Q2c) authored by <strong>Taekwang Jang</strong> (ETH Zurich).</p>
   </header>
   <div class="bar">
-    <nav><a href="#questions">Runnable challenges (Q1–Q8)</a><a href="#open">Open questions (Q9–Q15)</a><a href="#methods">Methods</a></nav>
+    <nav><a href="#questions">Runnable challenges (Q1–Q8, Q1c–Q2c)</a><a href="#open">Open questions (Q9–Q15)</a><a href="#methods">Methods</a></nav>
   </div>
 
   <h2 class="sec" id="questions">Runnable challenges<small>fixed testbench, best-known baseline and scorer · SKY130, ngspice</small></h2>

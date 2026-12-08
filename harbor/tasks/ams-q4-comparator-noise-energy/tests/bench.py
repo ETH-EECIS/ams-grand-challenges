@@ -99,8 +99,10 @@ X1 0 inp inn out ib DUT
 """
 
 AMP_AC = """op
-let pw = -i(v1)*1.8
+let pw = -i(v1)*1.8 - i(vin)*0.9
+let iin = abs(i(vin))
 print pw
+print iin
 ac dec 40 1 10g
 let mag = mag(v(out))
 let ph = ph(v(out))
@@ -150,6 +152,7 @@ def measure_amp(dut_text, fast=False):
     decks = [Bench(AMP_TB).deck(dut_text, ctrl), Bench(AMP_CM_TB).deck(dut_text, AMP_CM_AC)]
     (log, out), (cm_log, cm_out) = pmap(decks, workers=2)
     P = printed(log, "pw")
+    iin = printed(log, "iin")
     a0, fu, pm, cl_peak = amp_ac(out, log)
     cm = need(cm_out, "cm", cm_log)
     acm_dB = 20 * math.log10(max(float(cm["mag"][0]), 1e-30))
@@ -174,6 +177,7 @@ def measure_amp(dut_text, fast=False):
         cl_peak_max = worst((r[3] for r in pvt), max)
     return {
         "P_W": P,
+        "abs_iin_A": iin,
         "A0_dB": a0,
         "Acm_dB": acm_dB,
         "CMRR_dB": cmrr_dB,
@@ -190,6 +194,205 @@ def measure_amp(dut_text, fast=False):
         "PM_min_pvt_deg": pm_min,
         "cl_peaking_max_pvt_dB": cl_peak_max,
     }
+
+
+# ---- Q1c, Q2c: clocked / dynamic amplifier (100 MHz SC x2) --------------------------------
+
+AMP_CLK_TB = """* AMP_CLK testbench (fixed): 1.8 V, 100 MHz CLK through 50 Ohm, differential SC x2 stage (CS=200f, CF=100f, CL=200f), inputs and VCM through 50 Ohm
+.lib %LIB% tt
+.temp %TEMP%
+.global vdd
+.model SWMOD sw(vt=0.9 vh=0.0 ron=20 roff=1g)
+%DUT%
+V1 vdd 0 1.8
+VCLK ck 0 PULSE(0 1.8 5n 50p 50p 4.95n 10n)
+RCK ck clk 50
+VINP sp 0 %VINP%
+RINP sp vinp 50
+VINN sn 0 %VINN%
+RINN sn vinn 50
+VCM scm 0 0.9
+RCM scm vcm 50
+* Phase 1 (CLK low): sample VINN->CSP (to inp) and VINP->CSN (to inn), reset inp/inn/CF to VCM
+S1P bs_p vinn vdd ck SWMOD
+S1N bs_n vinp vdd ck SWMOD
+S1IP inp vcm vdd ck SWMOD
+S1IN inn vcm vdd ck SWMOD
+S1FP bf_p vcm vdd ck SWMOD
+S1FN bf_n vcm vdd ck SWMOD
+* Phase 2 (CLK high): connect CS bottom plates to VCM, close negative feedback CF from OUTN->inp and OUTP->inn
+S2P bs_p vcm ck 0 SWMOD
+S2N bs_n vcm ck 0 SWMOD
+S2FP bf_p outn ck 0 SWMOD
+S2FN bf_n outp ck 0 SWMOD
+CSP bs_p inp 200f
+CSN bs_n inn 200f
+CFP bf_p inp 100f
+CFN bf_n inn 100f
+CLP outp 0 200f
+CLN outn 0 200f
+X1 0 clk inp inn outp outn DUT
+.control
+%CONTROL%
+.endc
+.end
+"""
+F_CLK_AMP = 100e6
+AMP_CLK_GAIN = 2.0
+AMP_CLK_TOL = 0.02  # +-2 % settling accuracy against fixed ideal target G * dv
+AMP_CLK_DVS = (0.05, -0.05, 0.20, -0.20)  # dual-amplitude & dual-polarity (blocks clipped-comparator hacks)
+AMP_CLK_CYCLES = (10.0e-9, 20.0e-9, 30.0e-9, 40.0e-9)  # 4 steady-state cycles (cycles 2..5)
+
+
+def amp_clk_bench(dv, temp=27.0):
+    return Bench(
+        AMP_CLK_TB.replace("%VINP%", f"{0.9 + dv / 2:.10f}").replace("%VINN%", f"{0.9 - dv / 2:.10f}"),
+        temp=temp,
+    )
+
+
+def amp_clk_settling(dut_text, dvs=AMP_CLK_DVS, pvt=(("tt", 27),)):
+    """Per PVT point, 4 consecutive 100 MHz cycles (10 ns..50 ns) at dual amplitudes (+-50 mV, +-200 mV):
+    worst settling time to +-2 % of fixed target 2*dv, worst single-cycle total energy (all 5 external
+    sources metered), worst settling error at end of amplify phase, and worst output common-mode error."""
+    ctrl = "tran 5p 50n 0 10p\nwrdata m.dat v(outp) v(outn) v(ck) i(v1) i(vclk) i(vinp) i(vinn) i(vcm)"
+    res = pmap([amp_clk_bench(dv, t).deck(dut_text, ctrl, corner=c) for c, t in pvt for dv in dvs])
+    rows = []
+    ndv = len(dvs)
+    for i, (c, t) in enumerate(pvt):
+        per = []
+        for k, dv in enumerate(dvs):
+            log, out = res[ndv * i + k]
+            if "m" not in out:
+                per.append({"T_settle_s": NAN, "E_J": NAN, "err_rel": NAN, "cm_err_V": NAN, "settled": False})
+                continue
+            m = out["m"]
+            tt = m["time"]
+            vd = m["v(outp)"] - m["v(outn)"]
+            vcm_out = 0.5 * (m["v(outp)"] + m["v(outn)"])
+            vp, vn = 0.9 + dv / 2, 0.9 - dv / 2
+            v_target = AMP_CLK_GAIN * dv
+            tol_v = AMP_CLK_TOL * abs(v_target)
+            t_sets, cyc_e, errs, cms, ok_all = [], [], [], [], True
+            for tc in AMP_CLK_CYCLES:
+                tr = tc + 5.025e-9
+                t_samp = tc + 9.95e-9
+                t1 = tc + 10.0e-9
+                sel = (tt >= tr) & (tt <= t_samp)
+                ts, vds = tt[sel], vd[sel]
+                err_end = abs(at(tt, vd, t_samp) - v_target) / abs(v_target)
+                errs.append(err_end)
+                cms.append(abs(at(tt, vcm_out, t_samp) - 0.9))
+                outside = np.where(np.abs(vds - v_target) > tol_v)[0]
+                if err_end > AMP_CLK_TOL or len(ts) == 0:
+                    ok_all = False
+                    t_sets.append(NAN)
+                elif len(outside) == 0:
+                    t_sets.append(0.0)
+                else:
+                    last_out = int(outside[-1])
+                    if last_out >= len(ts) - 1:
+                        ok_all = False
+                        t_sets.append(NAN)
+                    else:
+                        t_sets.append(float(ts[last_out + 1] - tr))
+                cyc_e.append(
+                    VDD * integral(tt, -m["i(v1)"], tc, t1)
+                    + integral(tt, -m["v(ck)"] * m["i(vclk)"], tc, t1)
+                    + vp * integral(tt, -m["i(vinp)"], tc, t1)
+                    + vn * integral(tt, -m["i(vinn)"], tc, t1)
+                    + 0.9 * integral(tt, -m["i(vcm)"], tc, t1)
+                )
+            per.append(
+                {
+                    "T_settle_s": worst(t_sets, max),
+                    "E_J": worst(cyc_e, max),
+                    "err_rel": worst(errs, max),
+                    "cm_err_V": worst(cms, max),
+                    "settled": ok_all,
+                }
+            )
+        rows.append(
+            {
+                "corner": c,
+                "temp": t,
+                "T_settle_s": worst((p["T_settle_s"] for p in per), max),
+                "E_J": worst((p["E_J"] for p in per), max),
+                "err_rel": worst((p["err_rel"] for p in per), max),
+                "cm_err_V": worst((p["cm_err_V"] for p in per), max),
+                "settled": all(p["settled"] for p in per),
+            }
+        )
+    return rows
+
+
+def amp_clk_noise(dut_text, ntau=72, delta=1e-3, q=5e-18):
+    """Input-referred sampled noise at the end of cycle 2's amplify phase (t_samp = 19.95 ns):
+    white noise of one cycle plus flicker noise integrated from F_LO (10 kHz) to f_clk/2 (50 MHz)."""
+    dut = Dut(dut_text)
+    tr, t_samp = 15.025e-9, 19.95e-9
+    pre = TIGHT + "\n"
+    tran = pre + "tran 5p 20.1n 0 10p"
+    ctl = tran + "\nwrdata m.dat v(outp) v(outn)"
+    res = pmap([amp_clk_bench(s * delta).deck(dut_text, ctl) for s in (1, -1)])
+    vd_end = []
+    for log, out in res:
+        m = need(out, "m", log)
+        vd_end.append(at(m["time"], m["v(outp)"] - m["v(outn)"], t_samp))
+    gain = (vd_end[0] - vd_end[1]) / (2 * delta)
+    if not (np.isfinite(gain) and abs(gain) > 0.5):
+        raise RuntimeError(f"clocked amplifier closed-loop gain too small at sample time: {gain}")
+    n_pre = max(16, ntau // 4)
+    n_eval = ntau - n_pre
+    taus = np.concatenate(
+        [
+            np.linspace(tr - 0.50e-9, tr, n_pre, endpoint=False),
+            np.linspace(tr, t_samp - 5e-12, n_eval),
+        ]
+    )
+
+    def y(o):
+        m = o["m"]
+        return at(m["time"], m["v(outp)"] - m["v(outn)"], t_samp)
+
+    r = lptv(amp_clk_bench(0.0), dut, tran, taus, ctl, y, q=q)
+    beta = np.array([trapz(r["h"][j] * np.sqrt(r["K"][j]), taus) for j in range(len(r["devices"]))])
+    fl = beta**2 * math.log(F_CLK_AMP / 2 / F_LO)
+    white, flick = r["var"] / gain**2, float(fl.sum()) / gain**2
+    tot = white + flick
+    share = {n: float((c + f) / gain**2 / tot) for n, c, f in zip(r["devices"], r["contrib"], fl)}
+    return {
+        "gain_cl": float(gain),
+        "vn_in_rms_V": math.sqrt(tot),
+        "vn_white_V": math.sqrt(white),
+        "vn_flicker_V": math.sqrt(flick),
+        "share": share,
+    }
+
+
+def measure_amp_clk(dut_text, fast=False):
+    tt = amp_clk_settling(dut_text)[0]
+    r = {
+        "T_settle_s": tt["T_settle_s"],
+        "E_J": tt["E_J"],
+        "TsE_sJ": tt["T_settle_s"] * tt["E_J"],
+        "err_rel": tt["err_rel"],
+        "cm_err_V": tt["cm_err_V"],
+        "settled": tt["settled"],
+    }
+    if fast:
+        r.update(settled_pvt=None, err_max_pvt=NAN, cm_err_max_pvt_V=NAN, vn_in_rms_V=NAN, v2E_V2J=NAN)
+        return r
+    pvt = amp_clk_settling(dut_text, pvt=PVT)
+    r.update(
+        settled_pvt=all(x["settled"] for x in pvt),
+        err_max_pvt=worst((x["err_rel"] for x in pvt), max),
+        cm_err_max_pvt_V=worst((x["cm_err_V"] for x in pvt), max),
+        T_settle_max_pvt_s=worst((x["T_settle_s"] for x in pvt), max),
+    )
+    r.update(amp_clk_noise(dut_text))
+    r["v2E_V2J"] = r["vn_in_rms_V"] ** 2 * r["E_J"]
+    return r
 
 
 # ---- Q3, Q4: comparator --------------------------------------------------------------------
@@ -246,20 +449,21 @@ def comp_timing(dut_text, dv=1e-3, pvt=(("tt", 27),)):
             tt, vd = m["time"], m["v(outp)"] - m["v(outn)"]
             vp = 0.9 + sgn * dv / 2
             vn = 0.9 - sgn * dv / 2
-            delays, resets, ok_all = [], [], True
+            delays, resets, cyc_e, ok_all = [], [], [], True
             for tc in COMP_CYCLES:
                 tr = tc + 0.01e-9
+                t1 = tc + 2.0e-9
                 tdec = first_cross_after(tt, sgn * vd, VDD / 2, tr)
                 delays.append(tdec - tr)
                 resets.append(abs(at(tt, vd, tc + 1.99e-9)))
                 if not (np.isfinite(tdec) and tdec < tc + 1.01e-9):
                     ok_all = False
-            e_tot = (
-                VDD * integral(tt, -m["i(v1)"], t_start, t_end)
-                + integral(tt, -m["v(ck)"] * m["i(vclk)"], t_start, t_end)
-                + vp * integral(tt, -m["i(vinp)"], t_start, t_end)
-                + vn * integral(tt, -m["i(vinn)"], t_start, t_end)
-            )
+                cyc_e.append(
+                    VDD * integral(tt, -m["i(v1)"], tc, t1)
+                    + integral(tt, -m["v(ck)"] * m["i(vclk)"], tc, t1)
+                    + vp * integral(tt, -m["i(vinp)"], tc, t1)
+                    + vn * integral(tt, -m["i(vinn)"], tc, t1)
+                )
             w = (tt >= t_start) & (tt <= t_end)
             kick = max(
                 np.abs(m["v(inp)"][w] - vp).max(),
@@ -268,7 +472,7 @@ def comp_timing(dut_text, dv=1e-3, pvt=(("tt", 27),)):
             per.append(
                 {
                     "delay_s": worst(delays, max),
-                    "E_J": e_tot / n_cyc,
+                    "E_J": worst(cyc_e, max),
                     "reset_V": worst(resets, max),
                     "kick_V": float(kick),
                     "resolved": ok_all,

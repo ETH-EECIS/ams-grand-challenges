@@ -3,7 +3,7 @@ artifacts = ["/app/dut.sp"]
 
 [task]
 name = "ams-grand-challenges/ams-q1-amplifier-fu-per-power"
-description = "Amplifier structure that maximises unity-gain frequency per power (SKY130, ngspice; open-ended continuous-reward challenge)."
+description = "Continuous-time amplifier structure that maximises unity-gain frequency per power (SKY130, ngspice; open-ended continuous-reward challenge)."
 authors = [{ name = "Taekwang Jang" }]
 
 [metadata]

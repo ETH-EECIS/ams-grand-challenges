@@ -3,7 +3,7 @@ artifacts = ["/app/dut.sp"]
 
 [task]
 name = "ams-grand-challenges/ams-q2-amplifier-noise-power"
-description = "Amplifier structure that minimises band-averaged noise PSD x power (SKY130, ngspice; open-ended continuous-reward challenge)."
+description = "Continuous-time amplifier structure that minimises band-averaged noise PSD x power (SKY130, ngspice; open-ended continuous-reward challenge)."
 authors = [{ name = "Taekwang Jang" }]
 
 [metadata]

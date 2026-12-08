@@ -30,7 +30,7 @@ import topo  # noqa: E402
 
 def test_baselines_and_mutants():
     tasks = sorted((ROOT / "harbor/tasks").iterdir())
-    assert len(tasks) == 8, f"expected 8 Harbor tasks, got {len(tasks)}"
+    assert len(tasks) == 10, f"expected 10 Harbor tasks (Q1-Q8 + Q1c/Q2c), got {len(tasks)}"
     for tdir in tasks:
         (spec_file,) = tdir.glob("tests/task-*/task.json")
         spec = json.loads(spec_file.read_text())
@@ -55,7 +55,7 @@ def test_baselines_and_mutants():
                     raise AssertionError(f"{q}: legality mutant {m.name} unexpectedly passed check.py!")
         for alt in sorted((tdir / "tests/alts").glob("*.sp")):
             check.check_file(alt, q)
-    print("PASS: all 8 baselines & textbook alts pass check.py; all 58 cheat mutants rejected; all 8 electrical mutants legal.")
+    print("PASS: all 10 baselines & textbook alts pass check.py; all 72 cheat mutants rejected; all 10 electrical mutants legal.")
 
 
 def test_task_toml_policy():
@@ -89,10 +89,14 @@ def test_topo_and_score():
     import ngs
 
     base = json.loads((ROOT / "sim/out/baseline.json").read_text())
-    r_q2 = dict(base["Q2"], CMRR_dB=50.0, cl_peaking_max_pvt_dB=0.5)
+    r_q2 = dict(base["Q2"], CMRR_dB=50.0, cl_peaking_max_pvt_dB=0.5, abs_iin_A=1e-9)
     assert score.score("Q2", r_q2, base["Q2"])["score"] == 0.0
     assert score.score("Q2", dict(r_q2, CMRR_dB=5.0), base["Q2"])["pass"] is False
+    assert score.score("Q2", dict(r_q2, abs_iin_A=5e-4), base["Q2"])["pass"] is False
     assert score.score("Q1", dict(r_q2, cl_peaking_max_pvt_dB=5.0), base["Q1"])["pass"] is False
+    assert score.score("Q1c", base["Q1c"], base["Q1c"])["score"] == 0.0
+    assert score.score("Q2c", base["Q2c"], base["Q2c"])["score"] == 0.0
+    assert score.score("Q1c", dict(base["Q1c"], settled_pvt=False), base["Q1c"])["pass"] is False
 
     # Q5 saturated bang-bang PD linearity gate
     r_q5 = dict(base["Q5"], linearity_err=0.01, lock_err=0.001)
@@ -122,7 +126,7 @@ def test_topo_and_score():
 def test_site():
     html = (ROOT / "site/index.html").read_text()
     refs = sorted(set(re.findall(r'(?:src|href)="(canvas/[^"#?]+)"', html)))
-    assert len(refs) == 10, f"expected 10 SKY130 SVG refs (5 benches x 2), got {len(refs)}"
+    assert len(refs) == 12, f"expected 12 SKY130 SVG refs (6 benches x 2), got {len(refs)}"
     for r in refs:
         assert (ROOT / "site" / r).is_file(), f"missing linked SVG: site/{r}"
     assert "Design challenges" not in html and "floating-inverter-amplifier" not in html.lower()

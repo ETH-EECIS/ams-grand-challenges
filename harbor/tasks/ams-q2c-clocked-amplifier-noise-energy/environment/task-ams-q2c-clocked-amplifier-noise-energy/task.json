@@ -1,0 +1,23 @@
+{
+ "task": "ams-q2c-clocked-amplifier-noise-energy",
+ "question": "Q2c",
+ "baseline": {
+  "T_settle_s": 2.5e-09,
+  "E_J": 2e-12,
+  "TsE_sJ": 5e-21,
+  "err_rel": 0.015,
+  "cm_err_V": 0.05,
+  "settled": true,
+  "settled_pvt": true,
+  "err_max_pvt": 0.019,
+  "cm_err_max_pvt_V": 0.08,
+  "T_settle_max_pvt_s": 3.8e-09,
+  "gain_cl": 1.98,
+  "vn_in_rms_V": 0.00035,
+  "vn_white_V": 0.00034,
+  "vn_flicker_V": 8e-05,
+  "v2E_V2J": 2.45e-19,
+  "pending_server_measurement": true,
+  "dut": "dut/amp_clk_cr.sp"
+ }
+}

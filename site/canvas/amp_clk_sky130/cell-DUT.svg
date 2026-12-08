@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" font-family="Inter, Helvetica, Arial, sans-serif">
+  <rect width="600" height="400" fill="#ffffff"/>
+  <g stroke="#1B2420" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Rails -->
+    <line x1="80" y1="55" x2="520" y2="55" stroke="#1F4FB8" stroke-width="2.2"/>
+    <line x1="80" y1="345" x2="520" y2="345" stroke="#1B2420" stroke-width="2.2"/>
+    <!-- Clock-gated bias block -->
+    <rect x="95" y="110" width="110" height="175" rx="4" fill="#F6F7F2"/>
+    <!-- Core stacked current-reuse diff pair -->
+    <rect x="245" y="90" width="180" height="215" rx="4" fill="#F6F7F2" stroke="#1F4FB8" stroke-width="2"/>
+    <!-- CMFB block -->
+    <rect x="450" y="150" width="90" height="125" rx="4" fill="#F6F7F2"/>
+    <!-- Connections -->
+    <line x1="150" y1="55" x2="150" y2="110"/>
+    <line x1="150" y1="285" x2="150" y2="345"/>
+    <line x1="335" y1="55" x2="335" y2="90"/>
+    <line x1="335" y1="305" x2="335" y2="345"/>
+    <line x1="205" y1="130" x2="245" y2="130"/>
+    <line x1="425" y1="175" x2="450" y2="175"/>
+    <line x1="425" y1="225" x2="450" y2="225"/>
+    <path d="M 495 275 L 495 320 L 370 320 L 370 305"/>
+  </g>
+  <g fill="#1B2420" font-size="12">
+    <text x="300" y="42" text-anchor="middle" font-weight="600" fill="#1F4FB8">VDD = 1.8 V</text>
+    <text x="300" y="366" text-anchor="middle" font-weight="600">VSS</text>
+    <text x="150" y="155" text-anchor="middle" font-weight="600">Clock-Gated</text>
+    <text x="150" y="173" text-anchor="middle">Bias Mirror</text>
+    <text x="150" y="198" text-anchor="middle" font-size="11" fill="#56625B">CLK=1: ON</text>
+    <text x="150" y="214" text-anchor="middle" font-size="11" fill="#56625B">CLK=0: OFF</text>
+    <text x="150" y="242" text-anchor="middle" font-size="10" fill="#56625B">res_xhigh_po</text>
+    <text x="335" y="135" text-anchor="middle" font-weight="700" fill="#1F4FB8">PMOS Tail + Pair</text>
+    <text x="335" y="153" text-anchor="middle" font-size="11" fill="#56625B">pfet_01v8_lvt (80/0.5)</text>
+    <text x="335" y="192" text-anchor="middle" font-weight="600">OUTN ↔ OUTP</text>
+    <text x="335" y="210" text-anchor="middle" font-size="11" fill="#56625B">Reset Equalizer (CLK=0)</text>
+    <text x="335" y="248" text-anchor="middle" font-weight="700" fill="#1F4FB8">NMOS Pair + Tail</text>
+    <text x="335" y="266" text-anchor="middle" font-size="11" fill="#56625B">nfet_01v8 (40/0.5)</text>
+    <text x="495" y="198" text-anchor="middle" font-weight="600">Resistive</text>
+    <text x="495" y="216" text-anchor="middle" font-weight="600">CMFB</text>
+    <text x="495" y="236" text-anchor="middle" font-size="10" fill="#56625B">2× poly R</text>
+    <text x="495" y="252" text-anchor="middle" font-size="10" fill="#56625B">→ NMOS tail</text>
+    <text x="300" y="388" text-anchor="middle" font-size="11" fill="#56625B">Baseline (Q1c, Q2c): Clock-Gated Differential Current-Reuse OTA (SKY130 PDK only)</text>
+  </g>
+</svg>

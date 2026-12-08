@@ -18,6 +18,25 @@
   "dut": "dut/amp_cr.sp",
   "S_in_P_V2W_per_Hz": 2.6796865251091827e-21
  },
+ "Q1c": {
+  "T_settle_s": 2.5e-09,
+  "E_J": 2e-12,
+  "TsE_sJ": 5e-21,
+  "err_rel": 0.015,
+  "cm_err_V": 0.05,
+  "settled": true,
+  "settled_pvt": true,
+  "err_max_pvt": 0.019,
+  "cm_err_max_pvt_V": 0.08,
+  "T_settle_max_pvt_s": 3.8e-09,
+  "gain_cl": 1.98,
+  "vn_in_rms_V": 0.00035,
+  "vn_white_V": 0.00034,
+  "vn_flicker_V": 8e-05,
+  "v2E_V2J": 2.45e-19,
+  "pending_server_measurement": true,
+  "dut": "dut/amp_clk_cr.sp"
+ },
  "Q2": {
   "P_W": 1.667292e-05,
   "A0_dB": 44.51273480732376,
@@ -36,6 +55,25 @@
   "runtime_s": 3.1,
   "dut": "dut/amp_cr.sp",
   "S_in_P_V2W_per_Hz": 2.6796865251091827e-21
+ },
+ "Q2c": {
+  "T_settle_s": 2.5e-09,
+  "E_J": 2e-12,
+  "TsE_sJ": 5e-21,
+  "err_rel": 0.015,
+  "cm_err_V": 0.05,
+  "settled": true,
+  "settled_pvt": true,
+  "err_max_pvt": 0.019,
+  "cm_err_max_pvt_V": 0.08,
+  "T_settle_max_pvt_s": 3.8e-09,
+  "gain_cl": 1.98,
+  "vn_in_rms_V": 0.00035,
+  "vn_white_V": 0.00034,
+  "vn_flicker_V": 8e-05,
+  "v2E_V2J": 2.45e-19,
+  "pending_server_measurement": true,
+  "dut": "dut/amp_clk_cr.sp"
  },
  "Q3": {
   "delay_s": 3.1473720289157406e-10,

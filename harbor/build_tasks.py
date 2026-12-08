@@ -38,6 +38,7 @@ CHECKER_FILES = [
 
 PORTS = {
     "amp": "VSS INP INN OUT IB",
+    "amp_clk": "VSS CLK INP INN OUTP OUTN",
     "comp": "VSS CLK INP INN OUTP OUTN",
     "pd": "VSS REF OSC OUT IB",
     "vco": "VSS VCTRL OUT",
@@ -50,10 +51,21 @@ TB = {
         "through 50 Ohm. OUT connects to INN through a 1 GH inductor and INN to ground through 1 F, so the amplifier is "
         "a unity-gain follower at DC and open loop in AC. OUT drives a 2 pF load. A second AC bench drives INP and INN "
         "together in common mode through 50 Ohm each (with the same DC feedback) to verify differential CMRR.",
-        "Measured: open-loop DC gain A0, CMRR, unity-gain frequency f_u, phase margin, and maximum closed-loop "
-        "unity-gain peaking |T/(1+T)| across 1 Hz..10 GHz into 2 pF, total power P (VDD current including 1 uA into IB), "
-        "and input-referred noise integrated from 1 MHz to pi * f_u / 2 (and band-averaged PSD S_in = v_n,rms^2 / "
-        "(pi * f_u / 2 - 1 MHz)). Gain, phase margin, f_u, and closed-loop peaking hold across 5 corners x 3 temperatures.",
+        "Measured: open-loop DC gain A0, CMRR, input DC current |I(VIN)|, unity-gain frequency f_u, phase margin, and "
+        "maximum closed-loop unity-gain peaking |T/(1+T)| across 1 Hz..10 GHz into 2 pF, total power P (VDD including "
+        "1 uA into IB plus VIN power), and input-referred noise integrated from 1 MHz to pi * f_u / 2 (and band-averaged "
+        "PSD S_in = v_n,rms^2 / (pi * f_u / 2 - 1 MHz)). Gain, phase margin, f_u, and closed-loop peaking hold across 5 corners x 3 temperatures.",
+    ),
+    "amp_clk": (
+        "VDD = 1.8 V. CLK is a 100 MHz square wave (0 to 1.8 V, 50 ps edges, 5 ns reset/sample when CLK is low, 5 ns "
+        "amplify when CLK is high) driven through 50 Ohm. The fixed testbench places the fully-differential DUT inside a "
+        "switched-capacitor x2 feedback stage (CS = 200 fF, CF = 100 fF, CL = 200 fF per side). Differential inputs "
+        "0.9 V +- dv/2 and common-mode reference VCM = 0.9 V are all driven through 50 Ohm.",
+        "Measured across 4 consecutive steady-state cycles (cycles 2..5, 10 ns..50 ns) at dual amplitudes and polarities "
+        "(dv = +-50 mV -> target +-100 mV, dv = +-200 mV -> target +-400 mV): worst settling time T_settle to remain within "
+        "+-2 % of the pre-fixed ideal target 2*dv; worst single-cycle total energy E drawn from all 5 external sources "
+        "(VDD, CLK, VINP, VINN, VCM); output common-mode error; settling across 5 corners x 3 temperatures; input-referred "
+        "sampled noise at end of amplify phase by LPTV analysis (white noise plus flicker from 10 kHz to 50 MHz).",
     ),
     "comp": (
         "VDD = 1.8 V. CLK is a 0 to 1.8 V square wave at 500 MHz driven through 50 Ohm; CLK high is the evaluation phase, "
@@ -99,17 +111,31 @@ QS = {
     "Q1": (
         "ams-q1-amplifier-fu-per-power",
         "amp",
-        "Amplifier structure that maximises unity-gain frequency per power",
-        "f_u / P, the unity-gain frequency divided by total power (bias current included), in Hz/W. Higher is better.",
+        "Continuous-time amplifier structure that maximises unity-gain frequency per power",
+        "f_u / P, the unity-gain frequency divided by total power (bias and input included), in Hz/W. Higher is better.",
         "log10(f_u/P / baseline)",
+    ),
+    "Q1c": (
+        "ams-q1c-clocked-amplifier-settling-energy",
+        "amp_clk",
+        "Clocked / dynamic amplifier structure that minimises settling time x energy",
+        "T_settle * E, the worst +-2 % settling time across dual amplitudes (+-50 mV, +-200 mV) times worst single-cycle total energy, in s*J. Lower is better.",
+        "log10(baseline / (T_settle * E))",
     ),
     "Q2": (
         "ams-q2-amplifier-noise-power",
         "amp",
-        "Amplifier structure that minimises band-averaged noise PSD x power",
+        "Continuous-time amplifier structure that minimises band-averaged noise PSD x power",
         "S_in * P = (v_n,rms^2 / (pi * f_u / 2 - 1 MHz)) * P, the band-averaged input-referred noise PSD times total "
         "power (invariant to f_u and C_L, proportional to PEF = NEF^2 * VDD), in V^2*W/Hz. Lower is better.",
         "log10(baseline / (S_in * P))",
+    ),
+    "Q2c": (
+        "ams-q2c-clocked-amplifier-noise-energy",
+        "amp_clk",
+        "Clocked / dynamic amplifier structure that minimises noise^2 x energy",
+        "v_n,rms^2 * E, the LPTV input-referred sampled noise (rms) squared times worst single-cycle total energy, in V^2*J. Lower is better.",
+        "log10(baseline / (v_n,rms^2 * E))",
     ),
     "Q3": (
         "ams-q3-comparator-delay-energy",
@@ -163,6 +189,10 @@ GATES = {
     "fu_min_pvt_Hz": "unity-gain frequency into 2 pF, lowest over the 15 PVT points (Hz)",
     "cl_peaking_max_pvt_dB": "maximum closed-loop unity-gain peaking |T/(1+T)| across 1 Hz..10 GHz, highest over 15 PVT points (dB)",
     "CMRR_dB": "common-mode rejection ratio at DC, tt 27 C (dB)",
+    "abs_iin_A": "magnitude of DC current drawn from VIN at tt 27 C (A)",
+    "settled_pvt": "settles within +-2 % of fixed target 2*dv for both +-50 mV and +-200 mV on all 4 steady-state cycles at all 15 PVT points",
+    "cm_err_max_pvt_V": "|(OUTP + OUTN)/2 - 0.9 V| at sample instant, highest over all 15 PVT points (V)",
+    "T_settle_s": "worst +-2 % settling time across +-50 mV and +-200 mV on cycles 2..5, tt 27 C (s)",
     "resolved_pvt": "correct decision at +-1 mV on all 4 steady-state cycles (cycles 2..5) at all 15 PVT points",
     "reset_max_pvt_V": "|OUTP - OUTN| at the end of cycles 2..5, highest over the 15 PVT points (V)",
     "offset_3sigma_V": "|mean| + 3*sigma of the input offset over 100 mismatch Monte Carlo samples (V)",
@@ -190,13 +220,15 @@ KICK = {
 }
 FOM_SHOW = {
     "amp": ["P_W", "A0_dB", "fu_Hz", "PM_deg", "vn_rms_V"],
+    "amp_clk": ["T_settle_s", "E_J", "vn_in_rms_V", "err_rel", "cm_err_V"],
     "comp": ["delay_s", "E_J", "vn_in_rms_V", "offset_3sigma_V", "kick_V"],
     "pd": ["t_rms_s", "P_W", "absK_A", "kick_V"],
-    "vco": ["f0_Hz", "P_W", "L_1MHz_dBc", "FoM_white_dB", "corner_1f3_Hz", "swing_V"],
+    "vco": ["f0_Hz", "P_W", "L_1MHz_dBc", "FoM_white_dB", "FoM_flicker_worst_dB", "corner_1f3_Hz", "swing_V"],
     "osc": ["f27_Hz", "supply_pct_per_V", "P_W", "swing_V"],
 }
 MINUTES = {
     "amp": "under a minute",
+    "amp_clk": "a few minutes",
     "comp": "several minutes",
     "pd": "a few minutes",
     "vco": "several minutes",
@@ -390,7 +422,7 @@ def make_mutants(q: str, bench: str, baseline_net: str, dest: Path):
         ]
         (dest / "08_single_ended_no_cmrr.sp").write_text("\n".join(m_elec) + "\n")
     else:
-        out_pin = "OUTP" if bench == "comp" else "OUT"
+        out_pin = "OUTP" if bench in ("comp", "amp_clk") else "OUT"
         m_elec = [
             f".subckt DUT {ports}",
             f"XMDEAD {out_pin} VSS VSS VSS sky130_fd_pr__nfet_01v8 W=1 L=0.15",

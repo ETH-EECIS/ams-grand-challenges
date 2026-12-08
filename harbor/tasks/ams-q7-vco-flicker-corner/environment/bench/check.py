@@ -23,7 +23,9 @@ from pathlib import Path
 
 PORTS = {
     "Q1": "VSS INP INN OUT IB",
+    "Q1c": "VSS CLK INP INN OUTP OUTN",
     "Q2": "VSS INP INN OUT IB",
+    "Q2c": "VSS CLK INP INN OUTP OUTN",
     "Q3": "VSS CLK INP INN OUTP OUTN",
     "Q4": "VSS CLK INP INN OUTP OUTN",
     "Q5": "VSS REF OSC OUT IB",

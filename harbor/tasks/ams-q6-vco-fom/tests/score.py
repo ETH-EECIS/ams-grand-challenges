@@ -25,6 +25,7 @@ OUT = Path("out")
 
 BENCHES = {
     "amp": bench.measure_amp,
+    "amp_clk": bench.measure_amp_clk,
     "comp": bench.measure_comp,
     "pd": bench.measure_pd,
     "vco": bench.measure_vco,
@@ -39,6 +40,11 @@ AMP_GATES = [
     ("fu_min_pvt_Hz", ">=", 5e6),
     ("cl_peaking_max_pvt_dB", "<=", 2.0),
     ("CMRR_dB", ">=", 30),
+    ("abs_iin_A", "<=", 1e-6),
+]
+AMP_CLK_GATES = [
+    ("settled_pvt", "==", True),
+    ("cm_err_max_pvt_V", "<=", 0.15),
 ]
 COMP_GATES = [
     ("resolved_pvt", "==", True),
@@ -57,7 +63,19 @@ VCO_GATES = [
 
 QUESTIONS = {
     "Q1": {"bench": "amp", "metric": "fu_per_P_Hz_per_W", "better": "max", "gates": AMP_GATES},
+    "Q1c": {
+        "bench": "amp_clk",
+        "metric": "TsE_sJ",
+        "better": "min",
+        "gates": AMP_CLK_GATES + [("vn_in_rms_V", "<=", 1e-3)],
+    },
     "Q2": {"bench": "amp", "metric": "S_in_P_V2W_per_Hz", "better": "min", "gates": AMP_GATES},
+    "Q2c": {
+        "bench": "amp_clk",
+        "metric": "v2E_V2J",
+        "better": "min",
+        "gates": AMP_CLK_GATES + [("T_settle_s", "<=", 4.5e-9)],
+    },
     "Q3": {"bench": "comp", "metric": "TdE_sJ", "better": "min", "gates": COMP_GATES + [("vn_in_rms_V", "<=", 1e-3)]},
     "Q4": {"bench": "comp", "metric": "v2E_V2J", "better": "min", "gates": COMP_GATES + [("delay_s", "<=", 500e-12)]},
     "Q5": {
@@ -99,7 +117,9 @@ QUESTIONS = {
 # Best-known structure per question (dut/<name>.sp); the reference every score is measured against.
 BASELINES = {
     "Q1": "amp_cr",
+    "Q1c": "amp_clk_cr",
     "Q2": "amp_cr",
+    "Q2c": "amp_clk_cr",
     "Q3": "comp_sa",
     "Q4": "comp_sa_q4",
     "Q5": "pd_ss",
