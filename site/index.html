@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analog and Mixed-Signal Circuit Design Grand Challenges</title>
+<meta name="description" content="Open-ended fundamental problems in analog and mixed-signal circuit design, with fixed SKY130 testbenches, LPTV noise scorers, and Harbor evaluation tasks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&family=STIX+Two+Text:ital@0;1&display=swap">
+<style>
+:root{
+  --paper:#F6F7F2; --rule:#D3D9CB; --ink:#1B2420; --ink-2:#56625B; --pen:#1F4FB8;
+  --sans:"Inter","Helvetica Neue",Arial,sans-serif;
+  --math:"STIX Two Text","Times New Roman",serif;
+  --code:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 .95rem/1.55 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.page{max-width:100rem;margin:0 auto;padding:2.2rem 2rem 3rem;display:flex;flex-direction:column;gap:1.4rem}
+h1{font:700 clamp(1.8rem,3vw,2.4rem)/1.12 var(--sans);margin:0;letter-spacing:-.022em}
+.lede{margin:.6rem 0 0;color:var(--ink-2);font-size:1.06em;max-width:64rem}
+.byline{margin:.35rem 0 0;color:var(--ink-2);font-size:.92em}
+.bar{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.5rem;margin:-.4rem -2rem 0;padding:.55rem 2rem;background:rgba(246,247,242,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+nav{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;font-weight:600}
+.sec,.q{scroll-margin-top:3.6rem}
+nav a,.ov a{color:var(--pen);text-decoration:none}
+nav a:hover,.ov a:hover{text-decoration:underline}
+.sec{margin:1.4rem 0 0;font:650 1.35em/1.2 var(--sans);letter-spacing:-.012em;border-bottom:1.5px solid var(--ink);padding-bottom:.35rem}
+.sec small{font:400 .6em/1 var(--sans);color:var(--ink-2);margin-left:.7em}
+.id{font:700 1em/1 var(--sans);color:var(--pen);margin-right:.5em}
+.m{font-family:var(--math);font-size:1.06em;white-space:nowrap}
+.m i,i{font-family:var(--math);font-style:italic}
+sub,sup{font-size:.7em;line-height:0}
+code{font-family:var(--code);font-size:.82em;color:var(--ink-2)}
+table{border-collapse:collapse}
+.ov{width:100%;font-size:.95em}
+.ov th,.ov td{text-align:left;padding:.35rem 1rem .35rem 0;border-top:1px solid var(--rule);vertical-align:baseline}
+.ov tr:first-child th,.fac tr:first-child th{font-weight:600;font-size:.88em;color:var(--ink-2);border-top:0}
+.ov th a{font-weight:700}
+.q{display:grid;grid-template-columns:minmax(30rem,1.45fr) minmax(0,3fr);gap:1.6rem;border-top:1.5px solid var(--ink);padding-top:.8rem}
+.qhead h3{margin:0 0 .35rem;font:600 1.05em/1.35 var(--sans)}
+.qhead p{margin:.4rem 0 0}
+.struct{color:var(--ink-2);font-size:.92em}
+.struct b{color:var(--ink);font-weight:600}
+.fac{width:100%;margin:.7rem 0 0;font-size:.95em}
+.fac th,.fac td{text-align:left;padding:.28rem .8rem .28rem 0;border-top:1px solid var(--rule);vertical-align:baseline}
+.fac td{white-space:nowrap}
+.fac td small{font-size:.82em;color:var(--ink-2);font-weight:400}
+.fac th{font-weight:400}
+.fac th small{display:block;font:400 .8em/1.25 var(--sans);color:var(--ink-2)}
+.fac td.op{width:1.6rem;padding-right:.3rem;color:var(--ink-2);font-family:var(--math);text-align:center}
+.fac tr.tot th,.fac tr.tot td{border-top:1.5px solid var(--ink);font-weight:700}
+.fac tr.tot+tr.tot th,.fac tr.tot+tr.tot td{border-top:1px solid var(--rule)}
+.impl h4{margin:0 0 .35rem;font:600 1em/1.2 var(--sans);color:var(--pen)}
+.impl h4 span{font-weight:400;font-size:.9em;color:var(--ink-2);margin-left:.5em}
+.fig{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.pane{position:relative;display:block;aspect-ratio:3/2;background:#fff;border:1px solid var(--rule);border-radius:2px}
+.pane:hover{border-color:var(--pen)}
+.pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:1.5rem .5rem .6rem}
+.tag{position:absolute;top:.4rem;left:.55rem;font-weight:600;font-size:.82em;color:var(--ink-2)}
+.an{position:absolute;bottom:.4rem;right:.55rem;font:.72em/1 var(--code);color:var(--ink-2)}
+details{margin:.45rem 0 0;font-size:.92em}
+summary{cursor:pointer;color:var(--pen);font-weight:600}
+details[open] summary{margin-bottom:.3rem}
+.meas th{text-align:left;font-weight:400;color:var(--ink-2);padding:.05rem 1rem .05rem 0;white-space:nowrap}
+.meas td{padding:.05rem 0}
+.gate{margin:.35rem 0 0;color:var(--ink-2)}
+.gate b{color:var(--ink);font-weight:600}
+.open{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem 2rem;margin:0;padding:0;list-style:none}
+.open li{border-top:1px solid var(--rule);padding-top:.45rem}
+.open b{font-weight:600}
+.open p{margin:.25rem 0 0;color:var(--ink-2)}
+.methods p{margin:.5rem 0 0;color:var(--ink-2);max-width:72rem}
+.methods strong{color:var(--ink);font-weight:600}
+@media (max-width:1100px){.q{grid-template-columns:minmax(0,1fr)}.open{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.open{grid-template-columns:minmax(0,1fr)}.ov{display:block;overflow-x:auto;white-space:nowrap}}
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <h1>Analog and Mixed-Signal Circuit Design Grand Challenges</h1>
+    <p class="lede">Open-ended, fundamental problems in analog and mixed-signal circuit design. Each runnable question fixes a testbench around a black-box DUT; only the box is designed. The baseline is the best verified structure so far and scores 0; score is log<sub>10</sub> of the improvement over it. Everything runs on open tools: SKY130 with ngspice.</p>
+    <p class="byline">Questions Q1–Q8 authored by <strong>Taekwang Jang</strong> (ETH Zurich).</p>
+  </header>
+  <div class="bar">
+    <nav><a href="#questions">Runnable challenges (Q1–Q8)</a><a href="#open">Open questions (Q9–Q15)</a><a href="#methods">Methods</a></nav>
+  </div>
+
+  <h2 class="sec" id="questions">Runnable challenges<small>fixed testbench, best-known baseline and scorer · SKY130, ngspice</small></h2>
+  <table class="ov"><tr><th></th><th>Circuit</th><th>Goal</th><th>Best-known baseline (score 0)</th><th>Baseline value</th></tr><tr><th><a href="#q1">Q1</a></th><td>Amplifier</td><td>max <span class="m"><i>f</i><sub>u</sub>/<i>P</i></span></td><td>current-reuse OTA</td><td>1.48 MHz/µW</td></tr><tr><th><a href="#q2">Q2</a></th><td>Amplifier</td><td>min <span class="m"><i>S</i><sub>in</sub>·<i>P</i></span></td><td>current-reuse OTA</td><td>2.68 (nV/√Hz)<sup>2</sup>·mW</td></tr><tr><th><a href="#q3">Q3</a></th><td>Comparator</td><td>min <span class="m"><i>T</i><sub>delay</sub>·<i>E</i></span></td><td>StrongARM (T·E sizing)</td><td>24.9 ns·fJ</td></tr><tr><th><a href="#q4">Q4</a></th><td>Comparator</td><td>min <span class="m"><i>v</i><sub>n,rms</sub><sup>2</sup>·<i>E</i></span></td><td>StrongARM (v²·E sizing)</td><td>15.0 mV²·fJ</td></tr><tr><th><a href="#q5">Q5</a></th><td>PLL phase detector</td><td>min <span class="m"><i>t</i><sub>rms</sub><sup>2</sup>·<i>P</i></span></td><td>sampling PD</td><td>−242.5 dB</td></tr><tr><th><a href="#q6">Q6</a></th><td>VCO</td><td>min VCO FoM</td><td>LC VCO, resistor tail</td><td>−185.5 dB</td></tr><tr><th><a href="#q7">Q7</a></th><td>VCO</td><td>min 1/<i>f</i><sup>3</sup> corner</td><td>LC VCO, resistor tail</td><td>35.5 kHz</td></tr><tr><th><a href="#q8">Q8</a></th><td>On-chip oscillator</td><td>min <span class="m">Δ<i>f</i>/<i>T</i><sub>range</sub></span></td><td>TC-compensated RC relaxation osc.</td><td>6.8 ppm/°C</td></tr></table>
+  <section class="q" id="q1">
+    <div class="qhead">
+      <h3><span class="id">Q1</span>Amplifier structure that maximises <span class="m"><i>f</i><sub>u</sub>/<i>P</i></span></h3>
+      <p class="struct"><b>Baseline</b> Current-reuse OTA: stacked PMOS and NMOS input pairs sharing one bias current</p>
+      <table class="fac"><tr><td></td><th></th><th>SKY130</th></tr><tr><td class="op"></td><th><span class="m"><i>f</i><sub>u</sub></span><small>unity-gain frequency into 2 pF</small></th><td>24.7 MHz</td></tr><tr><td class="op">÷</td><th><span class="m"><i>P</i></span><small>total power, bias included</small></th><td>16.7 µW</td></tr><tr class="tot"><td class="op">=</td><th><span class="m"><i>f</i><sub>u</sub>/<i>P</i></span></th><td>1.48 MHz/µW</td></tr></table>
+    </div>
+    <div class="impls">
+      <div class="impl">
+        <h4>SKY130<span>ngspice</span></h4>
+        <figure class="fig"><a class="pane" href="canvas/amp_sky130/answer.svg" target="_blank" rel="noopener" title="Testbench: 1.8 V supply, 1 µA into IB, 0.9 V through 50 Ω on INP, 1 GH / 1 F DC loop OUT→INN, 2 pF load, plus CMRR bench"><img src="canvas/amp_sky130/answer.svg" alt="Testbench: 1.8 V supply, 1 µA into IB, 0.9 V through 50 Ω on INP, 1 GH / 1 F DC loop OUT→INN, 2 pF load, plus CMRR bench" loading="lazy"><span class="tag">Testbench</span><span class="an">.ac .noise · CMRR · PVT</span></a><a class="pane" href="canvas/amp_sky130/cell-DUT.svg" target="_blank" rel="noopener" title="Baseline: Current-reuse OTA: stacked PMOS and NMOS input pairs sharing one bias current"><img src="canvas/amp_sky130/cell-DUT.svg" alt="Baseline: Current-reuse OTA: stacked PMOS and NMOS input pairs sharing one bias current" loading="lazy"><span class="tag">Baseline</span></a></figure>
+        <details><summary>All measurements and gates</summary><table class="meas"><tr><th>Power</th><td>16.7 µW</td></tr><tr><th>Gain</th><td>44.5 dB</td></tr><tr><th><i>f</i><sub>u</sub></th><td>24.7 MHz</td></tr><tr><th>Phase margin</th><td>70°</td></tr><tr><th>Worst PVT</th><td>41.4 dB, 67°, 15.5 MHz</td></tr></table><p class="gate"><b>Gates</b> Gain ≥ 40 dB, PM ≥ 60°, <i>f</i><sub>u</sub> ≥ 5 MHz at every PVT corner; CMRR ≥ 30 dB</p><p class="gate"><b>Previous textbook baseline</b> five-transistor OTA: 0.378 MHz/µW, score −0.59</p></details>
+      </div>
+    </div>
+  </section>
+  <section class="q" id="q2">
+    <div class="qhead">
+      <h3><span class="id">Q2</span>Amplifier structure that minimises <span class="m"><i>S</i><sub>in</sub>·<i>P</i></span></h3>
+      <p class="struct"><b>Baseline</b> Current-reuse OTA: band-averaged input-referred noise PSD (1 MHz to πf_u/2) × power</p>
+      <table class="fac"><tr><td></td><th></th><th>SKY130</th></tr><tr><td class="op"></td><th><span class="m"><i>S</i><sub>in</sub></span><small>band-avg. input noise PSD, 1 MHz to π<i>f</i><sub>u</sub>/2</small></th><td>(12.7 nV/√Hz)<sup>2</sup></td></tr><tr><td class="op">×</td><th><span class="m"><i>P</i></span><small>total power, bias included</small></th><td>16.7 µW</td></tr><tr class="tot"><td class="op">=</td><th><span class="m"><i>S</i><sub>in</sub>·<i>P</i></span><small>proportional to PEF = NEF²·VDD</small></th><td>2.68 (nV/√Hz)<sup>2</sup>·mW</td></tr></table>
+    </div>
+    <div class="impls">
+      <div class="impl">
+        <h4>SKY130<span>ngspice</span></h4>
+        <figure class="fig"><a class="pane" href="canvas/amp_sky130/answer.svg" target="_blank" rel="noopener" title="Testbench: 1.8 V supply, 1 µA into IB, 0.9 V through 50 Ω on INP, 1 GH / 1 F DC loop OUT→INN, 2 pF load, plus CMRR bench"><img src="canvas/amp_sky130/answer.svg" alt="Testbench: 1.8 V supply, 1 µA into IB, 0.9 V through 50 Ω on INP, 1 GH / 1 F DC loop OUT→INN, 2 pF load, plus CMRR bench" loading="lazy"><span class="tag">Testbench</span><span class="an">.ac .noise · CMRR · PVT</span></a><a class="pane" href="canvas/amp_sky130/cell-DUT.svg" target="_blank" rel="noopener" title="Baseline: Current-reuse OTA: band-averaged input-referred noise PSD (1 MHz to πf_u/2) × power"><img src="canvas/amp_sky130/cell-DUT.svg" alt="Baseline: Current-reuse OTA: band-averaged input-referred noise PSD (1 MHz to πf_u/2) × power" loading="lazy"><span class="tag">Baseline</span></a></figure>
+        <details><summary>All measurements and gates</summary><table class="meas"><tr><th>Input noise</th><td>78 µV rms</td></tr><tr><th>Power</th><td>16.7 µW</td></tr><tr><th>Gain</th><td>44.5 dB</td></tr><tr><th><i>f</i><sub>u</sub></th><td>24.7 MHz</td></tr></table><p class="gate"><b>Gates</b> Gain ≥ 40 dB, PM ≥ 60°, <i>f</i><sub>u</sub> ≥ 5 MHz at every PVT corner; CMRR ≥ 30 dB</p><p class="gate"><b>Previous textbook baseline</b> five-transistor OTA: 20.0 (nV/√Hz)<sup>2</sup>·mW, score −0.87</p></details>
+      </div>
+    </div>
+  </section>
+  <section class="q" id="q3">
+    <div class="qhead">
+      <h3><span class="id">Q3</span>Comparator structure that minimises <span class="m"><i>T</i><sub>delay</sub>·<i>E</i>/conv</span></h3>
+      <p class="struct"><b>Baseline</b> StrongARM latch sized for delay × energy</p>
+      <table class="fac"><tr><td></td><th></th><th>SKY130</th></tr><tr><td class="op"></td><th><span class="m"><i>T</i><sub>delay</sub></span><small>delay at a 1 mV input</small></th><td>315 ps</td></tr><tr><td class="op">×</td><th><span class="m"><i>E</i></span><small>energy per decision (VDD + CLK + inputs)</small></th><td>79.0 fJ</td></tr><tr class="tot"><td class="op">=</td><th><span class="m"><i>T</i><sub>delay</sub>·<i>E</i></span></th><td>24.9 ns·fJ</td></tr></table>
+    </div>
+    <div class="impls">
+      <div class="impl">
+        <h4>SKY130<span>ngspice</span></h4>
+        <figure class="fig"><a class="pane" href="canvas/comp_sky130/answer.svg" target="_blank" rel="noopener" title="Testbench: 1.8 V supply, 500 MHz clock through 50 Ω, inputs 0.9 V ± 0.5 mV through 1 kΩ, 5 fF on each output"><img src="canvas/comp_sky130/answer.svg" alt="Testbench: 1.8 V supply, 500 MHz clock through 50 Ω, inputs 0.9 V ± 0.5 mV through 1 kΩ, 5 fF on each output" loading="lazy"><span class="tag">Testbench</span><span class="an">.tran · PVT · MC</span></a><a class="pane" href="canvas/comp_sky130/cell-DUT.svg" target="_blank" rel="noopener" title="Baseline: StrongARM latch sized for delay × energy"><img src="canvas/comp_sky130/cell-DUT.svg" alt="Baseline: StrongARM latch sized for delay × energy" loading="lazy"><span class="tag">Baseline</span></a></figure>
+        <details><summary>All measurements and gates</summary><table class="meas"><tr><th>Delay at 1 mV</th><td>315 ps</td></tr><tr><th>Energy</th><td>79 fJ</td></tr><tr><th>Input noise</th><td>612 µV rms</td></tr><tr><th>Offset 3σ</th><td>34.9 mV</td></tr><tr><th>Kickback</th><td>67.9 mV</td></tr></table><p class="gate"><b>Gates</b> Resolves, resets to within 50 mV at every PVT corner; offset 3σ ≤ 40 mV; kickback ≤ 100 mV; noise ≤ 1 mV rms</p><p class="gate"><b>Previous textbook baseline</b> StrongARM latch, initial sizing: 33.9 ns·fJ, score −0.13</p></details>
+      </div>
+    </div>
+  </section>
+  <section class="q" id="q4">
+    <div class="qhead">
+      <h3><span class="id">Q4</span>Comparator structure that minimises <span class="m"><i>v</i><sub>n,rms</sub><sup>2</sup>·<i>E</i>/conv</span></h3>
+      <p class="struct"><b>Baseline</b> StrongARM latch sized for noise² × energy (wide input pair)</p>
+      <table class="fac"><tr><td></td><th></th><th>SKY130</th></tr><tr><td class="op"></td><th><span class="m"><i>v</i><sub>n,rms</sub><sup>2</sup></span><small>input-referred noise</small></th><td>(274 µV)<sup>2</sup></td></tr><tr><td class="op">×</td><th><span class="m"><i>E</i></span><small>energy per decision (VDD + CLK + inputs)</small></th><td>199 fJ</td></tr><tr class="tot"><td class="op">=</td><th><span class="m"><i>v</i><sub>n,rms</sub><sup>2</sup>·<i>E</i></span></th><td>15.0 mV²·fJ</td></tr></table>
+    </div>
+    <div class="impls">
+      <div class="impl">
+        <h4>SKY130<span>ngspice</span></h4>
+        <figure class="fig"><a class="pane" href="canvas/comp_sky130/answer.svg" target="_blank" rel="noopener" title="Testbench: 1.8 V supply, 500 MHz clock through 50 Ω, inputs 0.9 V ± 0.5 mV through 1 kΩ, 5 fF on each output"><img src="canvas/comp_sky130/answer.svg" alt="Testbench: 1.8 V supply, 500 MHz clock through 50 Ω, inputs 0.9 V ± 0.5 mV through 1 kΩ, 5 fF on each output" loading="lazy"><span class="tag">Testbench</span><span class="an">.tran + LPTV noise · MC</span></a><a class="pane" href="canvas/comp_sky130/cell-DUT.svg" target="_blank" rel="noopener" title="Baseline: StrongARM latch sized for noise² × energy (wide input pair)"><img src="canvas/comp_sky130/cell-DUT.svg" alt="Baseline: StrongARM latch sized for noise² × energy (wide input pair)" loading="lazy"><span class="tag">Baseline</span></a></figure>
+        <details><summary>All measurements and gates</summary><table class="meas"><tr><th>Delay at 1 mV</th><td>440 ps</td></tr><tr><th>Energy</th><td>199 fJ</td></tr><tr><th>Input noise</th><td>274 µV rms</td></tr><tr><th>Offset 3σ</th><td>11 mV</td></tr><tr><th>Kickback</th><td>64.4 mV</td></tr></table><p class="gate"><b>Gates</b> Resolves, resets to within 50 mV at every PVT corner; offset 3σ ≤ 40 mV; kickback ≤ 100 mV; delay ≤ 500 ps</p><p class="gate"><b>Previous textbook baseline</b> StrongARM latch, initial sizing: 37.9 mV²·fJ, score −0.40</p></details>
+      </div>
+    </div>
+  </section>
+  <section class="q" id="q5">
+    <div class="qhead">
+      <h3><span class="id">Q5</span>PLL phase detector that minimises <span class="m"><i>t</i><sub>rms</sub><sup>2</sup>·<i>P</i></span></h3>
+      <p class="struct"><b>Baseline</b> Sampling phase detector: REF samples OSC onto MIM cap, M2 converts held voltage to current</p>
+      <table class="fac"><tr><td></td><th></th><th>SKY130</th></tr><tr><td class="op"></td><th><span class="m"><i>t</i><sub>rms</sub><sup>2</sup></span><small>timing noise, 10 kHz to 25 MHz</small></th><td>(3.92 ps)<sup>2</sup></td></tr><tr><td class="op">×</td><th><span class="m"><i>P</i></span><small>power incl. reference and VCO sources</small></th><td>36.4 µW</td></tr><tr class="tot"><td class="op">=</td><th><span class="m"><i>t</i><sub>rms</sub><sup>2</sup>·<i>P</i></span></th><td>559 ps²·µW</td></tr><tr class="tot"><td class="op">=</td><th><span class="m">FoM</span><small>10 log(<i>t</i><sub>rms</sub><sup>2</sup><i>P</i>/1 mW)</small></th><td>−242.5 dB</td></tr></table>
+    </div>
+    <div class="impls">
+      <div class="impl">
+        <h4>SKY130<span>ngspice</span></h4>
+        <figure class="fig"><a class="pane" href="canvas/pd_sky130/answer.svg" target="_blank" rel="noopener" title="Testbench: 1.8 V supply, 50 MHz reference through 50 Ω, 50 MHz VCO sine 0.9 ± 0.3 V through 1 kΩ, OUT at 0.9 V through 50 Ω, 10 µA from IB"><img src="canvas/pd_sky130/answer.svg" alt="Testbench: 1.8 V supply, 50 MHz reference through 50 Ω, 50 MHz VCO sine 0.9 ± 0.3 V through 1 kΩ, OUT at 0.9 V through 50 Ω, 10 µA from IB" loading="lazy"><span class="tag">Testbench</span><span class="an">lock + .tran + LPTV · PVT</span></a><a class="pane" href="canvas/pd_sky130/cell-DUT.svg" target="_blank" rel="noopener" title="Baseline: Sampling phase detector: REF samples OSC onto MIM cap, M2 converts held voltage to current"><img src="canvas/pd_sky130/cell-DUT.svg" alt="Baseline: Sampling phase detector: REF samples OSC onto MIM cap, M2 converts held voltage to current" loading="lazy"><span class="tag">Baseline</span></a></figure>
+        <details><summary>All measurements and gates</summary><table class="meas"><tr><th>Timing noise</th><td>3.92 ps rms</td></tr><tr><th>Power</th><td>36.4 µW</td></tr><tr><th>Gain |∂<i>Q</i>/∂<i>t</i>|</th><td>72.9 µA</td></tr><tr><th>Kickback on VCO</th><td>45 mV</td></tr></table><p class="gate"><b>Gates</b> Locks at every PVT corner; kickback ≤ 50 mV; |∂<i>Q</i>/∂<i>t</i>| ≥ 50 µA (25 µA at every PVT corner); <i>P</i> ≤ 100 µW</p><p class="gate"><b>Previous textbook baseline</b> sampling PD, initial sizing: −240.1 dB, score −0.25</p></details>
+      </div>
+    </div>
+  </section>
+  <section class="q" id="q6">
+    <div class="qhead">
+      <h3><span class="id">Q6</span>VCO architecture that minimises the VCO FoM</h3>
+      <p class="struct"><b>Baseline</b> LC VCO: complementary cross-coupled pairs on a poly-resistor tail, MOS varactors</p>
+      <table class="fac"><tr><td></td><th></th><th>SKY130</th></tr><tr><td class="op"></td><th><span class="m">PN</span><small>phase noise at 1 MHz offset, with flicker</small></th><td>−126.2 dBc/Hz</td></tr><tr><td class="op">−</td><th><span class="m"><i>f</i><sub>osc</sub></span><small>20 log(<i>f</i><sub>osc</sub>/1 MHz)</small></th><td>66.4 dB <small>(2.1 GHz)</small></td></tr><tr><td class="op">+</td><th><span class="m"><i>P</i></span><small>10 log(<i>P</i>/1 mW)</small></th><td>7.1 dB <small>(5.15 mW)</small></td></tr><tr class="tot"><td class="op">=</td><th><span class="m">FoM</span></th><td>−185.5 dB</td></tr></table>
+    </div>
+    <div class="impls">
+      <div class="impl">
+        <h4>SKY130<span>ngspice</span></h4>
+        <figure class="fig"><a class="pane" href="canvas/vco_sky130/answer.svg" target="_blank" rel="noopener" title="Testbench: 1.8 V supply, 0.9 V through 50 Ω on VCTRL, 10 fF load on OUT; every ideal inductor gets Q = 10 at 2.1 GHz"><img src="canvas/vco_sky130/answer.svg" alt="Testbench: 1.8 V supply, 0.9 V through 50 Ω on VCTRL, 10 fF load on OUT; every ideal inductor gets Q = 10 at 2.1 GHz" loading="lazy"><span class="tag">Testbench</span><span class="an">.tran + LPTV noise · PVT</span></a><a class="pane" href="canvas/vco_sky130/cell-DUT.svg" target="_blank" rel="noopener" title="Baseline: LC VCO: complementary cross-coupled pairs on a poly-resistor tail, MOS varactors"><img src="canvas/vco_sky130/cell-DUT.svg" alt="Baseline: LC VCO: complementary cross-coupled pairs on a poly-resistor tail, MOS varactors" loading="lazy"><span class="tag">Baseline</span></a></figure>
+        <details><summary>All measurements and gates</summary><table class="meas"><tr><th>Frequency</th><td>2.1 GHz</td></tr><tr><th>Power</th><td>5.15 mW</td></tr><tr><th>L(1 MHz)</th><td>−126.2 dBc/Hz</td></tr><tr><th>White-noise FoM</th><td>−185.6 dB</td></tr><tr><th>1/<i>f</i><sup>3</sup> corner</th><td>35.5 kHz</td></tr><tr><th>Tuning, swing</th><td>1 % over ±0.1 V, 1.51 V</td></tr></table><p class="gate"><b>Gates</b> Starts at every PVT corner; <i>f</i><sub>osc</sub> 1.9 GHz to 2.3 GHz; monotonic tuning ≥ 1 % over ±0.1 V; swing ≥ 1.2 V</p><p class="gate"><b>Previous textbook baseline</b> current-starved ring oscillator: −148.0 dB, score −3.75</p></details>
+      </div>
+    </div>
+  </section>
+  <section class="q" id="q7">
+    <div class="qhead">
+      <h3><span class="id">Q7</span>VCO architecture that minimises flicker (1/<i>f</i><sup>3</sup>) phase noise</h3>
+      <p class="struct"><b>Baseline</b> LC VCO: complementary cross-coupled pairs on a poly-resistor tail, MOS varactors</p>
+      <table class="fac"><tr><td></td><th></th><th>SKY130</th></tr><tr><td class="op"></td><th><span class="m">PN</span><small>phase noise at 1 MHz, with flicker</small></th><td>−126.2 dBc/Hz</td></tr><tr><td class="op"></td><th><span class="m">PN<sub>white</sub></span><small>its white part (fit A/f² + B/f³)</small></th><td>−126.3 dBc/Hz</td></tr><tr class="tot"><td class="op">=</td><th><span class="m"><i>f</i><sub>1/f³</sub></span><small>B/A = 1 MHz·(PN/PN<sub>white</sub> − 1)</small></th><td>35.5 kHz</td></tr></table>
+    </div>
+    <div class="impls">
+      <div class="impl">
+        <h4>SKY130<span>ngspice</span></h4>
+        <figure class="fig"><a class="pane" href="canvas/vco_sky130/answer.svg" target="_blank" rel="noopener" title="Testbench: 1.8 V supply, 0.9 V through 50 Ω on VCTRL, 10 fF load on OUT; every ideal inductor gets Q = 10 at 2.1 GHz"><img src="canvas/vco_sky130/answer.svg" alt="Testbench: 1.8 V supply, 0.9 V through 50 Ω on VCTRL, 10 fF load on OUT; every ideal inductor gets Q = 10 at 2.1 GHz" loading="lazy"><span class="tag">Testbench</span><span class="an">.tran + LPTV noise · PVT</span></a><a class="pane" href="canvas/vco_sky130/cell-DUT.svg" target="_blank" rel="noopener" title="Baseline: LC VCO: complementary cross-coupled pairs on a poly-resistor tail, MOS varactors"><img src="canvas/vco_sky130/cell-DUT.svg" alt="Baseline: LC VCO: complementary cross-coupled pairs on a poly-resistor tail, MOS varactors" loading="lazy"><span class="tag">Baseline</span></a></figure>
+        <details><summary>All measurements and gates</summary><table class="meas"><tr><th>Frequency</th><td>2.1 GHz</td></tr><tr><th>Power</th><td>5.15 mW</td></tr><tr><th>L(1 MHz)</th><td>−126.2 dBc/Hz</td></tr><tr><th>White-noise FoM</th><td>−185.6 dB</td></tr><tr><th>1/<i>f</i><sup>3</sup> corner</th><td>35.5 kHz</td></tr><tr><th>Tuning, swing</th><td>1 % over ±0.1 V, 1.51 V</td></tr></table><p class="gate"><b>Gates</b> Starts at every PVT corner; <i>f</i><sub>osc</sub> 1.9 GHz to 2.3 GHz; monotonic tuning ≥ 1 % over ±0.1 V; swing ≥ 1.2 V; white-noise FoM ≤ −182.0 dB</p><p class="gate"><b>Previous textbook baseline</b> current-starved ring oscillator: 7.87 MHz, score −2.35</p></details>
+      </div>
+    </div>
+  </section>
+  <section class="q" id="q8">
+    <div class="qhead">
+      <h3><span class="id">Q8</span>On-chip oscillator that minimises <span class="m">Δ<i>f</i>/<i>T</i><sub>range</sub></span></h3>
+      <p class="struct"><b>Baseline</b> RC relaxation oscillator: comparator with resistive hysteresis and TC-compensated poly divider</p>
+      <table class="fac"><tr><td></td><th></th><th>SKY130</th></tr><tr><td class="op"></td><th><span class="m"><i>f</i><sub>max</sub></span><small>highest frequency, −40 to 125 °C</small></th><td>2.14216 MHz</td></tr><tr><td class="op">−</td><th><span class="m"><i>f</i><sub>min</sub></span><small>lowest frequency</small></th><td>2.13977 MHz</td></tr><tr><td class="op">÷</td><th><span class="m"><i>f</i><sub>27 °C</sub></span><small>frequency at 27 °C</small></th><td>2.13983 MHz</td></tr><tr><td class="op">÷</td><th><span class="m"><i>T</i><sub>range</sub></span><small>temperature range</small></th><td>165 °C</td></tr><tr class="tot"><td class="op">=</td><th><span class="m">Δ<i>f</i>/<i>T</i><sub>range</sub></span></th><td>6.8 ppm/°C</td></tr></table>
+    </div>
+    <div class="impls">
+      <div class="impl">
+        <h4>SKY130<span>ngspice</span></h4>
+        <figure class="fig"><a class="pane" href="canvas/osc_sky130/answer.svg" target="_blank" rel="noopener" title="Testbench: 1.8 V supply, 50 fF load on OUT; 13 temperatures from −40 to 125 °C, ±10 % supply, every corner"><img src="canvas/osc_sky130/answer.svg" alt="Testbench: 1.8 V supply, 50 fF load on OUT; 13 temperatures from −40 to 125 °C, ±10 % supply, every corner" loading="lazy"><span class="tag">Testbench</span><span class="an">.tran · 13 temperatures · corners</span></a><a class="pane" href="canvas/osc_sky130/cell-DUT.svg" target="_blank" rel="noopener" title="Baseline: RC relaxation oscillator: comparator with resistive hysteresis and TC-compensated poly divider"><img src="canvas/osc_sky130/cell-DUT.svg" alt="Baseline: RC relaxation oscillator: comparator with resistive hysteresis and TC-compensated poly divider" loading="lazy"><span class="tag">Baseline</span></a></figure>
+        <details><summary>All measurements and gates</summary><table class="meas"><tr><th>Frequency at 27 °C</th><td>2.14 MHz</td></tr><tr><th>Supply sensitivity</th><td>5.1 %/V</td></tr><tr><th>Power</th><td>13.4 µW</td></tr><tr><th>Swing</th><td>1.78 V</td></tr></table><p class="gate"><b>Gates</b> 1 MHz to 10 MHz; <i>P</i> ≤ 100 µW; |supply sensitivity| ≤ 10 %/V; swing ≥ 900 mV; oscillates at every corner</p><p class="gate"><b>Previous textbook baseline</b> three-stage RC ring: 210.0 ppm/°C, score −1.49</p></details>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="sec" id="open">Open questions<small>fundamental architectural &amp; theoretical problems</small></h2>
+  <ol class="open">
+    <li><b><span class="id">Q9</span>ADC architecture that minimises the Schreier FoM</b><p><span class="m">FoM<sub>S</sub> = SNDR + 10 log(BW/<i>P</i>)</span></p></li>
+    <li><b><span class="id">Q10</span>ADC architecture that minimises the Walden FoM</b><p><span class="m">FoM<sub>W</sub> = <i>P</i>/(2<sup>ENOB</sup>·<i>f</i><sub>s</sub>)</span></p></li>
+    <li><b><span class="id">Q11</span>A PLL FoM that properly normalises <i>f</i><sub>IN</sub></b><p>The jitter–power FoM <span class="m">10 log(<i>σ</i><sub>t</sub><sup>2</sup><i>P</i>/1 mW)</span> leaves out the reference frequency.</p></li>
+    <li><b><span class="id">Q12</span>A DC-DC converter FoM that properly normalises the conversion ratio</b><p>Efficiency alone does not account for <i>V</i><sub>out</sub>/<i>V</i><sub>in</sub>.</p></li>
+    <li><b><span class="id">Q13</span>The system equation for LC-VCO noise with the transistor V–I model</b><p>Phase noise of the LC VCO derived from the device's actual V–I characteristic, not an ideal −<i>g</i><sub>m</sub>.</p></li>
+    <li><b><span class="id">Q14</span>The proper FoM for a delay line as a function of delay and noise</b><p>Delay, jitter and power in one figure of merit.</p></li>
+    <li><b><span class="id">Q15</span>The analytical Pareto frontier of FoM<sub>S</sub> versus sampling rate</b><p>Derive the minimum energy per conversion per unit SNR, <span class="m"><i>P</i>/(<i>f</i><sub>s</sub>·SNDR) = 1/(2·FoM<sub>S</sub>)</span>. In the ADC survey it is flat near 15 <i>kT</i> (the class-B <i>kT</i>/<i>C</i> limit is 8 <i>kT</i>) and grows in proportion to <i>f</i><sub>s</sub> above a knee at 20–100 MHz, a −10 dB/decade drop in FoM<sub>S</sub>. Clock jitter explains only the part above 10 GS/s.</p></li>
+  </ol>
+
+  <details class="methods" id="methods" open><summary>Methods and rules</summary>
+<p><strong>Runnable questions.</strong> SKY130 continuous models with ngspice. Because ngspice has no pss/pnoise, noise of clocked circuits and oscillators is computed from the large-signal transient by linear periodically time-varying (LPTV) analysis; it matches <i>kT</i>/<i>C</i> to 0.3 %, LC-oscillator phase-noise theory to 0.2 dB, a transient-noise Monte Carlo of the StrongARM to 5 % and the ISF prediction of flicker upconversion to 0.6 %. SKY130 ships no tunable inductor model, so Q6 and Q7 accept ideal L elements and give every inductor <i>Q</i> = 10 at 2.1 GHz; Q1–Q5 and Q8 use SKY130 PDK devices only (no ideal R, C, or L).</p>
+<p><strong>Scoring.</strong> Figures of merit are measured at tt, 27 °C; gates hold across 5 process corners × 3 temperatures, amplifier differential operation is verified by CMRR, and comparator offset comes from 100 mismatch Monte Carlo samples. Score is log<sub>10</sub> of the improvement over the baseline (dB figures of merit: difference/10), floored at −1. Each baseline is the best structure verified so far for its question and scores 0. The DUT gets only the ports shown, with finite source impedances (≥ 50 Ω) and metered input power on every external source.</p>
+<p><strong>Device legality.</strong> Every submission is checked before simulation by the shared Analog Arena SKY130 netlist checker (<code>check_circuit.py --enforce-sky130-geometry</code>) plus a flat single-subcircuit rule so no noisy device can hide from LPTV analysis: valid SKY130 MOS bins and minimum lengths, integer multiplicities with <code>mult = m</code>, positive finite values, and no simulator control commands.</p>
+  </details>
+</main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+schema_version = 1
+
+# Shared open-source simulator image from Arcadia-1/circuit-bench-toolchains
+# and pinned Harbor release (kept in sync with analog-design-bench-tasks).
+
+[sky130]
+# circuit-bench-sky130-ngspice:3.0.0 (ngspice 47, Sky130 open_pdks e7a6777, Python 3.11, NumPy)
+simulator_image = "ghcr.io/arcadia-1/circuit-bench-sky130-ngspice@sha256:ab4433f6ff4c26dd1730eddb663e5efe8fbb2a7832a637164d079655fa91fddc"
+
+[harbor]
+version = "0.25.0"
+commit = "fdba28fc411e47e8765420a1a063b4918fce3def"

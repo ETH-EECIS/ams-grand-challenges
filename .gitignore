@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+.pytest_cache/
+runs/
+deploy/dist/
+deploy/.wrangler/
+sim/out/Q*-*.json
+sim/out/bench-*.json
+sim/out/comp_mc_engine.npz

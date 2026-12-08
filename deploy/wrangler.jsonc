@@ -1,0 +1,8 @@
+// Static site Worker for grand-challenges.chip-arena.com
+{
+  "name": "ams-grand-challenges",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./dist" },
+  "workers_dev": false,
+  "routes": [{ "pattern": "grand-challenges.chip-arena.com", "custom_domain": true }]
+}

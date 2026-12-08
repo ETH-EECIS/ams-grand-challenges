@@ -1,0 +1,3 @@
+.subckt DUT VSS CLK INP INN OUTP OUTN
+XMDEAD OUTP VSS VSS VSS sky130_fd_pr__nfet_01v8 W=1 L=0.15
+.ends DUT
