@@ -1,0 +1,490 @@
+{
+ "Q1": {
+  "question": "Q1",
+  "pdk": "gf180",
+  "metric": "fu_per_P_Hz_per_W",
+  "value": 290218275467.84155,
+  "baseline": 290218275467.84155,
+  "gates": [
+   {
+    "metric": "A0_min_pvt_dB",
+    "op": ">=",
+    "limit": 40,
+    "value": 56.68598574192326,
+    "pass": true
+   },
+   {
+    "metric": "PM_min_pvt_deg",
+    "op": ">=",
+    "limit": 60,
+    "value": 62.714225356021274,
+    "pass": true
+   },
+   {
+    "metric": "fu_min_pvt_Hz",
+    "op": ">=",
+    "limit": 5000000.0,
+    "value": 17376833.818867266,
+    "pass": true
+   },
+   {
+    "metric": "cl_peaking_max_pvt_dB",
+    "op": "<=",
+    "limit": 3.0,
+    "value": 0.13773108492960537,
+    "pass": true
+   },
+   {
+    "metric": "CMRR_dB",
+    "op": ">=",
+    "limit": 30,
+    "value": 93.50778095340183,
+    "pass": true
+   },
+   {
+    "metric": "abs_iin_A",
+    "op": "<=",
+    "limit": 1e-06,
+    "value": 0.0,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ },
+ "Q1c": {
+  "question": "Q1c",
+  "pdk": "gf180",
+  "metric": "TsE_sJ",
+  "value": 1.9451643770537512e-19,
+  "baseline": 1.9451643770537512e-19,
+  "gates": [
+   {
+    "metric": "settled_pvt",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   },
+   {
+    "metric": "cm_err_max_pvt_V",
+    "op": "<=",
+    "limit": 0.25,
+    "value": 0.23283353759149983,
+    "pass": true
+   },
+   {
+    "metric": "vn_in_rms_V",
+    "op": "<=",
+    "limit": 0.001,
+    "value": 0.00033867787910938865,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ },
+ "Q2": {
+  "question": "Q2",
+  "pdk": "gf180",
+  "metric": "S_in_P_V2W_per_Hz",
+  "value": 7.507352598952957e-21,
+  "baseline": 7.507352598952957e-21,
+  "gates": [
+   {
+    "metric": "A0_min_pvt_dB",
+    "op": ">=",
+    "limit": 40,
+    "value": 56.68598574192326,
+    "pass": true
+   },
+   {
+    "metric": "PM_min_pvt_deg",
+    "op": ">=",
+    "limit": 60,
+    "value": 62.714225356021274,
+    "pass": true
+   },
+   {
+    "metric": "fu_min_pvt_Hz",
+    "op": ">=",
+    "limit": 5000000.0,
+    "value": 17376833.818867266,
+    "pass": true
+   },
+   {
+    "metric": "cl_peaking_max_pvt_dB",
+    "op": "<=",
+    "limit": 3.0,
+    "value": 0.13773108492960537,
+    "pass": true
+   },
+   {
+    "metric": "CMRR_dB",
+    "op": ">=",
+    "limit": 30,
+    "value": 93.50778095340183,
+    "pass": true
+   },
+   {
+    "metric": "abs_iin_A",
+    "op": "<=",
+    "limit": 1e-06,
+    "value": 0.0,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ },
+ "Q2c": {
+  "question": "Q2c",
+  "pdk": "gf180",
+  "metric": "v2E_V2J",
+  "value": 7.615501155693824e-18,
+  "baseline": 7.615501155693824e-18,
+  "gates": [
+   {
+    "metric": "settled_pvt",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   },
+   {
+    "metric": "cm_err_max_pvt_V",
+    "op": "<=",
+    "limit": 0.25,
+    "value": 0.23283353759149983,
+    "pass": true
+   },
+   {
+    "metric": "T_settle_s",
+    "op": "<=",
+    "limit": 4.5e-09,
+    "value": 2.9297562000000054e-09,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ },
+ "Q3": {
+  "question": "Q3",
+  "pdk": "gf180",
+  "metric": "TdE_sJ",
+  "value": 1.7592726399259391e-22,
+  "baseline": 1.7592726399259391e-22,
+  "gates": [
+   {
+    "metric": "resolved_pvt",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   },
+   {
+    "metric": "reset_max_pvt_V",
+    "op": "<=",
+    "limit": 0.05,
+    "value": 0.007187754999999954,
+    "pass": true
+   },
+   {
+    "metric": "offset_3sigma_V",
+    "op": "<=",
+    "limit": 0.05,
+    "value": 0.03793022397606397,
+    "pass": true
+   },
+   {
+    "metric": "kick_V",
+    "op": "<=",
+    "limit": 0.15,
+    "value": 0.11043429999999987,
+    "pass": true
+   },
+   {
+    "metric": "vn_in_rms_V",
+    "op": "<=",
+    "limit": 0.001,
+    "value": 0.0006705632584256604,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ },
+ "Q4": {
+  "question": "Q4",
+  "pdk": "gf180",
+  "metric": "v2E_V2J",
+  "value": 5.415589911028491e-20,
+  "baseline": 5.415589911028491e-20,
+  "gates": [
+   {
+    "metric": "resolved_pvt",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   },
+   {
+    "metric": "reset_max_pvt_V",
+    "op": "<=",
+    "limit": 0.05,
+    "value": 0.00024883999999980854,
+    "pass": true
+   },
+   {
+    "metric": "offset_3sigma_V",
+    "op": "<=",
+    "limit": 0.05,
+    "value": 0.019316347835673424,
+    "pass": true
+   },
+   {
+    "metric": "kick_V",
+    "op": "<=",
+    "limit": 0.15,
+    "value": 0.12625943000000017,
+    "pass": true
+   },
+   {
+    "metric": "delay_s",
+    "op": "<=",
+    "limit": 6e-10,
+    "value": 4.3102402663964244e-10,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ },
+ "Q5": {
+  "question": "Q5",
+  "pdk": "gf180",
+  "metric": "t2P_s2W",
+  "value": 1.113771252664863e-27,
+  "baseline": 1.113771252664863e-27,
+  "gates": [
+   {
+    "metric": "absK_A",
+    "op": ">=",
+    "limit": 5e-05,
+    "value": 5.7209792170299796e-05,
+    "pass": true
+   },
+   {
+    "metric": "linearity_err",
+    "op": "<=",
+    "limit": 0.25,
+    "value": 0.00023133542004348547,
+    "pass": true
+   },
+   {
+    "metric": "lock_err",
+    "op": "<=",
+    "limit": 0.1,
+    "value": 7.77132162920407e-09,
+    "pass": true
+   },
+   {
+    "metric": "P_W",
+    "op": "<=",
+    "limit": 0.0001,
+    "value": 8.370120733088825e-05,
+    "pass": true
+   },
+   {
+    "metric": "kick_V",
+    "op": "<=",
+    "limit": 0.05,
+    "value": 0.035295100000000135,
+    "pass": true
+   },
+   {
+    "metric": "lock_pvt",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   },
+   {
+    "metric": "absK_min_pvt_A",
+    "op": ">=",
+    "limit": 2.5e-05,
+    "value": 3.2577655069303235e-05,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ },
+ "Q6": {
+  "question": "Q6",
+  "pdk": "gf180",
+  "metric": "FoM_dB",
+  "value": -180.2156272642895,
+  "baseline": -180.2156272642895,
+  "gates": [
+   {
+    "metric": "f0_Hz",
+    "op": ">=",
+    "limit": 1900000000.0,
+    "value": 2081457330.851212,
+    "pass": true
+   },
+   {
+    "metric": "f0_Hz",
+    "op": "<=",
+    "limit": 2300000000.0,
+    "value": 2081457330.851212,
+    "pass": true
+   },
+   {
+    "metric": "monotonic",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   },
+   {
+    "metric": "tuning_span",
+    "op": ">=",
+    "limit": 0.01,
+    "value": 0.01681132106580096,
+    "pass": true
+   },
+   {
+    "metric": "swing_V",
+    "op": ">=",
+    "limit": 2.0,
+    "value": 2.480587774,
+    "pass": true
+   },
+   {
+    "metric": "osc_pvt",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ },
+ "Q7": {
+  "question": "Q7",
+  "pdk": "gf180",
+  "metric": "FoM_flicker_worst_dB",
+  "value": -189.95963968309727,
+  "baseline": -189.95963968309727,
+  "gates": [
+   {
+    "metric": "f0_Hz",
+    "op": ">=",
+    "limit": 1900000000.0,
+    "value": 2081457330.851212,
+    "pass": true
+   },
+   {
+    "metric": "f0_Hz",
+    "op": "<=",
+    "limit": 2300000000.0,
+    "value": 2081457330.851212,
+    "pass": true
+   },
+   {
+    "metric": "monotonic",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   },
+   {
+    "metric": "tuning_span",
+    "op": ">=",
+    "limit": 0.01,
+    "value": 0.01681132106580096,
+    "pass": true
+   },
+   {
+    "metric": "swing_V",
+    "op": ">=",
+    "limit": 2.0,
+    "value": 2.480587774,
+    "pass": true
+   },
+   {
+    "metric": "osc_pvt",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   },
+   {
+    "metric": "FoM_white_dB",
+    "op": "<=",
+    "limit": -180.0,
+    "value": -180.4697733534568,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ },
+ "Q8": {
+  "question": "Q8",
+  "pdk": "gf180",
+  "metric": "TC_worst_corners_ppm_per_C",
+  "value": 44.62073235418091,
+  "baseline": 44.62073235418091,
+  "gates": [
+   {
+    "metric": "f27_Hz",
+    "op": ">=",
+    "limit": 1000000.0,
+    "value": 6719266.283268691,
+    "pass": true
+   },
+   {
+    "metric": "f27_Hz",
+    "op": "<=",
+    "limit": 10000000.0,
+    "value": 6719266.283268691,
+    "pass": true
+   },
+   {
+    "metric": "P_W",
+    "op": "<=",
+    "limit": 0.00015,
+    "value": 0.00011617664929674101,
+    "pass": true
+   },
+   {
+    "metric": "supply_pct_per_V",
+    "op": "<=",
+    "limit": 10,
+    "value": 3.425896301142116,
+    "pass": true
+   },
+   {
+    "metric": "swing_V",
+    "op": ">=",
+    "limit": 1.65,
+    "value": 3.1727794937,
+    "pass": true
+   },
+   {
+    "metric": "osc_corners",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ }
+}

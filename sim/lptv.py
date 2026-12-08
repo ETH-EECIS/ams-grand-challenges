@@ -4,9 +4,9 @@ The circuit is linearised along its large-signal transient. For every noisy devi
 injection time tau:
 
   h_j(tau)   response of a scalar output y (a voltage at a decision time, a charge per cycle,
-             a crossing-time shift) to a charge q injected drain-to-source at tau: two transient
-             runs with +q and -q, h = (y+ - y-) / 2q;
-  S_j(tau)   the device's drain-current noise density at its bias at tau (quasi-static): the
+             a crossing-time shift) to a charge q injected between the device's noise terminals
+             at tau: two transient runs with +q and -q, h = (y+ - y-) / 2q;
+  S_j(tau)   the device's terminal-current noise density at its bias at tau (quasi-static): the
              device alone, held by ideal sources at the terminal voltages the transient had at
              tau, measured with .noise at 1 GHz (white) and 1 kHz (white + flicker).
 
@@ -20,13 +20,14 @@ from __future__ import annotations
 import numpy as np
 
 from measure import trapz
-from ngs import LIB, WORKERS, Dut, errors, lib_line, node_map, pmap, run
+from ngs import LIB, WORKERS, Dut, errors, lib_line, node_map, pmap, prepare_dut, run
 
 
 class Bench:
     """A testbench text with %LIB%, %TEMP%, %DUT% and %CONTROL% slots and its DUT instance line.
 
-    The text's `.lib %LIB% tt` line is replaced by the requested corner (see ngs.lib_line).
+    The text's `.lib %LIB% tt` line is replaced by the requested corner (see pdk.lib_line), and
+    %DUT% is passed through `pdk.prepare_dut` for PDK-faithful simulation parasitics / mismatch.
     """
 
     def __init__(self, text, temp=27.0):
@@ -35,11 +36,12 @@ class Bench:
 
     def deck(self, dut_text, control, temp=None, extra="", corner="tt"):
         t = self.temp if temp is None else temp
+        prepared = prepare_dut(dut_text, corner=corner)
         return (
             self.text.replace(".lib %LIB% tt", lib_line(corner))
             .replace("%LIB%", LIB)
             .replace("%TEMP%", f"{t:g}")
-            .replace("%DUT%", dut_text)
+            .replace("%DUT%", prepared)
             .replace("%EXTRA%", extra)
             .replace("%CONTROL%", control)
         )
@@ -49,6 +51,10 @@ def _terminals(dev):
     """Injection nodes (current flows a -> b inside the device)."""
     if dev.kind == "mos":
         return dev.nodes[0], dev.nodes[2]
+    if dev.kind == "hbt_c":
+        return dev.nodes[0], dev.nodes[2]
+    if dev.kind == "hbt_b":
+        return dev.nodes[1], dev.nodes[2]
     return dev.nodes[0], dev.nodes[1]
 
 
@@ -80,7 +86,9 @@ def qs_noise(dut, bench, devs, volts, temp=27.0, flo=1e3, fhi=1e9, corner="tt"):
     nk = len(next(iter(volts.values())))
     elems, alters = [], []  # alters[j] = list of (source, node tuple) to set per point
     for j, d in enumerate(devs):
-        t = d.line.split()
+        # Apply PDK simulation rewrite (e.g., GF180 MOS diffusion params) to the isolated device line.
+        dline = prepare_dut(d.line, corner=corner).strip()
+        t = dline.split()
         nn = len(d.nodes)
         rest = " ".join(t[1 + nn :])
         if d.kind == "mos":
@@ -93,6 +101,17 @@ def qs_noise(dut, bench, devs, volts, temp=27.0, flo=1e3, fhi=1e9, corner="tt"):
             ]
             dn, gn, sn, bn = (nm(n) for n in d.nodes)
             alters.append([(f"vd{j}", dn, sn), (f"vg{j}", gn, sn), (f"vb{j}", bn, sn)])
+        elif d.kind in ("hbt_c", "hbt_b"):
+            sense = f"Vc{j}" if d.kind == "hbt_c" else f"Vb{j}"
+            elems += [
+                f"Vc{j} qc{j} 0 0",
+                f"Vb{j} qb{j} 0 0 ac 1",
+                f"Vs{j} qs{j} 0 0",
+                f"XQ{j} qc{j} qb{j} 0 qs{j} {rest}",
+                f"H{j} qh{j} 0 {sense} 1",
+            ]
+            cn, bn, en, sn = (nm(n) for n in d.nodes)
+            alters.append([(f"vc{j}", cn, en), (f"vb{j}", bn, en), (f"vs{j}", sn, en)])
         else:
             a, b = (nm(n) for n in d.nodes[:2])
             if nn == 3:
@@ -111,7 +130,14 @@ def qs_noise(dut, bench, devs, volts, temp=27.0, flo=1e3, fhi=1e9, corner="tt"):
                     f"H{j} qh{j} 0 Va{j} 1",
                 ]
                 alters.append([(f"va{j}", a, b)])
-    src = {j: ("vg" if d.kind == "mos" else "va") + str(j) for j, d in enumerate(devs)}
+    src = {}
+    for j, d in enumerate(devs):
+        if d.kind == "mos":
+            src[j] = f"vg{j}"
+        elif d.kind in ("hbt_c", "hbt_b"):
+            src[j] = f"vb{j}"
+        else:
+            src[j] = f"va{j}"
 
     def v(n, k):
         return 0.0 if n == "0" else float(volts[n][k])

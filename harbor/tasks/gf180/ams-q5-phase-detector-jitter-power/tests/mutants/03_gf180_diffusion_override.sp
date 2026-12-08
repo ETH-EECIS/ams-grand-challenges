@@ -1,0 +1,7 @@
+.subckt DUT VSS REF OSC OUT IB
+XMS OSC REF s VSS nfet_03v3 w=0.22u l=0.28u m=1 ad=0 as=0
+XCS s VSS cap_mim_2f0_m4m5_noshield c_width=5u c_length=5u m=1
+XM2 OUT s VSS VSS nfet_03v3 w=0.65u l=2u m=1
+XM3 OUT IB vdd vdd pfet_03v3 w=6u l=1u m=1
+XMB IB IB vdd vdd pfet_03v3 w=4u l=1u m=1
+.ends DUT

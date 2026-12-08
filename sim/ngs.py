@@ -1,7 +1,7 @@
-"""Run ngspice decks (SKY130 continuous models) and read what they write.
+"""Run ngspice decks across open PDKs (SKY130, IHP SG13G2, GF180MCU) and read what they write.
 
-Every run gets a fresh directory with its own .spiceinit; results come back from `wrdata`
-files as {vector name: numpy array}. pmap runs many decks at once across worker processes.
+Every run gets a fresh directory with its PDK-specific `.spiceinit`; results come back from
+`wrdata` files as {vector name: numpy array}. `pmap` runs many decks at once across worker processes.
 """
 
 from __future__ import annotations
@@ -16,57 +16,19 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
+from pdk import (
+    CORNERS,
+    active_pdk_name,
+    classify_device,
+    lib_line,
+    prepare_dut,
+    spiceinit,
+)
+
 LIB = os.environ.get("SKY130_MODEL_LIB", "/opt/sky130/continuous/sky130.lib.spice")
 WORK = os.environ.get("AMS_WORK", "/tmp/ams-runs")
 WORKERS = int(os.environ.get("AMS_WORKERS", str(max(1, min(os.cpu_count() or 4, 16)))))
 K_B = 1.380649e-23
-
-SPICEINIT = """set ngbehavior=hsa
-set skywaterpdk
-set ng_nomodcheck
-set num_threads=1
-option noinit
-set wr_singlescale
-set wr_vecnames
-"""
-
-CORNERS = ("tt", "ss", "ff", "sf", "fs")
-_MODEL_FILES = (
-    "parameters_fet_tt.spice",
-    "parameters_res_nom.spice",
-    "parameters_cap_nom.spice",
-    "models_global.spice",
-    "models_fet.spice",
-    "models_bjt.spice",
-    "models_diodes.spice",
-    "models_resistors.spice",
-    "models_capacitors.spice",
-)
-
-
-def lib_line(corner="tt"):
-    """Model-library lines for a process corner, or ("mm", seed): tt with device mismatch on.
-
-    The continuous library draws every instance's mismatch with AGAUSS when MC_MM_SWITCH = 1;
-    the seed makes each Monte Carlo sample reproducible.
-    """
-    if isinstance(corner, tuple) and corner[0] == "mm":
-        d = os.path.dirname(LIB)
-        return "\n".join(
-            [
-                f".option seed={int(corner[1])}",
-                ".param MC_MM_SWITCH=1",
-                ".param MC_PR_SWITCH=0",
-                ".param corner_factor=1",
-                ".param process_mc_factor=1",
-                ".param mismatch_factor=1",
-            ]
-            + [f".include {d}/{f}" for f in _MODEL_FILES]
-        )
-    if corner not in CORNERS:
-        raise ValueError(f"unknown corner {corner!r}")
-    return f".lib {LIB} {corner}"
-
 
 _SUFFIX = {
     "t": 1e12,
@@ -95,10 +57,11 @@ L_MIN_H, L_MAX_H = 0.2e-9, 20e-9  # physical on-chip inductor bounds for Q6/Q7 (
 def fixed_q(text, f=2.1e9, q=10.0):
     """Give every ideal inductor in the netlist a series resistance for quality factor q at f.
 
-    SKY130 ships no general-purpose tunable inductor model; the VCO bench accepts plain L elements
-    within [L_MIN_H, L_MAX_H] and adds this loss (and with it the loss resistor's thermal noise)
-    to each of them. If an inductor carries an integer multiplier `m=<n>`, the series resistor
-    carries the same `m=<n>` so the parallel combination preserves quality factor q.
+    None of SKY130, IHP SG13G2, or GF180MCU ships a continuous tunable ngspice inductor model;
+    the VCO bench accepts plain L elements within [L_MIN_H, L_MAX_H] and adds this loss (and with
+    it the loss resistor's thermal noise) to each of them. If an inductor carries an integer
+    multiplier `m=<n>`, the series resistor carries the same `m=<n>` so the parallel combination
+    preserves quality factor q.
     """
     out = []
     for line in join_lines(text):
@@ -130,12 +93,12 @@ def read_wrdata(path):
     return {n.lower(): data[:, i] for i, n in enumerate(names)}
 
 
-def run(deck, timeout=900, keep=False):
+def run(deck, timeout=900, keep=False, pdk=None):
     """Run one deck; return (log text, {stem: {vector: array}}) for every *.dat it wrote."""
     os.makedirs(WORK, exist_ok=True)
     d = tempfile.mkdtemp(prefix="ng-", dir=WORK)
     with open(os.path.join(d, ".spiceinit"), "w") as f:
-        f.write(SPICEINIT)
+        f.write(spiceinit(pdk))
     with open(os.path.join(d, "deck.sp"), "w") as f:
         f.write(deck)
     try:
@@ -167,14 +130,15 @@ def errors(log):
 
 
 def _run1(args):
-    deck, timeout = args
-    return run(deck, timeout)
+    deck, timeout, pdk = args
+    return run(deck, timeout, pdk=pdk)
 
 
-def pmap(decks, timeout=900, workers=None):
+def pmap(decks, timeout=900, workers=None, pdk=None):
     """Run decks in parallel; results in order."""
+    p = pdk or active_pdk_name()
     with ProcessPoolExecutor(max_workers=workers or WORKERS) as ex:
-        return list(ex.map(_run1, [(d, timeout) for d in decks], chunksize=1))
+        return list(ex.map(_run1, [(d, timeout, p) for d in decks], chunksize=1))
 
 
 # ---- netlist handling ---------------------------------------------------------------------
@@ -200,7 +164,7 @@ class Device:
 
 
 class Dut:
-    """A flat `.subckt DUT VSS <ports>` netlist and the noisy devices in it (MOS and resistors)."""
+    """A flat `.subckt DUT VSS <ports>` netlist and the noisy devices in it (MOS, HBT, resistors)."""
 
     def __init__(self, text):
         self.text = text.strip() + "\n"
@@ -218,9 +182,14 @@ class Dut:
                 end = params[0] if params else len(t)
                 model = t[end - 1].lower()
                 nodes = t[1 : end - 1]
-                if "fet" in model:
+                kind = classify_device(model)
+                if kind == "mos":
                     self.devices.append(Device(t[0], "mos", nodes, l))
-                elif "res" in model:
+                elif kind == "hbt":
+                    # Capture both collector-emitter (shot) and base-emitter (shot + 1/f) noise channels.
+                    self.devices.append(Device(f"{t[0]}:c", "hbt_c", nodes, l))
+                    self.devices.append(Device(f"{t[0]}:b", "hbt_b", nodes, l))
+                elif kind == "res":
                     self.devices.append(Device(t[0], "res", nodes, l))
             elif c == "r":
                 self.devices.append(Device(t[0], "res", t[1:3], l))

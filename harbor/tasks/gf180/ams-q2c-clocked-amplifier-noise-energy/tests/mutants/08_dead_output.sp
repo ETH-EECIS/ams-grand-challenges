@@ -1,0 +1,3 @@
+.subckt DUT VSS CLK INP INN OUTP OUTN
+XMDEAD OUTP VSS VSS VSS nfet_03v3 w=1u l=0.28u m=1
+.ends DUT

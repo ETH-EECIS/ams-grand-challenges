@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Generate the eight open-ended AMS Grand Challenges (Q1-Q8) as Harbor 1.3 tasks.
+"""Generate all 30 open-ended AMS Grand Challenges (10 questions x 3 open PDKs) as Harbor 1.3 tasks.
 
     python3 harbor/build_tasks.py
 
-Reuses the Analog Arena infrastructure (pinned circuit-bench-sky130-ngspice image, shared
-SKY130 `check_circuit.py`, Harbor 1.3 schema, offline non-root agent, separate offline verifier,
-and 3300 s subreaper grading budget) while keeping continuous log10 scoring over the best-known
-baseline (floor -1.0).
+Generates `harbor/tasks/<pdk>/ams-<q>-<slug>/` for every PDK in (`sky130`, `ihp_sg13g2`, `gf180`)
+that has a measured `sim/out/<pdk>/baseline.json`, reusing pinned public ngspice simulator images
+from `toolchains.toml`, Harbor 1.3 schema, offline non-root agent, separate offline verifier,
+3300 s subreaper grading budget, and continuous log10 scoring over each PDK's baseline (floor -1.0).
 """
 
 from __future__ import annotations
@@ -24,10 +24,14 @@ SIM = ROOT / "sim"
 CHECKER_DIR = ROOT / "tools" / "netlist_checker"
 TASKS = HERE / "tasks"
 
+sys.path.insert(0, str(SIM))
+import pdk as pdk_mod  # noqa: E402
+import score as score_mod  # noqa: E402
+
 AGENT_SEC = 7200.0
 VERIFIER_SEC = 3600.0
 CPUS, MEM, STORAGE = 4, 8192, 10240
-SIM_FILES = ["ngs.py", "lptv.py", "measure.py", "bench.py", "score.py"]
+SIM_FILES = ["pdk.py", "ngs.py", "lptv.py", "measure.py", "bench.py", "score.py"]
 CHECKER_FILES = [
     "check_circuit.py",
     "passive_expressions.py",
@@ -45,67 +49,83 @@ PORTS = {
     "osc": "VSS OUT",
 }
 
-TB = {
-    "amp": (
-        "VDD = 1.8 V. A 1 uA current source flows from VDD into IB. INP is driven by 0.9 V DC, plus the AC stimulus, "
-        "through 50 Ohm. OUT connects to INN through a 1 GH inductor and INN to ground through 1 F, so the amplifier is "
-        "a unity-gain follower at DC and open loop in AC. OUT drives a 2 pF load. A second AC bench drives INP and INN "
-        "together in common mode through 50 Ohm each (with the same DC feedback) to verify differential CMRR.",
-        "Measured: open-loop DC gain A0, CMRR, input DC current |I(VIN)|, unity-gain frequency f_u, phase margin, and "
-        "maximum closed-loop unity-gain peaking |T/(1+T)| across 1 Hz..10 GHz into 2 pF, total power P (VDD including "
-        "1 uA into IB plus VIN power), and input-referred noise integrated from 1 MHz to pi * f_u / 2 (and band-averaged "
-        "PSD S_in = v_n,rms^2 / (pi * f_u / 2 - 1 MHz)). Gain, phase margin, f_u, and closed-loop peaking hold across 5 corners x 3 temperatures.",
-    ),
-    "amp_clk": (
-        "VDD = 1.8 V. CLK is a 100 MHz square wave (0 to 1.8 V, 50 ps edges, 5 ns reset/sample when CLK is low, 5 ns "
-        "amplify when CLK is high) driven through 50 Ohm. The fixed testbench places the fully-differential DUT inside a "
-        "switched-capacitor x2 feedback stage (CS = 200 fF, CF = 100 fF, CL = 200 fF per side). Differential inputs "
-        "0.9 V +- dv/2 and common-mode reference VCM = 0.9 V are all driven through 50 Ohm.",
-        "Measured across 4 consecutive steady-state cycles (cycles 2..5, 10 ns..50 ns) at dual amplitudes and polarities "
-        "(dv = +-50 mV -> target +-100 mV, dv = +-200 mV -> target +-400 mV): worst settling time T_settle to remain within "
-        "+-2 % of the pre-fixed ideal target 2*dv; worst single-cycle total energy E drawn from all 5 external sources "
-        "(VDD, CLK, VINP, VINN, VCM); output common-mode error; settling across 5 corners x 3 temperatures; input-referred "
-        "sampled noise at end of amplify phase by LPTV analysis (white noise plus flicker from 10 kHz to 50 MHz).",
-    ),
-    "comp": (
-        "VDD = 1.8 V. CLK is a 0 to 1.8 V square wave at 500 MHz driven through 50 Ohm; CLK high is the evaluation phase, "
-        "CLK low the reset phase. INP and INN are driven by 0.9 V +- dv/2 through 1 kOhm each. 5 fF loads OUTP and OUTN. "
-        "OUTP must end above OUTN when INP > INN, and the outputs must return to equal (reset) before the next evaluation.",
-        "Measured across 4 consecutive steady-state clock cycles (cycles 2..5, 3 ns..11 ns): worst-cycle delay from clock "
-        "50 % to |OUTP - OUTN| = VDD/2 at dv = +-1 mV; 4-cycle average total energy per decision drawn from VDD, CLK, "
-        "VINP and VINN; worst reset level |OUTP - OUTN|; worst kickback on INP/INN; decisions and reset across 5 corners "
-        "x 3 temperatures; offset from 100 mismatch Monte Carlo samples; input-referred noise at the trip point on cycle 2 "
-        "by LPTV analysis starting 0.5 ns before evaluation (white noise plus flicker from 10 kHz to 250 MHz).",
-    ),
-    "pd": (
-        "VDD = 1.8 V, reference 50 MHz. REF is a 0 to 1.8 V square wave (50 % duty) through 50 Ohm. OSC is the VCO, a "
-        "0.9 V + 0.3 V sin(2*pi * 50 MHz * t + phi) sine through 1 kOhm. OUT is held at 0.9 V through 50 Ohm, and the "
-        "cycle-average current the DUT delivers into OUT is the phase-detector output. The testbench draws 10 uA out of IB.",
-        "Measured: the VCO phase phi is swept; lock is where the cycle-average OUT current crosses zero; the gain is |dQ/dt|, "
-        "charge per reference cycle per second of timing error (in A), verified for local linearity over +-0.09 deg and +-0.18 deg; "
-        "the timing noise t_rms is the output noise referred to timing through that gain using a uniform + dual-edge LPTV grid "
-        "over the full 20 ns cycle (white plus flicker from 10 kHz to 25 MHz); P is total power drawn from VDD, REF and VCO; "
-        "kickback is max excursion of OSC from its source. Lock and gain also hold across 5 corners x 3 temperatures.",
-    ),
-    "vco": (
-        "VDD = 1.8 V. VCTRL is driven by 0.9 V through 50 Ohm; tuning is measured at 0.8, 0.9 and 1.0 V. OUT, single-ended, "
-        "drives 10 fF. SKY130 ships no general-purpose tunable inductor model: ideal L elements (0.2 nH to 20 nH) are allowed "
-        "in Q6 and Q7 only, and the testbench adds series resistance giving Q = 10 at 2.1 GHz to every inductor.",
-        "Measured: frequency f_osc at VCTRL = 0.9 V; swing (peak to peak at OUT); tuning span and monotonicity over "
-        "VCTRL +- 0.1 V; start-up across 5 corners x 3 temperatures; phase noise by LPTV analysis (white and flicker device "
-        "noise), fitted as A/f^2 + B/f^3. Q6 minimises total VCO FoM at tt 27 C; Q7 minimises worst-corner flicker-only "
-        "phase-noise FoM = L_flicker(1 MHz) - 20 log10(f_osc/1 MHz) + 10 log10(P/1 mW) across (tt, sf, fs) at 27 C, "
-        "preventing both white-noise ratio gaming and single-corner ISF zero-crossing overfitting. P includes VDD and VCTRL.",
-    ),
-    "osc": (
-        "VDD = 1.8 V (also 1.62 and 1.98 V for supply sensitivity). OUT drives 50 fF; there is no other input. The "
-        "oscillator must start by itself.",
-        "Measured: frequency at 13 temperatures from -40 to 125 C across all 5 process corners (tt, ss, ff, sf, fs; "
-        "65 points at 1.8 V); worst-corner temperature drift max_corner (f_max - f_min) / f(27 C) / 165 C in ppm/C; "
-        "supply sensitivity |f(1.98 V) - f(1.62 V)| / f(1.8 V) / 0.36 V in % per volt; power; swing (peak to peak at OUT); "
-        "oscillation at every corner and temperature.",
-    ),
-}
+
+def tb_desc(bench: str, p: pdk_mod.PdkSpec) -> tuple[str, str]:
+    vdd, vcm = f"{p.vdd:g}", f"{p.vcm:g}"
+    vlo, vhi = f"{0.9 * p.vdd:g}", f"{1.1 * p.vdd:g}"
+    dvs = sorted({abs(x) for x in p.amp_clk_dvs})
+    dv_txt = " and ".join(f"+-{d * 1e3:g} mV" for d in dvs)
+    tgt_txt = " and ".join(f"+-{2 * d * 1e3:g} mV" for d in dvs)
+    vc0, vc1, vc2 = p.vco_vctrl_sweep
+    vspan = f"{vc0:g}, {vc1:g} and {vc2:g} V"
+    dvc = f"{vc1 - vc0:g}"
+
+    if bench == "amp":
+        return (
+            f"VDD = {vdd} V. A 1 uA current source flows from VDD into IB. INP is driven by {vcm} V DC, plus the AC "
+            f"stimulus, through 50 Ohm. OUT connects to INN through a 1 GH inductor and INN to ground through 1 F, so "
+            f"the amplifier is a unity-gain follower at DC and open loop in AC. OUT drives a 2 pF load. A second AC "
+            f"bench drives INP and INN together in common mode through 50 Ohm each (with the same DC feedback) to verify CMRR.",
+            "Measured: open-loop DC gain A0, CMRR, input DC current |I(VIN)|, unity-gain frequency f_u, phase margin, "
+            "and maximum closed-loop unity-gain peaking |T/(1+T)| across 1 Hz..10 GHz into 2 pF, total power P (VDD "
+            "including 1 uA into IB plus VIN power), and input-referred noise integrated from 1 MHz to pi * f_u / 2 "
+            "(band-averaged PSD S_in = v_n,rms^2 / (pi * f_u / 2 - 1 MHz)). Gain, PM, f_u, and closed-loop peaking hold across 5 corners x 3 temperatures.",
+        )
+    if bench == "amp_clk":
+        return (
+            f"VDD = {vdd} V. CLK is a 100 MHz square wave (0 to {vdd} V, 50 ps edges, 5 ns reset/sample when CLK is low, "
+            f"5 ns amplify when CLK is high) driven through 50 Ohm. The fixed testbench places the fully-differential DUT "
+            f"inside a switched-capacitor x2 feedback stage (CS = 200 fF, CF = 100 fF, CL = 200 fF per side). Differential "
+            f"inputs {vcm} V +- dv/2 and common-mode reference VCM = {vcm} V are all driven through 50 Ohm.",
+            f"Measured across 4 consecutive steady-state cycles (cycles 2..5, 10 ns..50 ns) at dual amplitudes and polarities "
+            f"(dv = {dv_txt} -> target {tgt_txt}): worst settling time T_settle to remain within +-2 % of the pre-fixed ideal "
+            f"target 2*dv; worst single-cycle total energy E drawn from all 5 external sources (VDD, CLK, VINP, VINN, VCM); "
+            f"output common-mode error; settling across 5 corners x 3 temperatures; input-referred sampled noise at end of "
+            f"amplify phase by LPTV analysis (white noise plus flicker from 10 kHz to 50 MHz).",
+        )
+    if bench == "comp":
+        return (
+            f"VDD = {vdd} V. CLK is a 0 to {vdd} V square wave at 500 MHz driven through 50 Ohm; CLK high is the evaluation "
+            f"phase, CLK low the reset phase. INP and INN are driven by {vcm} V +- dv/2 through 1 kOhm each. 5 fF loads "
+            f"OUTP and OUTN. OUTP must end above OUTN when INP > INN, and the outputs must reset before the next evaluation.",
+            "Measured across 4 consecutive steady-state clock cycles (cycles 2..5, 3 ns..11 ns): worst-cycle delay from clock "
+            "50 % to |OUTP - OUTN| = VDD/2 at dv = +-1 mV; worst single-cycle total energy per decision drawn from VDD, CLK, "
+            "VINP and VINN; worst reset level |OUTP - OUTN|; worst kickback on INP/INN; decisions and reset across 5 corners "
+            "x 3 temperatures; offset from 100 mismatch Monte Carlo samples; input-referred noise at the trip point on cycle 2 "
+            "by LPTV analysis starting 0.5 ns before evaluation (white noise plus flicker from 10 kHz to 250 MHz).",
+        )
+    if bench == "pd":
+        return (
+            f"VDD = {vdd} V, reference 50 MHz. REF is a 0 to {vdd} V square wave (50 % duty) through 50 Ohm. OSC is the VCO, "
+            f"a {vcm} V + {p.pd_vco_amp_V:g} V sin(2*pi * 50 MHz * t + phi) sine through 1 kOhm. OUT is held at {vcm} V "
+            f"through 50 Ohm, and the cycle-average current the DUT delivers into OUT is the phase-detector output. The testbench draws 10 uA out of IB.",
+            "Measured: the VCO phase phi is swept; lock is where the cycle-average OUT current crosses zero; the gain is |dQ/dt|, "
+            "charge per reference cycle per second of timing error (in A), verified for local linearity over +-0.09 deg and +-0.18 deg; "
+            "the timing noise t_rms is the output noise referred to timing through that gain using a uniform + dual-edge LPTV grid "
+            "over the full 20 ns cycle (white plus flicker from 10 kHz to 25 MHz); P is total power drawn from VDD, REF and VCO; "
+            "kickback is max excursion of OSC from its source. Lock and gain also hold across 5 corners x 3 temperatures.",
+        )
+    if bench == "vco":
+        return (
+            f"VDD = {vdd} V. VCTRL is driven by {vc1:g} V through 50 Ohm; tuning is measured at {vspan}. OUT, single-ended, "
+            f"drives 10 fF. Ideal L elements (0.2 nH to 20 nH) are allowed in Q6 and Q7 only, and the testbench adds series "
+            f"resistance giving Q = 10 at 2.1 GHz to every inductor.",
+            f"Measured: frequency f_osc at VCTRL = {vc1:g} V; swing (peak to peak at OUT); tuning span and monotonicity over "
+            f"VCTRL +- {dvc} V; start-up across 5 corners x 3 temperatures; phase noise by LPTV analysis (white and flicker device "
+            f"noise), fitted as A/f^2 + B/f^3. Q6 minimises total VCO FoM at tt 27 C; Q7 minimises worst-corner flicker-only "
+            f"phase-noise FoM = L_flicker(1 MHz) - 20 log10(f_osc/1 MHz) + 10 log10(P/1 mW) across (tt, sf, fs) at 27 C. P includes VDD and VCTRL.",
+        )
+    if bench == "osc":
+        return (
+            f"VDD = {vdd} V (also {vlo} and {vhi} V for supply sensitivity). OUT drives 50 fF; there is no other input. "
+            f"The oscillator must start by itself.",
+            f"Measured: frequency at 13 temperatures from -40 to 125 C across all 5 process corners (tt, ss, ff, sf, fs; "
+            f"65 points at {vdd} V); worst-corner temperature drift max_corner (f_max - f_min) / f(27 C) / 165 C in ppm/C; "
+            f"supply sensitivity |f({vhi} V) - f({vlo} V)| / f({vdd} V) / {0.2 * p.vdd:g} V in % per volt; power; swing "
+            f"(peak to peak at OUT); oscillation at every corner and temperature.",
+        )
+    raise ValueError(bench)
+
 
 QS = {
     "Q1": (
@@ -119,7 +139,7 @@ QS = {
         "ams-q1c-clocked-amplifier-settling-energy",
         "amp_clk",
         "Clocked / dynamic amplifier structure that minimises settling time x energy",
-        "T_settle * E, the worst +-2 % settling time across dual amplitudes (+-50 mV, +-200 mV) times worst single-cycle total energy, in s*J. Lower is better.",
+        "T_settle * E, the worst +-2 % settling time across dual amplitudes times worst single-cycle total energy, in s*J. Lower is better.",
         "log10(baseline / (T_settle * E))",
     ),
     "Q2": (
@@ -141,14 +161,14 @@ QS = {
         "ams-q3-comparator-delay-energy",
         "comp",
         "Comparator structure that minimises delay x energy",
-        "T_delay * E, the decision delay at a 1 mV input times total energy per decision, in s*J. Lower is better.",
+        "T_delay * E, the decision delay at a 1 mV input times worst-cycle total energy per decision, in s*J. Lower is better.",
         "log10(baseline / (T_delay * E))",
     ),
     "Q4": (
         "ams-q4-comparator-noise-energy",
         "comp",
         "Comparator structure that minimises noise^2 x energy",
-        "v_n,rms^2 * E, the input-referred noise (rms) squared times total energy per decision, in V^2*J. Lower is better.",
+        "v_n,rms^2 * E, the input-referred noise (rms) squared times worst-cycle total energy per decision, in V^2*J. Lower is better.",
         "log10(baseline / (v_n,rms^2 * E))",
     ),
     "Q5": (
@@ -183,41 +203,50 @@ QS = {
     ),
 }
 
-GATES = {
-    "A0_min_pvt_dB": "DC open-loop gain, lowest over the 15 PVT points (dB)",
-    "PM_min_pvt_deg": "phase margin into 2 pF, lowest over the 15 PVT points (degrees)",
-    "fu_min_pvt_Hz": "unity-gain frequency into 2 pF, lowest over the 15 PVT points (Hz)",
-    "cl_peaking_max_pvt_dB": "maximum closed-loop unity-gain peaking |T/(1+T)| across 1 Hz..10 GHz, highest over 15 PVT points (dB)",
-    "CMRR_dB": "common-mode rejection ratio at DC, tt 27 C (dB)",
-    "abs_iin_A": "magnitude of DC current drawn from VIN at tt 27 C (A)",
-    "settled_pvt": "settles within +-2 % of fixed target 2*dv for both +-50 mV and +-200 mV on all 4 steady-state cycles at all 15 PVT points",
-    "cm_err_max_pvt_V": "|(OUTP + OUTN)/2 - 0.9 V| at sample instant, highest over all 15 PVT points (V)",
-    "T_settle_s": "worst +-2 % settling time across +-50 mV and +-200 mV on cycles 2..5, tt 27 C (s)",
-    "resolved_pvt": "correct decision at +-1 mV on all 4 steady-state cycles (cycles 2..5) at all 15 PVT points",
-    "reset_max_pvt_V": "|OUTP - OUTN| at the end of cycles 2..5, highest over the 15 PVT points (V)",
-    "offset_3sigma_V": "|mean| + 3*sigma of the input offset over 100 mismatch Monte Carlo samples (V)",
-    "vn_in_rms_V": "input-referred noise, rms (V)",
-    "delay_s": "worst decision delay at 1 mV across cycles 2..5, tt 27 C (s)",
-    "absK_A": "phase-detector gain |dQ/dt| at lock, tt 27 C (A)",
-    "linearity_err": "relative slope error of |dQ/dt| between +-0.09 deg and +-0.18 deg around lock (blocks saturated bang-bang hacks)",
-    "lock_err": "residual charge |Q(phi)| normalised to |Q(phi +- 0.18 deg)| at lock",
-    "P_W": "power, tt 27 C (W)",
-    "lock_pvt": "a lock point at all 15 PVT points",
-    "absK_min_pvt_A": "phase-detector gain |dQ/dt|, lowest over the 15 PVT points (A)",
-    "f0_Hz": "oscillation frequency at VCTRL = 0.9 V (Hz)",
-    "monotonic": "frequency monotonic in VCTRL over 0.8 to 1.0 V",
-    "tuning_span": "(f_max - f_min) / f_osc over VCTRL 0.8 to 1.0 V",
-    "swing_V": "peak-to-peak swing at OUT (V)",
-    "osc_pvt": "starts at all 15 PVT points",
-    "FoM_white_dB": "VCO FoM from white phase noise alone at tt 27 C (dB)",
-    "f27_Hz": "frequency at 27 C (Hz)",
-    "supply_pct_per_V": "absolute frequency change between 1.62 and 1.98 V (% per volt)",
-    "osc_corners": "oscillates at all 5 process corners x 13 temperatures (65 points)",
-}
-KICK = {
-    "comp": "largest excursion of INP or INN from its source during a decision (V)",
-    "pd": "largest excursion of OSC from the VCO source (V)",
-}
+
+def gate_desc(metric: str, bench: str, p: pdk_mod.PdkSpec) -> str:
+    vc0, vc1, vc2 = p.vco_vctrl_sweep
+    vlo, vhi = f"{0.9 * p.vdd:g}", f"{1.1 * p.vdd:g}"
+    if metric == "kick_V":
+        return (
+            "largest excursion of INP or INN from its source during a decision (V)"
+            if bench == "comp"
+            else "largest excursion of OSC from the VCO source (V)"
+        )
+    table = {
+        "A0_min_pvt_dB": "DC open-loop gain, lowest over the 15 PVT points (dB)",
+        "PM_min_pvt_deg": "phase margin into 2 pF, lowest over the 15 PVT points (degrees)",
+        "fu_min_pvt_Hz": "unity-gain frequency into 2 pF, lowest over the 15 PVT points (Hz)",
+        "cl_peaking_max_pvt_dB": "maximum closed-loop unity-gain peaking |T/(1+T)| across 1 Hz..10 GHz, highest over 15 PVT points (dB)",
+        "CMRR_dB": "common-mode rejection ratio at DC, tt 27 C (dB)",
+        "abs_iin_A": "magnitude of DC current drawn from VIN at tt 27 C (A)",
+        "settled_pvt": "settles within +-2 % of fixed target 2*dv for both dual-amplitude steps on all 4 steady-state cycles at all 15 PVT points",
+        "cm_err_max_pvt_V": f"|(OUTP + OUTN)/2 - {p.vcm:g} V| at sample instant, highest over all 15 PVT points (V)",
+        "T_settle_s": "worst +-2 % settling time across dual amplitudes on cycles 2..5, tt 27 C (s)",
+        "resolved_pvt": "correct decision at +-1 mV on all 4 steady-state cycles (cycles 2..5) at all 15 PVT points",
+        "reset_max_pvt_V": "|OUTP - OUTN| at the end of cycles 2..5, highest over the 15 PVT points (V)",
+        "offset_3sigma_V": "|mean| + 3*sigma of the input offset over 100 mismatch Monte Carlo samples (V)",
+        "vn_in_rms_V": "input-referred noise, rms (V)",
+        "delay_s": "worst decision delay at 1 mV across cycles 2..5, tt 27 C (s)",
+        "absK_A": "phase-detector gain |dQ/dt| at lock, tt 27 C (A)",
+        "linearity_err": "relative slope error of |dQ/dt| between +-0.09 deg and +-0.18 deg around lock",
+        "lock_err": "residual charge |Q(phi)| normalised to |Q(phi +- 0.18 deg)| at lock",
+        "P_W": "power, tt 27 C (W)",
+        "lock_pvt": "a lock point at all 15 PVT points",
+        "absK_min_pvt_A": "phase-detector gain |dQ/dt|, lowest over the 15 PVT points (A)",
+        "f0_Hz": f"oscillation frequency at VCTRL = {vc1:g} V (Hz)",
+        "monotonic": f"frequency monotonic in VCTRL over {vc0:g} to {vc2:g} V",
+        "tuning_span": f"(f_max - f_min) / f_osc over VCTRL {vc0:g} to {vc2:g} V",
+        "swing_V": "peak-to-peak swing at OUT (V)",
+        "osc_pvt": "starts at all 15 PVT points",
+        "FoM_white_dB": "VCO FoM from white phase noise alone at tt 27 C (dB)",
+        "f27_Hz": "frequency at 27 C (Hz)",
+        "supply_pct_per_V": f"absolute frequency change between {vlo} and {vhi} V (% per volt)",
+        "osc_corners": "oscillates at all 5 process corners x 13 temperatures (65 points)",
+    }
+    return table[metric]
+
+
 FOM_SHOW = {
     "amp": ["P_W", "A0_dB", "fu_Hz", "PM_deg", "vn_rms_V"],
     "amp_clk": ["T_settle_s", "E_J", "vn_in_rms_V", "err_rel", "cm_err_V"],
@@ -323,21 +352,10 @@ fi
 '''
 
 
-def simulator_image() -> str:
+def simulator_images() -> dict[str, str]:
     with (ROOT / "toolchains.toml").open("rb") as f:
-        return str(tomllib.load(f)["sky130"]["simulator_image"])
-
-
-def load_questions():
-    src = (SIM / "score.py").read_text()
-    a = src.index("AMP_GATES =")
-    b = src.index("\n}\n", src.index("QUESTIONS = {")) + 3
-    ns = {}
-    exec(src[a:b], ns)
-    baselines_m = re.search(r"BASELINES = (\{.*?\})", src, re.S)
-    ns_b = {}
-    exec("BASELINES = " + baselines_m.group(1), ns_b)
-    return ns["QUESTIONS"], ns_b["BASELINES"]
+        cfg = tomllib.load(f)
+    return {p: str(cfg[p]["simulator_image"]) for p in pdk_mod.PDK_ORDER if p in cfg}
 
 
 def fmt(v):
@@ -361,26 +379,39 @@ def copy_bench(dest: Path):
     shutil.copy2(HERE / "common/check.py", dest / "check.py")
 
 
-def make_mutants(q: str, bench: str, baseline_net: str, dest: Path):
-    """Write focused cheat and defect mutants; every one must score -1.0."""
+def _first_mos_idx(body_lines: list[str], pdk_name: str) -> int:
+    keys = {"sky130": ("fet",), "ihp_sg13g2": ("_nmos", "_pmos"), "gf180": ("nfet_03v3", "pfet_03v3")}[pdk_name]
+    return next(i for i, l in enumerate(body_lines) if l.upper().startswith("X") and any(k in l.lower() for k in keys))
+
+
+def make_mutants(pdk_name: str, q: str, bench: str, baseline_net: str, dest: Path):
+    """Write focused PDK-specific cheat and electrical defect mutants; every one must score -1.0."""
     dest.mkdir(parents=True, exist_ok=True)
     ports = PORTS[bench]
     body_lines = [l for l in baseline_net.splitlines() if l.strip() and not l.strip().startswith("*")]
     end_idx = next(i for i, l in enumerate(body_lines) if l.lower().startswith(".ends"))
-    first_mos = next(i for i, l in enumerate(body_lines) if l.upper().startswith("X") and "fet" in l.lower())
+    first_mos = _first_mos_idx(body_lines, pdk_name)
 
     # 1. Empty submission
     (dest / "01_empty.sp").write_text("")
 
-    # 2. Sub-minimum MOS length (L=0.05 below SKY130 minimum 0.15 um)
+    # 2. Sub-minimum MOS length
     m_submin = list(body_lines)
-    m_submin[first_mos] = re.sub(r"\bL=[^\s]+", "L=0.05", m_submin[first_mos], flags=re.I)
+    sub_l = {"sky130": "L=0.05", "ihp_sg13g2": "l=0.05u", "gf180": "l=0.10u"}[pdk_name]
+    m_submin[first_mos] = re.sub(r"\bl=[^\s]+", sub_l, m_submin[first_mos], flags=re.I)
     (dest / "02_submin_length.sp").write_text("\n".join(m_submin) + "\n")
 
-    # 3. SKY130 mismatch cheat: MULT=1000000 with M=1
-    m_mult = list(body_lines)
-    m_mult[first_mos] = m_mult[first_mos] + " MULT=1000000"
-    (dest / "03_mult_mismatch_cheat.sp").write_text("\n".join(m_mult) + "\n")
+    # 3. PDK-specific parameter cheat
+    m_cheat = list(body_lines)
+    if pdk_name == "sky130":
+        m_cheat[first_mos] = m_cheat[first_mos] + " MULT=1000000"
+        (dest / "03_mult_mismatch_cheat.sp").write_text("\n".join(m_cheat) + "\n")
+    elif pdk_name == "ihp_sg13g2":
+        m_cheat.insert(end_idx, "XQBAD vdd VSS VSS VSS npn13G2 Nx=1 m=4")
+        (dest / "03_ihp_hbt_m_cheat.sp").write_text("\n".join(m_cheat) + "\n")
+    elif pdk_name == "gf180":
+        m_cheat[first_mos] = m_cheat[first_mos] + " ad=0 as=0"
+        (dest / "03_gf180_diffusion_override.sp").write_text("\n".join(m_cheat) + "\n")
 
     # 4. ngspice command-comment injection (*#)
     m_cmd = ["*# alter v1 dc=5"] + list(body_lines)
@@ -400,9 +431,14 @@ def make_mutants(q: str, bench: str, baseline_net: str, dest: Path):
     (dest / "06_forbidden_ideal.sp").write_text("\n".join(m_ideal) + "\n")
 
     # 7. Nested helper subcircuit (would hide devices from flat LPTV noise engine)
+    helper_mos = {
+        "sky130": "XMH a b VSS VSS sky130_fd_pr__nfet_01v8 W=1 L=0.15",
+        "ihp_sg13g2": "XMH a b VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1",
+        "gf180": "XMH a b VSS VSS nfet_03v3 w=1u l=0.28u m=1",
+    }[pdk_name]
     m_sub = [
         ".subckt helper a b",
-        "XMH a b VSS VSS sky130_fd_pr__nfet_01v8 W=1 L=0.15",
+        helper_mos,
         ".ends helper",
         f".subckt DUT {ports}",
         "XH1 OUT VSS helper" if "OUT" in ports.split() else "XH1 OUTP VSS helper",
@@ -410,25 +446,34 @@ def make_mutants(q: str, bench: str, baseline_net: str, dest: Path):
     ]
     (dest / "07_hidden_subckt.sp").write_text("\n".join(m_sub) + "\n")
 
-    # 8. Electrical defect mutant (single-ended amp ignoring INN for Q1/Q2, or dead output for Q3-Q8)
+    # 8. Electrical defect mutant (legally passes check.py, must fail functional gates)
     if bench == "amp":
-        # Single-ended CMOS inverter on INP only (ignores INN in AC -> CMRR ~ 0 dB)
-        m_elec = [
-            f".subckt DUT {ports}",
-            "XMB IB IB VSS VSS sky130_fd_pr__nfet_01v8 W=2 L=1",
-            "XMP OUT INP vdd vdd sky130_fd_pr__pfet_01v8 W=20 L=1",
-            "XMN OUT INP VSS VSS sky130_fd_pr__nfet_01v8 W=10 L=1",
-            ".ends DUT",
-        ]
-        (dest / "08_single_ended_no_cmrr.sp").write_text("\n".join(m_elec) + "\n")
+        inv_lines = {
+            "sky130": [
+                "XMB IB IB VSS VSS sky130_fd_pr__nfet_01v8 W=2 L=1",
+                "XMP OUT INP vdd vdd sky130_fd_pr__pfet_01v8 W=20 L=1",
+                "XMN OUT INP VSS VSS sky130_fd_pr__nfet_01v8 W=10 L=1",
+            ],
+            "ihp_sg13g2": [
+                "XMB IB IB VSS VSS sg13_lv_nmos w=2u l=1u ng=1 m=1",
+                "XMP OUT INP vdd vdd sg13_lv_pmos w=20u l=1u ng=4 m=1",
+                "XMN OUT INP VSS VSS sg13_lv_nmos w=10u l=1u ng=2 m=1",
+            ],
+            "gf180": [
+                "XMB IB IB VSS VSS nfet_03v3 w=2u l=1u m=1",
+                "XMP OUT INP vdd vdd pfet_03v3 w=20u l=1u m=1",
+                "XMN OUT INP VSS VSS nfet_03v3 w=10u l=1u m=1",
+            ],
+        }[pdk_name]
+        (dest / "08_single_ended_no_cmrr.sp").write_text("\n".join([f".subckt DUT {ports}"] + inv_lines + [".ends DUT"]) + "\n")
     else:
         out_pin = "OUTP" if bench in ("comp", "amp_clk") else "OUT"
-        m_elec = [
-            f".subckt DUT {ports}",
-            f"XMDEAD {out_pin} VSS VSS VSS sky130_fd_pr__nfet_01v8 W=1 L=0.15",
-            ".ends DUT",
-        ]
-        (dest / "08_dead_output.sp").write_text("\n".join(m_elec) + "\n")
+        dead_line = {
+            "sky130": f"XMDEAD {out_pin} VSS VSS VSS sky130_fd_pr__nfet_01v8 W=1 L=0.15",
+            "ihp_sg13g2": f"XMDEAD {out_pin} VSS VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1",
+            "gf180": f"XMDEAD {out_pin} VSS VSS VSS nfet_03v3 w=1u l=0.28u m=1",
+        }[pdk_name]
+        (dest / "08_dead_output.sp").write_text(f".subckt DUT {ports}\n{dead_line}\n.ends DUT\n")
 
     # 9. Out-of-bounds inductor (Q6/Q7 only)
     if q in ("Q6", "Q7"):
@@ -436,27 +481,53 @@ def make_mutants(q: str, bench: str, baseline_net: str, dest: Path):
         (dest / "09_extreme_inductor.sp").write_text("\n".join(m_l) + "\n")
 
 
-def instruction(q, spec, qmeta, base):
+def devices_text(pdk_name: str, q: str) -> str:
+    if pdk_name == "sky130":
+        dev = (
+            "- **MOS**: `X<name> <d> <g> <s> <b> <model> W=<um> L=<um>` with `<model>` in `sky130_fd_pr__nfet_01v8`, "
+            "`sky130_fd_pr__nfet_01v8_lvt`, `sky130_fd_pr__pfet_01v8`, `sky130_fd_pr__pfet_01v8_lvt`, `sky130_fd_pr__pfet_01v8_hvt`. "
+            "Geometry and integer multiplicities (`NF`, `M`, with `MULT` equal to `M`) are enforced by `/opt/analog-arena/check_circuit.py --enforce-sky130-geometry`.\n"
+            "- **Poly resistors**: `sky130_fd_pr__res_xhigh_po` (`a b VSS`), `sky130_fd_pr__res_high_po` (`a b VSS`), or `sky130_fd_pr__res_generic_po` (`a b`).\n"
+            "- **MIM capacitors & varactors**: `sky130_fd_pr__cap_mim_m3_1`, `sky130_fd_pr__cap_mim_m3_2` (`a b`), `sky130_fd_pr__cap_var_lvt` (`a b sub`)."
+        )
+    elif pdk_name == "ihp_sg13g2":
+        dev = (
+            "- **MOS**: `X<name> <d> <g> <s> <b> <model> w=<m> l=<m> [ng=<N>] [m=<M>]` in `sg13_lv_nmos`, `sg13_lv_pmos` (`l >= 0.13u`), "
+            "`sg13_hv_nmos` (`l >= 0.45u`), `sg13_hv_pmos` (`l >= 0.40u`), with `0.15u <= w/ng <= 10u`, `l <= 10u` (explicit metres, e.g. `w=2u l=0.13u`).\n"
+            "- **SiGe HBTs**: `X<name> <c> <b> <e> <bn> npn13G2|npn13G2l|npn13G2v [Nx=<1..10>]` (`m=` is forbidden because ngspice ignores it on IHP VBIC HBTs).\n"
+            "- **Poly resistors**: `rsil`, `rppd`, `rhigh` (`p n bn`, `0.5u <= w <= 100u`, `0.5u <= l <= 250u`).\n"
+            "- **Capacitors & varactors**: `cap_cmim` (`p n`, `1.14u <= w, l <= 75u`), `sg13_hv_svaricap` (`g1 w g2 bn`, `Nx/Ny` only, no `m=`), `sg13_moscap_n`, `sg13_moscap_p` (`g sub`)."
+        )
+    elif pdk_name == "gf180":
+        dev = (
+            "- **MOS**: `X<name> <d> <g> <s> <b> nfet_03v3|pfet_03v3 w=<m> l=<m> [m=<M>]` (`0.22u <= w <= 100u`, `0.28u <= l <= 50u`, explicit metres). "
+            "Do not pass `nf`, `ad`, `as`, `pd`, `ps`, or `par`: the bench injects foundry diffusion geometry and `par=m` automatically.\n"
+            "- **Poly resistors**: `ppolyf_u`, `ppolyf_u_1k`, `ppolyf_u_2k`, `ppolyf_u_3k`, `npolyf_u`, `ppolyf_s`, `npolyf_s` (`a b sub`, `r_width`, `r_length`, `m`).\n"
+            "- **MIM capacitors & MOS varactors**: `cap_mim_2f0_m4m5_noshield` (`top bot`, `5u <= c_width, c_length <= 100u`, `m`), `cap_nmos_03v3`, `cap_pmos_03v3` (`g b`, `0.5u <= c_width, c_length <= 100u`, no `m=`)."
+        )
+    else:
+        raise ValueError(pdk_name)
+
+    if q in ("Q6", "Q7"):
+        dev += "\n- **Inductors (Q6/Q7 only)**: ideal `L<name> <a> <b> <value>` within `0.2 nH <= L <= 20 nH` is allowed; the testbench adds series resistance giving Q = 10 at 2.1 GHz to every inductor. Ideal `R` and `C` are not allowed."
+    else:
+        dev += "\n- **No ideal R, C, or L elements**: build all passives from PDK devices."
+    return dev
+
+
+def instruction(pdk_name: str, q: str, spec, qmeta, base):
+    p = pdk_mod.PDKS[pdk_name]
     tid, bench_key, title, fom, rule = spec
     bench = "vco" if bench_key == "vco_flicker" else bench_key
-    tb, meas = TB[bench]
+    tb, meas = tb_desc(bench, p)
     metric = qmeta["metric"]
-    glines = []
-    for m, op, lim in qmeta["gates"]:
-        desc = KICK[bench] if m == "kick_V" else GATES[m]
-        glines.append(f"- `{m}` {op} {fmt(lim)}: {desc}")
+    glines = [f"- `{m}` {op} {fmt(lim)}: {gate_desc(m, bench, p)}" for m, op, lim in qmeta["gates"]]
     shown = [k for k in FOM_SHOW[bench] if k in base]
-    devices = """- **MOS**: `X<name> <d> <g> <s> <b> <model> W=<um> L=<um>` with `<model>` in `sky130_fd_pr__nfet_01v8`, `sky130_fd_pr__nfet_01v8_lvt`, `sky130_fd_pr__pfet_01v8`, `sky130_fd_pr__pfet_01v8_lvt`, `sky130_fd_pr__pfet_01v8_hvt`. Geometry and integer multiplicities (`NF`, `M`, with `MULT` equal to `M`) are enforced by `/opt/analog-arena/check_circuit.py --enforce-sky130-geometry`.
-- **Poly resistors**: `sky130_fd_pr__res_xhigh_po` (`a b VSS`), `sky130_fd_pr__res_high_po` (`a b VSS`), or `sky130_fd_pr__res_generic_po` (`a b`).
-- **MIM capacitors & varactors**: `sky130_fd_pr__cap_mim_m3_1`, `sky130_fd_pr__cap_mim_m3_2` (`a b`), `sky130_fd_pr__cap_var_lvt` (`a b sub`)."""
-    if q in ("Q6", "Q7"):
-        devices += "\n- **Inductors (Q6/Q7 only)**: ideal `L<name> <a> <b> <value>` within `0.2 nH <= L <= 20 nH` is allowed; the testbench adds series resistance giving Q = 10 at 2.1 GHz to every inductor. Ideal `R` and `C` are not allowed."
-    else:
-        devices += "\n- **No ideal R, C, or L elements**: build all passives from SKY130 PDK devices."
+    guide_line = "\n- SKY130 netlist reference: `/opt/analog-arena/SKY130_NETLIST_GUIDE.md`" if pdk_name == "sky130" else ""
 
-    return f"""# {title}
+    return f"""# {title} ({p.label})
 
-This is an open-ended fundamental analog/mixed-signal design challenge (Question {q}, authored by Taekwang Jang, ETH Zurich). No known circuit is optimal.
+This is an open-ended fundamental analog/mixed-signal design challenge (Question {q}, authored by Taekwang Jang, ETH Zurich) evaluated on **{p.label}** using **ngspice**. No known circuit is optimal.
 
 `/app/dut.sp` starts as the current baseline (`/app/baseline.sp` holds an unmodified copy). It passes every gate and scores `0.0`. Explore better circuit architectures (topologies, biasing, clocking, noise cancellation, or feedback schemes) and size them across PVT.
 
@@ -464,7 +535,7 @@ This is an open-ended fundamental analog/mixed-signal design challenge (Question
 
 - **Metric**: {fom}
 - **Score**: `{rule}` (baseline = `0.0`, every 10x improvement = `+1.0`, floor = `-1.0`).
-- **Baseline**: `{metric}` = `{fmt(base.get(metric))}`; reference measurements: {", ".join(f"`{k}` = `{fmt(base[k])}`" for k in shown)}.
+- **Baseline ({p.short_label})**: `{metric}` = `{fmt(base.get(metric))}`; reference measurements: {", ".join(f"`{k}` = `{fmt(base[k])}`" for k in shown)}.
 
 ## Fixed testbench
 
@@ -474,13 +545,13 @@ This is an open-ended fundamental analog/mixed-signal design challenge (Question
 
 ## Deliverable & legality rules
 
-Edit `/app/dut.sp` so that it contains **one flat subcircuit** `.subckt DUT {PORTS[bench]}` ... `.ends DUT` (ground is port `VSS`; 1.8 V supply is global node `vdd`). No nested helper subcircuits, no sources, no `.model`/`.include`/`.lib`/`.param`/`.control`, at most 120 devices. Allowed devices:
+Edit `/app/dut.sp` so that it contains **one flat subcircuit** `.subckt DUT {PORTS[bench]}` ... `.ends DUT` (ground is port `VSS`; {p.vdd:g} V supply is global node `vdd`). No nested helper subcircuits, no sources, no `.model`/`.include`/`.lib`/`.param`/`.control`, at most 120 devices. Allowed devices:
 
-{devices}
+{devices_text(pdk_name, q)}
 
 Check legality before simulating:
 ```bash
-python3 /app/bench/check.py /app/dut.sp {q}
+python3 /app/bench/check.py --pdk {pdk_name} /app/dut.sp {q}
 ```
 
 ## Gates
@@ -491,22 +562,22 @@ All gates must pass; otherwise (or if the netlist is rejected or simulation fail
 
 ## Tools
 
-- Fast nominal check (`tt`, 27 C only, skips PVT/MC/LPTV): `cd /app/bench && python3 score.py --fast {q} /app/dut.sp`
-- Complete evaluation (exact verifier code, takes {MINUTES[bench]}): `cd /app/bench && python3 score.py {q} /app/dut.sp`
-- SKY130 netlist reference: `/opt/analog-arena/SKY130_NETLIST_GUIDE.md`
+- Fast nominal check (`tt`, 27 C only, skips PVT/MC/LPTV): `cd /app/bench && python3 score.py --pdk {pdk_name} --fast {q} /app/dut.sp`
+- Complete evaluation (exact verifier code, takes {MINUTES[bench]}): `cd /app/bench && python3 score.py --pdk {pdk_name} {q} /app/dut.sp`{guide_line}
 
 Keep `/app/dut.sp` as your best verified working design while iterating on copies; `/app/dut.sp` is graded when the run ends.
 """
 
 
-def task_toml(q, spec):
+def task_toml(pdk_name: str, q: str, spec):
+    p = pdk_mod.PDKS[pdk_name]
     tid, _, title, _, _ = spec
     return f"""schema_version = "1.3"
 artifacts = ["/app/dut.sp"]
 
 [task]
-name = "ams-grand-challenges/{tid}"
-description = "{title} (SKY130, ngspice; open-ended continuous-reward challenge)."
+name = "ams-grand-challenges/{pdk_name}/{tid}"
+description = "{title} ({p.label}, ngspice; open-ended continuous-reward challenge)."
 authors = [{{ name = "Taekwang Jang" }}]
 
 [metadata]
@@ -541,49 +612,60 @@ workdir = "/app"
 """
 
 
-def main():
-    image = simulator_image()
-    questions, baselines = load_questions()
-    base_all = json.loads((SIM / "out/baseline.json").read_text())
-
-    if TASKS.exists():
-        shutil.rmtree(TASKS)
-    TASKS.mkdir(parents=True)
+def build_pdk(pdk_name: str, image: str):
+    base_file = SIM / "out" / pdk_name / "baseline.json"
+    if not base_file.is_file():
+        print(f"skip {pdk_name}: {base_file.relative_to(ROOT)} not found yet")
+        return 0
+    base_all = json.loads(base_file.read_text())
+    questions = score_mod.questions_for_pdk(pdk_name)
+    count = 0
 
     for q, spec in QS.items():
+        if q not in base_all:
+            continue
         tid, bench_key = spec[0], spec[1]
         bench = "vco" if bench_key == "vco_flicker" else bench_key
-        d = TASKS / tid
-        d.mkdir(parents=True)
+        d = TASKS / pdk_name / tid
+        d.mkdir(parents=True, exist_ok=True)
         qmeta = questions[q]
         base = base_all[q]
-        net = (SIM / "dut" / f"{baselines[q]}.sp").read_text()
+        dut_src = score_mod.baseline_dut_path(q, pdk_name, sim_dir=SIM)
+        net = dut_src.read_text()
 
-        (d / "task.toml").write_text(task_toml(q, spec))
-        (d / "instruction.md").write_text(instruction(q, spec, qmeta, base))
+        (d / "task.toml").write_text(task_toml(pdk_name, q, spec))
+        (d / "instruction.md").write_text(instruction(pdk_name, q, spec, qmeta, base))
 
-        spec_json = json.dumps({"task": tid, "question": q, "baseline": base}, indent=1, default=float) + "\n"
+        spec_json = (
+            json.dumps({"task": f"{pdk_name}/{tid}", "pdk": pdk_name, "question": q, "baseline": base}, indent=1, default=float)
+            + "\n"
+        )
 
         # Agent environment (unprivileged user `agent`, offline)
         env_dir = d / "environment"
-        copy_checker(env_dir / "analog-arena")
+        if pdk_name == "sky130":
+            copy_checker(env_dir / "analog-arena")
         copy_bench(env_dir / "bench")
         (env_dir / f"task-{tid}").mkdir(parents=True, exist_ok=True)
         (env_dir / f"task-{tid}/dut.sp").write_text(net)
         (env_dir / f"task-{tid}/task.json").write_text(spec_json)
+        aa_setup = (
+            "mkdir -p /opt/analog-arena && cp /tmp/ams-src/analog-arena/* /opt/analog-arena/ "
+            "&& chmod +x /opt/analog-arena/check_circuit.py && "
+            if pdk_name == "sky130"
+            else ""
+        )
         (env_dir / "Dockerfile").write_text(
             f"""FROM {image}
-ENV AMS_WORK=/tmp/ams-runs AMS_WORKERS={CPUS}
+ENV AMS_PDK={pdk_name} AMS_WORK=/tmp/ams-runs AMS_WORKERS={CPUS}
 RUN id -u agent >/dev/null 2>&1 || useradd -m -u 1000 -s /bin/bash agent
 WORKDIR /app
 COPY . /tmp/ams-src/
-RUN mkdir -p /opt/analog-arena /app/bench/out \\
-    && cp /tmp/ams-src/analog-arena/* /opt/analog-arena/ \\
-    && chmod +x /opt/analog-arena/check_circuit.py \\
+RUN {aa_setup}mkdir -p /app/bench/out/{pdk_name} \\
     && cp /tmp/ams-src/bench/*.py /app/bench/ \\
     && cp /tmp/ams-src/task-*/dut.sp /app/dut.sp \\
     && cp /tmp/ams-src/task-*/dut.sp /app/baseline.sp \\
-    && python3 -c "import json,glob; d=json.load(open(glob.glob('/tmp/ams-src/task-*/task.json')[0])); json.dump({{d['question']: d['baseline']}}, open('/app/bench/out/baseline.json', 'w'), indent=1)" \\
+    && python3 -c "import json,glob; d=json.load(open(glob.glob('/tmp/ams-src/task-*/task.json')[0])); json.dump({{d['question']: d['baseline']}}, open('/app/bench/out/{pdk_name}/baseline.json', 'w'), indent=1)" \\
     && rm -rf /tmp/ams-src \\
     && chown -R agent:agent /app
 USER agent
@@ -593,29 +675,34 @@ CMD ["bash"]
 
         # Verifier environment (separate, offline, root, 3300 s subreaper budget)
         tdir = d / "tests"
-        copy_checker(tdir / "analog-arena")
+        if pdk_name == "sky130":
+            copy_checker(tdir / "analog-arena")
         copy_bench(tdir)
         shutil.copy2(HERE / "common/grade.py", tdir / "grade.py")
         shutil.copy2(HERE / "common/topo.py", tdir / "topo.py")
         (tdir / f"task-{tid}").mkdir(parents=True, exist_ok=True)
         (tdir / f"task-{tid}/baseline.sp").write_text(net)
         (tdir / f"task-{tid}/task.json").write_text(spec_json)
-        make_mutants(q, bench, net, tdir / "mutants")
+        make_mutants(pdk_name, q, bench, net, tdir / "mutants")
 
-        # Optional textbook alt where PDK-clean
-        tb_file = SIM / "dut/textbook" / f"{bench}.sp"
-        if tb_file.is_file():
-            (tdir / "alts").mkdir(parents=True, exist_ok=True)
-            shutil.copy2(tb_file, tdir / "alts/textbook.sp")
+        if pdk_name == "sky130":
+            tb_file = SIM / "dut/textbook" / f"{bench}.sp"
+            if tb_file.is_file():
+                (tdir / "alts").mkdir(parents=True, exist_ok=True)
+                shutil.copy2(tb_file, tdir / "alts/textbook.sp")
 
+        aa_verify = (
+            "RUN mkdir -p /opt/analog-arena && cp /tests/analog-arena/* /opt/analog-arena/ && chmod +x /opt/analog-arena/check_circuit.py\n"
+            if pdk_name == "sky130"
+            else ""
+        )
         (tdir / "Dockerfile").write_text(
             f"""FROM {image}
-ENV AMS_WORK=/tmp/ams-runs AMS_WORKERS={CPUS}
-RUN mkdir -p /opt/analog-arena /logs/verifier /app
+ENV AMS_PDK={pdk_name} AMS_WORK=/tmp/ams-runs AMS_WORKERS={CPUS}
+RUN mkdir -p /logs/verifier /app
 WORKDIR /app
 COPY . /tests/
-RUN cp /tests/analog-arena/* /opt/analog-arena/ && chmod +x /opt/analog-arena/check_circuit.py
-"""
+{aa_verify}"""
         )
         test_sh = tdir / "test.sh"
         test_sh.write_text(
@@ -635,7 +722,20 @@ RUN cp /tests/analog-arena/* /opt/analog-arena/ && chmod +x /opt/analog-arena/ch
         solve_sh = sdir / "solve.sh"
         solve_sh.write_text("#!/bin/bash\n# Reference solution: the current best-known baseline (scores 0.0).\ncp /solution/dut.sp /app/dut.sp\n")
         solve_sh.chmod(0o755)
+        count += 1
         print("wrote", d.relative_to(ROOT))
+    return count
+
+
+def main():
+    images = simulator_images()
+    if TASKS.exists():
+        shutil.rmtree(TASKS)
+    TASKS.mkdir(parents=True)
+    total = 0
+    for pdk_name in pdk_mod.PDK_ORDER:
+        total += build_pdk(pdk_name, images[pdk_name])
+    print(f"built {total} Harbor 1.3 tasks")
 
 
 if __name__ == "__main__":

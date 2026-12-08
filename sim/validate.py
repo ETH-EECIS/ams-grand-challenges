@@ -1,13 +1,13 @@
-"""Check the LPTV noise engine against circuits whose answer is known.
+"""Check the LPTV noise engine against circuits whose answer is known across all open PDKs.
 
   rc       stationary RC: sampled v(C) variance = kT/C
-  switch   SKY130 NMOS switch sampling onto C: ~ kT/C
+  switch   PDK NMOS switch sampling onto C: ~ kT/C
   lc       van der Pol LC oscillator, noise from the tank resistor only:
            L(df) = kT / (R C^2 A^2 (2 pi df)^2)   (Hajimiri, Gamma_rms^2 = 1/2)
   comp_mc  StrongARM: engine vs transient-noise Monte Carlo with bias-modulated sources
   flicker  VCO: ISF prediction of the frequency shift from a slow current vs a transient
 
-    python3 validate.py rc switch lc comp_mc flicker
+    python3 validate.py [--pdk sky130|ihp_sg13g2|gf180] rc switch lc
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ import numpy as np
 from lptv import Bench, lptv
 from measure import at, crossings
 from ngs import Dut, kt
+from pdk import active_pdk, active_pdk_name, set_pdk
 
 RES = {}
 
@@ -50,13 +51,26 @@ C1 out 0 100f
 
 
 def switch():
+    p = active_pdk()
+    name = active_pdk_name()
+    if name == "sky130":
+        dev = "XM1 OUT CK IN VSS sky130_fd_pr__nfet_01v8 W=1 L=0.15"
+        vin = 0.5
+    elif name == "ihp_sg13g2":
+        dev = "XM1 OUT CK IN VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1"
+        vin = 0.35
+    elif name == "gf180":
+        dev = "XM1 OUT CK IN VSS nfet_03v3 w=2u l=0.28u m=1"
+        vin = 0.8
+    else:
+        raise ValueError(name)
     bench = Bench(
-        """* NMOS switch sampling
+        f"""* NMOS switch sampling ({name})
 .lib %LIB% tt
 .temp %TEMP%
 %DUT%
-V1 in 0 0.5
-VCK ck 0 PULSE(1.8 0 5n 50p 50p 10n 20n)
+V1 in 0 {vin:g}
+VCK ck 0 PULSE({p.vdd:g} 0 5n 50p 50p 10n 20n)
 X1 0 in ck out DUT
 C1 out 0 100f
 .control
@@ -65,13 +79,13 @@ C1 out 0 100f
 .end
 """
     )
-    dut = Dut(".subckt DUT VSS IN CK OUT\nXM1 OUT CK IN VSS sky130_fd_pr__nfet_01v8 W=1 L=0.15\n.ends DUT")
+    dut = Dut(f".subckt DUT VSS IN CK OUT\n{dev}\n.ends DUT")
     td = 6e-9
     taus = np.concatenate([np.linspace(3.0e-9, 4.8e-9, 20, endpoint=False), np.linspace(4.8e-9, 5.4e-9, 60)])
     tran = "tran 1p 6.5n 0 2p"
     r = lptv(bench, dut, tran, taus, tran + "\nwrdata m.dat v(out)", lambda o: at(o["m"]["time"], o["m"]["v(out)"], td))
     want = kt() / 100e-15
-    RES["switch"] = {"var": r["var"], "kT/C": want, "ratio": r["var"] / want}
+    RES["switch"] = {"pdk": name, "var": r["var"], "kT/C": want, "ratio": r["var"] / want}
 
 
 def lc():
@@ -131,18 +145,19 @@ B1 OUT VSS I=-{gm:g}*v(out)+{beta:.6g}*v(out)*v(out)*v(out)
 def comp_mc(nruns=400, ytarget=0.5e-3, nt=0.2371e-12, only=None, tmax=None):
     """StrongARM: engine vs transient-noise Monte Carlo at the same decision time."""
     import bench
+    import score as sc
     from ngs import pmap
 
-    dut_text = Path("dut/comp_sa.sp").read_text()
+    dut_text = sc.baseline_dut_path("Q3").read_text()
     dut = Dut(dut_text)
     tr = 3.01e-9
     pre = bench.TIGHT + "\n"
     ctrl = pre + "tran 0.2p 3.8n 0 1p\nwrdata m.dat v(outp) v(outn)"
     delta = 10e-6
-    res = pmap([bench.comp_bench(s * delta).deck(dut_text, ctrl) for s in (1, -1)])
+    res = pmap([bench.comp_bench(s * delta, step_t=2.5e-9).deck(dut_text, ctrl) for s in (1, -1)])
     tg = np.linspace(tr, 3.8e-9, 8001)
     vd = [np.interp(tg, o["m"]["time"], o["m"]["v(outp)"] - o["m"]["v(outn)"]) for _, o in res]
-    i = np.where(vd[0] >= ytarget)[0][0]
+    i = np.where((vd[0] - vd[1]) >= 2 * ytarget)[0][0]
     td, gain = float(tg[i]), float((vd[0][i] - vd[1][i]) / (2 * delta))
     taus = np.linspace(tr - 0.16e-9, td - 3e-12, 60)
     tran = pre + f"tran 0.2p {td + 20e-12:.6e} 0 1p"
@@ -200,10 +215,11 @@ def comp_mc(nruns=400, ytarget=0.5e-3, nt=0.2371e-12, only=None, tmax=None):
 def flicker(i0=0.5e-6, devices=("XMN1", "XMP1")):
     """Flicker upconversion of the VCO baseline: ISF prediction vs DC current perturbation."""
     import bench
+    import score as sc
     from lptv import impulse
     from ngs import pmap
 
-    s = bench.vco_setup(Path("dut/lcvco.sp").read_text())
+    s = bench.vco_setup(sc.baseline_dut_path("Q6").read_text())
     devs = [d for d in s["dut"].devices if d.name in devices]
     h = impulse(s["bench"], s["dut"], devs, s["taus"], s["ctl"], s["measure"], q=2e-17)
     T = s["T"]
@@ -231,6 +247,11 @@ def flicker(i0=0.5e-6, devices=("XMN1", "XMP1")):
 
 
 if __name__ == "__main__":
-    for name in sys.argv[1:]:
+    argv = sys.argv[1:]
+    if "--pdk" in argv:
+        i = argv.index("--pdk")
+        set_pdk(argv[i + 1])
+        del argv[i : i + 2]
+    for name in argv:
         globals()[name]()
         print(json.dumps({name: RES[name]}, default=float), flush=True)

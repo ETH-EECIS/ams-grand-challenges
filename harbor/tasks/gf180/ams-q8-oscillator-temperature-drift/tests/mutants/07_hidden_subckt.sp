@@ -1,0 +1,6 @@
+.subckt helper a b
+XMH a b VSS VSS nfet_03v3 w=1u l=0.28u m=1
+.ends helper
+.subckt DUT VSS OUT
+XH1 OUT VSS helper
+.ends DUT

@@ -1,0 +1,480 @@
+{
+ "Q1": {
+  "question": "Q1",
+  "metric": "fu_per_P_Hz_per_W",
+  "value": 1483329824693.481,
+  "baseline": 1483329824693.481,
+  "gates": [
+   {
+    "metric": "A0_min_pvt_dB",
+    "op": ">=",
+    "limit": 40,
+    "value": 41.38816594124162,
+    "pass": true
+   },
+   {
+    "metric": "PM_min_pvt_deg",
+    "op": ">=",
+    "limit": 60,
+    "value": 67.06736880755527,
+    "pass": true
+   },
+   {
+    "metric": "fu_min_pvt_Hz",
+    "op": ">=",
+    "limit": 5000000.0,
+    "value": 15503846.256120559,
+    "pass": true
+   },
+   {
+    "metric": "cl_peaking_max_pvt_dB",
+    "op": "<=",
+    "limit": 3.0,
+    "value": 2.7373767696459557,
+    "pass": true
+   },
+   {
+    "metric": "CMRR_dB",
+    "op": ">=",
+    "limit": 30,
+    "value": 65.07089988369633,
+    "pass": true
+   },
+   {
+    "metric": "abs_iin_A",
+    "op": "<=",
+    "limit": 1e-06,
+    "value": 0.0,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ },
+ "Q1c": {
+  "question": "Q1c",
+  "metric": "TsE_sJ",
+  "value": 3.3459108213189205e-20,
+  "baseline": 3.3459108213189205e-20,
+  "gates": [
+   {
+    "metric": "settled_pvt",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   },
+   {
+    "metric": "cm_err_max_pvt_V",
+    "op": "<=",
+    "limit": 0.15,
+    "value": 0.11219963805920996,
+    "pass": true
+   },
+   {
+    "metric": "vn_in_rms_V",
+    "op": "<=",
+    "limit": 0.001,
+    "value": 0.0005648784706657131,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ },
+ "Q2": {
+  "question": "Q2",
+  "metric": "S_in_P_V2W_per_Hz",
+  "value": 2.6796865251091827e-21,
+  "baseline": 2.6796865251091827e-21,
+  "gates": [
+   {
+    "metric": "A0_min_pvt_dB",
+    "op": ">=",
+    "limit": 40,
+    "value": 41.38816594124162,
+    "pass": true
+   },
+   {
+    "metric": "PM_min_pvt_deg",
+    "op": ">=",
+    "limit": 60,
+    "value": 67.06736880755527,
+    "pass": true
+   },
+   {
+    "metric": "fu_min_pvt_Hz",
+    "op": ">=",
+    "limit": 5000000.0,
+    "value": 15503846.256120559,
+    "pass": true
+   },
+   {
+    "metric": "cl_peaking_max_pvt_dB",
+    "op": "<=",
+    "limit": 3.0,
+    "value": 2.7373767696459557,
+    "pass": true
+   },
+   {
+    "metric": "CMRR_dB",
+    "op": ">=",
+    "limit": 30,
+    "value": 65.07089988369633,
+    "pass": true
+   },
+   {
+    "metric": "abs_iin_A",
+    "op": "<=",
+    "limit": 1e-06,
+    "value": 0.0,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ },
+ "Q2c": {
+  "question": "Q2c",
+  "metric": "v2E_V2J",
+  "value": 2.8169892971423454e-18,
+  "baseline": 2.8169892971423454e-18,
+  "gates": [
+   {
+    "metric": "settled_pvt",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   },
+   {
+    "metric": "cm_err_max_pvt_V",
+    "op": "<=",
+    "limit": 0.15,
+    "value": 0.11219963805920996,
+    "pass": true
+   },
+   {
+    "metric": "T_settle_s",
+    "op": "<=",
+    "limit": 4.5e-09,
+    "value": 3.7899999999999995e-09,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ },
+ "Q3": {
+  "question": "Q3",
+  "metric": "TdE_sJ",
+  "value": 2.0756232741434368e-23,
+  "baseline": 2.0756232741434368e-23,
+  "gates": [
+   {
+    "metric": "resolved_pvt",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   },
+   {
+    "metric": "reset_max_pvt_V",
+    "op": "<=",
+    "limit": 0.05,
+    "value": 0.00012641499999999203,
+    "pass": true
+   },
+   {
+    "metric": "offset_3sigma_V",
+    "op": "<=",
+    "limit": 0.04,
+    "value": 0.03493211917972044,
+    "pass": true
+   },
+   {
+    "metric": "kick_V",
+    "op": "<=",
+    "limit": 0.1,
+    "value": 0.06791160399999996,
+    "pass": true
+   },
+   {
+    "metric": "vn_in_rms_V",
+    "op": "<=",
+    "limit": 0.001,
+    "value": 0.0006115540177164577,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ },
+ "Q4": {
+  "question": "Q4",
+  "metric": "v2E_V2J",
+  "value": 1.4131779410050176e-20,
+  "baseline": 1.4131779410050176e-20,
+  "gates": [
+   {
+    "metric": "resolved_pvt",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   },
+   {
+    "metric": "reset_max_pvt_V",
+    "op": "<=",
+    "limit": 0.05,
+    "value": 0.037960485000000155,
+    "pass": true
+   },
+   {
+    "metric": "offset_3sigma_V",
+    "op": "<=",
+    "limit": 0.04,
+    "value": 0.011013166823792999,
+    "pass": true
+   },
+   {
+    "metric": "kick_V",
+    "op": "<=",
+    "limit": 0.1,
+    "value": 0.06444365399999996,
+    "pass": true
+   },
+   {
+    "metric": "delay_s",
+    "op": "<=",
+    "limit": 5e-10,
+    "value": 4.401365007384173e-10,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ },
+ "Q5": {
+  "question": "Q5",
+  "metric": "t2P_s2W",
+  "value": 5.6287279558741285e-28,
+  "baseline": 5.6287279558741285e-28,
+  "gates": [
+   {
+    "metric": "absK_A",
+    "op": ">=",
+    "limit": 5e-05,
+    "value": 7.264496520380038e-05,
+    "pass": true
+   },
+   {
+    "metric": "linearity_err",
+    "op": "<=",
+    "limit": 0.25,
+    "value": 0.0003531120133277303,
+    "pass": true
+   },
+   {
+    "metric": "lock_err",
+    "op": "<=",
+    "limit": 0.1,
+    "value": 4.964772897215359e-08,
+    "pass": true
+   },
+   {
+    "metric": "P_W",
+    "op": "<=",
+    "limit": 0.0001,
+    "value": 3.6393300810450004e-05,
+    "pass": true
+   },
+   {
+    "metric": "kick_V",
+    "op": "<=",
+    "limit": 0.05,
+    "value": 0.04485339799999999,
+    "pass": true
+   },
+   {
+    "metric": "lock_pvt",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   },
+   {
+    "metric": "absK_min_pvt_A",
+    "op": ">=",
+    "limit": 2.5e-05,
+    "value": 2.6709447786815533e-05,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ },
+ "Q6": {
+  "question": "Q6",
+  "metric": "FoM_dB",
+  "value": -185.4943622986739,
+  "baseline": -185.4943622986739,
+  "gates": [
+   {
+    "metric": "f0_Hz",
+    "op": ">=",
+    "limit": 1900000000.0,
+    "value": 2097213704.0444,
+    "pass": true
+   },
+   {
+    "metric": "f0_Hz",
+    "op": "<=",
+    "limit": 2300000000.0,
+    "value": 2097213704.0444,
+    "pass": true
+   },
+   {
+    "metric": "monotonic",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   },
+   {
+    "metric": "tuning_span",
+    "op": ">=",
+    "limit": 0.01,
+    "value": 0.012486819264190915,
+    "pass": true
+   },
+   {
+    "metric": "swing_V",
+    "op": ">=",
+    "limit": 1.2,
+    "value": 1.500031138,
+    "pass": true
+   },
+   {
+    "metric": "osc_pvt",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ },
+ "Q7": {
+  "question": "Q7",
+  "metric": "FoM_flicker_worst_dB",
+  "value": -199.20680631230832,
+  "baseline": -199.20680631230832,
+  "gates": [
+   {
+    "metric": "f0_Hz",
+    "op": ">=",
+    "limit": 1900000000.0,
+    "value": 2097213704.0444,
+    "pass": true
+   },
+   {
+    "metric": "f0_Hz",
+    "op": "<=",
+    "limit": 2300000000.0,
+    "value": 2097213704.0444,
+    "pass": true
+   },
+   {
+    "metric": "monotonic",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   },
+   {
+    "metric": "tuning_span",
+    "op": ">=",
+    "limit": 0.01,
+    "value": 0.012486819264190915,
+    "pass": true
+   },
+   {
+    "metric": "swing_V",
+    "op": ">=",
+    "limit": 1.2,
+    "value": 1.500031138,
+    "pass": true
+   },
+   {
+    "metric": "osc_pvt",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   },
+   {
+    "metric": "FoM_white_dB",
+    "op": "<=",
+    "limit": -182,
+    "value": -185.64617421268147,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ },
+ "Q8": {
+  "question": "Q8",
+  "metric": "TC_worst_corners_ppm_per_C",
+  "value": 10.918810606071958,
+  "baseline": 10.918810606071958,
+  "gates": [
+   {
+    "metric": "f27_Hz",
+    "op": ">=",
+    "limit": 1000000.0,
+    "value": 2139829.2393051274,
+    "pass": true
+   },
+   {
+    "metric": "f27_Hz",
+    "op": "<=",
+    "limit": 10000000.0,
+    "value": 2139829.2393051274,
+    "pass": true
+   },
+   {
+    "metric": "P_W",
+    "op": "<=",
+    "limit": 0.0001,
+    "value": 1.3366012487498257e-05,
+    "pass": true
+   },
+   {
+    "metric": "supply_pct_per_V",
+    "op": "<=",
+    "limit": 10,
+    "value": 5.084640374613582,
+    "pass": true
+   },
+   {
+    "metric": "swing_V",
+    "op": ">=",
+    "limit": 0.9,
+    "value": 1.78346202743,
+    "pass": true
+   },
+   {
+    "metric": "osc_corners",
+    "op": "==",
+    "limit": true,
+    "value": true,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "score": 0.0
+ }
+}

@@ -1,9 +1,11 @@
-"""Fixed testbenches and scorers of the eight runnable grand-challenge questions.
+"""Fixed testbenches and scorers of the ten runnable grand-challenge questions (Q1..Q8 + Q1c, Q2c).
 
 Each measure_<bench>(dut_text, fast=False) returns raw metrics for a flat DUT netlist
 (`.subckt DUT VSS <ports>`, global `vdd`); score.py turns them into figures of merit and gates.
+Testbench supply, common-mode, and scaled stimuli come from `pdk.active_pdk()` (SKY130 1.8 V,
+IHP SG13G2 1.2 V, or GF180MCU 3.3 V on unified ngspice).
 
-  Figures of merit   SKY130 tt, 27 C (except Q7 worst flicker FoM over tt/sf/fs, and Q8 worst
+  Figures of merit   tt, 27 C (except Q7 worst flicker FoM over tt/sf/fs, and Q8 worst
                      temperature drift over all 5 process corners).
   Functional gates   5 corners x 3 temperatures (PVT); amplifier CMRR + unity-gain closed-loop
                      peaking over PVT; comparator 4-cycle steady-state timing/energy + 100-sample
@@ -23,12 +25,24 @@ import numpy as np
 from lptv import Bench, lptv
 from measure import at, crossings, first_cross_after, integral, trapz
 from ngs import CORNERS, Dut, errors, fixed_q, pmap, run
+from pdk import active_pdk
 
-VDD = 1.8
 TIGHT = "option reltol=1e-5 vntol=1e-9 abstol=1e-15"
 F_LO = 1e4
 PVT = [(c, t) for c in CORNERS for t in (-40, 27, 125)]
 NAN = float("nan")
+
+
+def _tb_sub(template: str, **extra) -> str:
+    p = active_pdk()
+    s = (
+        template.replace("%VDD%", f"{p.vdd:g}")
+        .replace("%VCM%", f"{p.vcm:g}")
+        .replace("%VCO_AMP%", f"{p.pd_vco_amp_V:g}")
+    )
+    for k, v in extra.items():
+        s = s.replace(f"%{k}%", str(v))
+    return s
 
 
 def printed(log, name):
@@ -59,14 +73,14 @@ def band(f, s, f1, f2, n=400):
 
 # ---- Q1, Q2: amplifier ---------------------------------------------------------------------
 
-AMP_TB = """* AMP testbench (fixed): 1.8 V, 1 uA into IB, 0.9 V through 50 Ohm on INP, DC loop OUT->INN (1 GH, 1 F), 2 pF load
+AMP_TB = """* AMP testbench (fixed): %VDD% V, 1 uA into IB, %VCM% V through 50 Ohm on INP, DC loop OUT->INN (1 GH, 1 F), 2 pF load
 .lib %LIB% tt
 .temp %TEMP%
 .global vdd
 %DUT%
-V1 vdd 0 1.8
+V1 vdd 0 %VDD%
 IB vdd ib 1u
-VIN vin 0 0.9 ac 1
+VIN vin 0 %VCM% ac 1
 RS vin inp 50
 C1 inn 0 1
 L1 out inn 1G
@@ -83,9 +97,9 @@ AMP_CM_TB = """* AMP common-mode testbench (fixed): DC feedback OUT->INN (1 GH),
 .temp %TEMP%
 .global vdd
 %DUT%
-V1 vdd 0 1.8
+V1 vdd 0 %VDD%
 IB vdd ib 1u
-VCM vcm 0 0.9 ac 1
+VCM vcm 0 %VCM% ac 1
 RSP vcm inp 50
 RSN vcm vcmn 50
 C1 inn vcmn 1
@@ -98,8 +112,17 @@ X1 0 inp inn out ib DUT
 .end
 """
 
-AMP_AC = """op
-let pw = -i(v1)*1.8 - i(vin)*0.9
+AMP_CM_AC = """ac dec 10 1 100
+let mag = mag(v(out))
+wrdata cm.dat mag"""
+
+AMP_F1 = 1e6  # lower edge of the noise band, above the flicker corner
+
+
+def _amp_ac_ctrl() -> str:
+    p = active_pdk()
+    return f"""op
+let pw = -i(v1)*{p.vdd:g} - i(vin)*{p.vcm:g}
 let iin = abs(i(vin))
 print pw
 print iin
@@ -108,20 +131,9 @@ let mag = mag(v(out))
 let ph = ph(v(out))
 wrdata ac.dat mag ph"""
 
-AMP_CM_AC = """ac dec 10 1 100
-let mag = mag(v(out))
-wrdata cm.dat mag"""
-
-AMP_F1 = 1e6  # lower edge of the noise band, above the flicker corner
-
 
 def amp_ac(out, log):
-    """DC gain (dB), unity-gain frequency, phase margin, and max closed-loop unity-gain peaking (dB).
-
-    Closed-loop peaking = max_f 20 log10(|T(jf) / (1 + T(jf))|) across the entire 1 Hz..10 GHz
-    sweep. It catches secondary unity-gain crossings, poor gain margin, and pole-zero peaking that
-    a single-point phase-margin check at the first crossing can miss.
-    """
+    """DC gain (dB), unity-gain frequency, phase margin, and max closed-loop unity-gain peaking (dB)."""
     ac = need(out, "ac", log)
     f, mag, ph = ac["frequency"], ac["mag"], np.unwrap(ac["ph"])
     T = mag * np.exp(1j * ph)
@@ -148,8 +160,11 @@ def measure_amp(dut_text, fast=False):
     Q2 minimises S_in_P = (v_n,rms^2 / (pi/2 * fu - AMP_F1)) * P, the band-averaged input-referred
     noise PSD times total power (invariant to fu and CL, proportional to PEF = NEF^2 * VDD).
     """
-    ctrl = AMP_AC + "\nnoise v(out) vin dec 40 1e4 1e10\nsetplot noise1\nwrdata nz.dat inoise_spectrum"
-    decks = [Bench(AMP_TB).deck(dut_text, ctrl), Bench(AMP_CM_TB).deck(dut_text, AMP_CM_AC)]
+    ac_ctrl = _amp_ac_ctrl()
+    ctrl = ac_ctrl + "\nnoise v(out) vin dec 40 1e4 1e10\nsetplot noise1\nwrdata nz.dat inoise_spectrum"
+    amp_tb = _tb_sub(AMP_TB)
+    amp_cm_tb = _tb_sub(AMP_CM_TB)
+    decks = [Bench(amp_tb).deck(dut_text, ctrl), Bench(amp_cm_tb).deck(dut_text, AMP_CM_AC)]
     (log, out), (cm_log, cm_out) = pmap(decks, workers=2)
     P = printed(log, "pw")
     iin = printed(log, "iin")
@@ -166,7 +181,7 @@ def measure_amp(dut_text, fast=False):
         a0_min, fu_min, pm_min, cl_peak_max = NAN, NAN, NAN, NAN
     else:
         pvt = []
-        for lg, o in pmap([Bench(AMP_TB, temp=t).deck(dut_text, AMP_AC, corner=c) for c, t in PVT]):
+        for lg, o in pmap([Bench(amp_tb, temp=t).deck(dut_text, ac_ctrl, corner=c) for c, t in PVT]):
             try:
                 pvt.append(amp_ac(o, lg))
             except RuntimeError:
@@ -198,20 +213,20 @@ def measure_amp(dut_text, fast=False):
 
 # ---- Q1c, Q2c: clocked / dynamic amplifier (100 MHz SC x2) --------------------------------
 
-AMP_CLK_TB = """* AMP_CLK testbench (fixed): 1.8 V, 100 MHz CLK through 50 Ohm, differential SC x2 stage (CS=200f, CF=100f, CL=200f), inputs and VCM through 50 Ohm
+AMP_CLK_TB = """* AMP_CLK testbench (fixed): %VDD% V, 100 MHz CLK through 50 Ohm, differential SC x2 stage (CS=200f, CF=100f, CL=200f), inputs and VCM through 50 Ohm
 .lib %LIB% tt
 .temp %TEMP%
 .global vdd
-.model SWMOD sw(vt=0.9 vh=0.0 ron=20 roff=1g)
+.model SWMOD sw(vt=%VCM% vh=0.0 ron=20 roff=1g)
 %DUT%
-V1 vdd 0 1.8
-VCLK ck 0 PULSE(0 1.8 5n 50p 50p 4.95n 10n)
+V1 vdd 0 %VDD%
+VCLK ck 0 PULSE(0 %VDD% 5n 50p 50p 4.95n 10n)
 RCK ck clk 50
 VINP sp 0 %VINP%
 RINP sp vinp 50
 VINN sn 0 %VINN%
 RINN sn vinn 50
-VCM scm 0 0.9
+VCM scm 0 %VCM%
 RCM scm vcm 50
 * Phase 1 (CLK low): sample VINN->CSP (to inp) and VINP->CSN (to inn), reset inp/inn/CF to VCM
 S1P bs_p vinn vdd ck SWMOD
@@ -240,21 +255,28 @@ X1 0 clk inp inn outp outn DUT
 F_CLK_AMP = 100e6
 AMP_CLK_GAIN = 2.0
 AMP_CLK_TOL = 0.02  # +-2 % settling accuracy against fixed ideal target G * dv
-AMP_CLK_DVS = (0.05, -0.05, 0.20, -0.20)  # dual-amplitude & dual-polarity (blocks clipped-comparator hacks)
 AMP_CLK_CYCLES = (10.0e-9, 20.0e-9, 30.0e-9, 40.0e-9)  # 4 steady-state cycles (cycles 2..5)
 
 
 def amp_clk_bench(dv, temp=27.0):
+    p = active_pdk()
     return Bench(
-        AMP_CLK_TB.replace("%VINP%", f"{0.9 + dv / 2:.10f}").replace("%VINN%", f"{0.9 - dv / 2:.10f}"),
+        _tb_sub(
+            AMP_CLK_TB,
+            VINP=f"{p.vcm + dv / 2:.10f}",
+            VINN=f"{p.vcm - dv / 2:.10f}",
+        ),
         temp=temp,
     )
 
 
-def amp_clk_settling(dut_text, dvs=AMP_CLK_DVS, pvt=(("tt", 27),)):
-    """Per PVT point, 4 consecutive 100 MHz cycles (10 ns..50 ns) at dual amplitudes (+-50 mV, +-200 mV):
+def amp_clk_settling(dut_text, dvs=None, pvt=(("tt", 27),)):
+    """Per PVT point, 4 consecutive 100 MHz cycles (10 ns..50 ns) at dual amplitudes:
     worst settling time to +-2 % of fixed target 2*dv, worst single-cycle total energy (all 5 external
     sources metered), worst settling error at end of amplify phase, and worst output common-mode error."""
+    p = active_pdk()
+    if dvs is None:
+        dvs = p.amp_clk_dvs
     ctrl = "tran 5p 50n 0 10p\nwrdata m.dat v(outp) v(outn) v(ck) i(v1) i(vclk) i(vinp) i(vinn) i(vcm)"
     res = pmap([amp_clk_bench(dv, t).deck(dut_text, ctrl, corner=c) for c, t in pvt for dv in dvs])
     rows = []
@@ -270,7 +292,7 @@ def amp_clk_settling(dut_text, dvs=AMP_CLK_DVS, pvt=(("tt", 27),)):
             tt = m["time"]
             vd = m["v(outp)"] - m["v(outn)"]
             vcm_out = 0.5 * (m["v(outp)"] + m["v(outn)"])
-            vp, vn = 0.9 + dv / 2, 0.9 - dv / 2
+            vp, vn = p.vcm + dv / 2, p.vcm - dv / 2
             v_target = AMP_CLK_GAIN * dv
             tol_v = AMP_CLK_TOL * abs(v_target)
             t_sets, cyc_e, errs, cms, ok_all = [], [], [], [], True
@@ -282,7 +304,7 @@ def amp_clk_settling(dut_text, dvs=AMP_CLK_DVS, pvt=(("tt", 27),)):
                 ts, vds = tt[sel], vd[sel]
                 err_end = abs(at(tt, vd, t_samp) - v_target) / abs(v_target)
                 errs.append(err_end)
-                cms.append(abs(at(tt, vcm_out, t_samp) - 0.9))
+                cms.append(abs(at(tt, vcm_out, t_samp) - p.vcm))
                 outside = np.where(np.abs(vds - v_target) > tol_v)[0]
                 if err_end > AMP_CLK_TOL or len(ts) == 0:
                     ok_all = False
@@ -297,11 +319,11 @@ def amp_clk_settling(dut_text, dvs=AMP_CLK_DVS, pvt=(("tt", 27),)):
                     else:
                         t_sets.append(float(ts[last_out + 1] - tr))
                 cyc_e.append(
-                    VDD * integral(tt, -m["i(v1)"], tc, t1)
+                    p.vdd * integral(tt, -m["i(v1)"], tc, t1)
                     + integral(tt, -m["v(ck)"] * m["i(vclk)"], tc, t1)
                     + vp * integral(tt, -m["i(vinp)"], tc, t1)
                     + vn * integral(tt, -m["i(vinn)"], tc, t1)
-                    + 0.9 * integral(tt, -m["i(vcm)"], tc, t1)
+                    + p.vcm * integral(tt, -m["i(vcm)"], tc, t1)
                 )
             per.append(
                 {
@@ -316,11 +338,11 @@ def amp_clk_settling(dut_text, dvs=AMP_CLK_DVS, pvt=(("tt", 27),)):
             {
                 "corner": c,
                 "temp": t,
-                "T_settle_s": worst((p["T_settle_s"] for p in per), max),
-                "E_J": worst((p["E_J"] for p in per), max),
-                "err_rel": worst((p["err_rel"] for p in per), max),
-                "cm_err_V": worst((p["cm_err_V"] for p in per), max),
-                "settled": all(p["settled"] for p in per),
+                "T_settle_s": worst((x["T_settle_s"] for x in per), max),
+                "E_J": worst((x["E_J"] for x in per), max),
+                "err_rel": worst((x["err_rel"] for x in per), max),
+                "cm_err_V": worst((x["cm_err_V"] for x in per), max),
+                "settled": all(x["settled"] for x in per),
             }
         )
     return rows
@@ -397,13 +419,13 @@ def measure_amp_clk(dut_text, fast=False):
 
 # ---- Q3, Q4: comparator --------------------------------------------------------------------
 
-COMP_TB = """* COMP testbench (fixed): 1.8 V, 500 MHz clock through 50 Ohm, inputs 0.9 V +- dv/2 through 1 kOhm, 5 fF on each output
+COMP_TB = """* COMP testbench (fixed): %VDD% V, 500 MHz clock through 50 Ohm, inputs %VCM% V +- dv/2 through 1 kOhm, 5 fF on each output
 .lib %LIB% tt
 .temp %TEMP%
 .global vdd
 %DUT%
-V1 vdd 0 1.8
-VCLK ck 0 PULSE(0 1.8 1n 20p 20p 0.98n 2n)
+V1 vdd 0 %VDD%
+VCLK ck 0 PULSE(0 %VDD% 1n 20p 20p 0.98n 2n)
 RCK ck clk 50
 VINP sp 0 %VINP%
 RINP sp inp 1k
@@ -422,24 +444,24 @@ COMP_CYCLES = (3.0e-9, 5.0e-9, 7.0e-9, 9.0e-9)  # 4 consecutive steady-state cyc
 
 
 def comp_bench(dv, temp=27.0, step_t=None):
+    p = active_pdk()
     if step_t is None:
-        vp, vn = f"{0.9 + dv / 2:.10f}", f"{0.9 - dv / 2:.10f}"
+        vp, vn = f"{p.vcm + dv / 2:.10f}", f"{p.vcm - dv / 2:.10f}"
     else:
-        vp = f"PWL(0 0.9 {step_t:.6e} 0.9 {step_t + 0.1e-9:.6e} {0.9 + dv / 2:.10f})"
-        vn = f"PWL(0 0.9 {step_t:.6e} 0.9 {step_t + 0.1e-9:.6e} {0.9 - dv / 2:.10f})"
-    return Bench(COMP_TB.replace("%VINP%", vp).replace("%VINN%", vn), temp=temp)
+        vp = f"PWL(0 {p.vcm:g} {step_t:.6e} {p.vcm:g} {step_t + 0.1e-9:.6e} {p.vcm + dv / 2:.10f})"
+        vn = f"PWL(0 {p.vcm:g} {step_t:.6e} {p.vcm:g} {step_t + 0.1e-9:.6e} {p.vcm - dv / 2:.10f})"
+    return Bench(_tb_sub(COMP_TB, VINP=vp, VINN=vn), temp=temp)
 
 
 def comp_timing(dut_text, dv=1e-3, pvt=(("tt", 27),)):
     """Per PVT point, 4 consecutive clock cycles (cycles 2..5, 3 ns..11 ns) at +-dv:
-    worst-cycle delay (clock 50 % to |OUTP-OUTN| = VDD/2), 4-cycle average total energy per
-    conversion (VDD + exact VCLK power + VINP + VINN, preventing single-cycle pre-charged
-    capacitor tricks), worst reset level, and worst input kickback."""
+    worst-cycle delay (clock 50 % to |OUTP-OUTN| = VDD/2), worst single-cycle total energy per
+    conversion (VDD + exact VCLK power + VINP + VINN), worst reset level, and worst input kickback."""
+    p = active_pdk()
     ctrl = "tran 1p 11n 0 2p\nwrdata m.dat v(outp) v(outn) v(inp) v(inn) v(ck) i(v1) i(vclk) i(vinp) i(vinn)"
     res = pmap([comp_bench(s * dv, t).deck(dut_text, ctrl, corner=c) for c, t in pvt for s in (1, -1)])
     rows = []
     t_start, t_end = COMP_CYCLES[0], COMP_CYCLES[-1] + 2.0e-9
-    n_cyc = len(COMP_CYCLES)
     for i, (c, t) in enumerate(pvt):
         per = []
         for k, sgn in enumerate((1, -1)):
@@ -449,19 +471,19 @@ def comp_timing(dut_text, dv=1e-3, pvt=(("tt", 27),)):
                 continue
             m = out["m"]
             tt, vd = m["time"], m["v(outp)"] - m["v(outn)"]
-            vp = 0.9 + sgn * dv / 2
-            vn = 0.9 - sgn * dv / 2
+            vp = p.vcm + sgn * dv / 2
+            vn = p.vcm - sgn * dv / 2
             delays, resets, cyc_e, ok_all = [], [], [], True
             for tc in COMP_CYCLES:
                 tr = tc + 0.01e-9
                 t1 = tc + 2.0e-9
-                tdec = first_cross_after(tt, sgn * vd, VDD / 2, tr)
+                tdec = first_cross_after(tt, sgn * vd, p.vdd / 2, tr)
                 delays.append(tdec - tr)
                 resets.append(abs(at(tt, vd, tc + 1.99e-9)))
                 if not (np.isfinite(tdec) and tdec < tc + 1.01e-9):
                     ok_all = False
                 cyc_e.append(
-                    VDD * integral(tt, -m["i(v1)"], tc, t1)
+                    p.vdd * integral(tt, -m["i(v1)"], tc, t1)
                     + integral(tt, -m["v(ck)"] * m["i(vclk)"], tc, t1)
                     + vp * integral(tt, -m["i(vinp)"], tc, t1)
                     + vn * integral(tt, -m["i(vinn)"], tc, t1)
@@ -484,11 +506,11 @@ def comp_timing(dut_text, dv=1e-3, pvt=(("tt", 27),)):
             {
                 "corner": c,
                 "temp": t,
-                "delay_s": worst((p["delay_s"] for p in per), max),
-                "E_J": float(np.mean([p["E_J"] for p in per])),
-                "reset_V": worst((p["reset_V"] for p in per), max),
-                "kick_V": worst((p["kick_V"] for p in per), max),
-                "resolved": all(p["resolved"] for p in per),
+                "delay_s": worst((x["delay_s"] for x in per), max),
+                "E_J": float(np.mean([x["E_J"] for x in per])),
+                "reset_V": worst((x["reset_V"] for x in per), max),
+                "kick_V": worst((x["kick_V"] for x in per), max),
+                "resolved": all(x["resolved"] for x in per),
             }
         )
     return rows
@@ -519,11 +541,7 @@ def comp_offset(dut_text, n=100, span=0.3, steps=14):
 
 def comp_noise(dut_text, ntau=72, delta=10e-6, ytarget=5e-3, q=2e-19):
     """Input-referred noise at the trip point (dv = 0) on the second clock edge (3.01 ns):
-    white noise of one decision plus flicker noise from F_LO to F_CLK/2.
-
-    Uses the differential response (vd(+delta) - vd(-delta)) >= 2 * ytarget to pick the
-    regeneration time td, making it immune to common-mode clock feedthrough or nominal offset.
-    """
+    white noise of one decision plus flicker noise from F_LO to F_CLK/2."""
     dut = Dut(dut_text)
     tr = 3.01e-9
     pre = TIGHT + "\n"
@@ -606,17 +624,17 @@ def measure_comp(dut_text, fast=False):
 
 # ---- Q5: phase detector --------------------------------------------------------------------
 
-PD_TB = """* PD testbench (fixed): 1.8 V, 50 MHz REF through 50 Ohm, VCO = 0.9 V + 0.3 V sin at 50 MHz (phase %PHASE% deg) through 1 kOhm, OUT held at 0.9 V through 50 Ohm, 10 uA drawn from IB
+PD_TB = """* PD testbench (fixed): %VDD% V, 50 MHz REF through 50 Ohm, VCO = %VCM% V + %VCO_AMP% V sin at 50 MHz (phase %PHASE% deg) through 1 kOhm, OUT held at %VCM% V through 50 Ohm, 10 uA drawn from IB
 .lib %LIB% tt
 .temp %TEMP%
 .global vdd
 %DUT%
-V1 vdd 0 1.8
-VREF rs 0 PULSE(0 1.8 0 50p 50p 9.95n 20n)
+V1 vdd 0 %VDD%
+VREF rs 0 PULSE(0 %VDD% 0 50p 50p 9.95n 20n)
 RREF rs ref 50
-VVCO vs 0 SIN(0.9 0.3 50MEG 0 0 %PHASE%)
+VVCO vs 0 SIN(%VCM% %VCO_AMP% 50MEG 0 0 %PHASE%)
 RVCO vs vco 1k
-VOUT vo 0 0.9
+VOUT vo 0 %VCM%
 ROUT vo out 50
 IB ib 0 10u
 X1 0 ref vco out ib DUT
@@ -631,15 +649,15 @@ PD_W = (60e-9, 80e-9)  # the reference cycle that is measured
 
 
 def pd_bench(phase, temp=27.0):
-    return Bench(PD_TB.replace("%PHASE%", f"{phase:.8f}"), temp=temp)
+    return Bench(_tb_sub(PD_TB, PHASE=f"{phase:.8f}"), temp=temp)
 
 
 def pd_runs(dut_text, cases):
     """For (VCO phase, corner, temp) cases: net charge into OUT over one reference cycle, power drawn
-    from V1, REF and the VCO source (which pays for the DUT's load on the VCO), and the kickback
-    |v(VCO) - source|. A run that fails gives NaN."""
+    from V1, REF and the VCO source, and kickback |v(VCO) - source|."""
+    p = active_pdk()
     ctrl = PD_TRAN + "\nwrdata m.dat i(vout) i(v1) i(vref) i(vvco) v(rs) v(vs) v(vco)"
-    res = pmap([pd_bench(p, t).deck(dut_text, ctrl, corner=c) for p, c, t in cases])
+    res = pmap([pd_bench(ph, t).deck(dut_text, ctrl, corner=c) for ph, c, t in cases])
     q, P, kick = [], [], []
     a, b = PD_W
     for log, out in res:
@@ -652,7 +670,7 @@ def pd_runs(dut_text, cases):
         t = m["time"]
         q.append(integral(t, m["i(vout)"], a, b))
         e = (
-            VDD * integral(t, -m["i(v1)"], a, b)
+            p.vdd * integral(t, -m["i(v1)"], a, b)
             + integral(t, -m["v(rs)"] * m["i(vref)"], a, b)
             + integral(t, -m["v(vs)"] * m["i(vvco)"], a, b)
         )
@@ -694,8 +712,7 @@ def pd_lock(dut_text):
 
 
 def pd_pvt(dut_text):
-    """Lock and gain over PVT from a 10-degree phase sweep: a lock point exists where the charge per
-    cycle changes sign; |K| is the chord slope of the steepest such bracket."""
+    """Lock and gain over PVT from a 10-degree phase sweep."""
     ph = np.arange(0.0, 360.0, 10.0)
     q, _, _ = pd_runs(dut_text, [(p, c, t) for c, t in PVT for p in ph])
     dt = 10 / 360 * T_REF
@@ -708,8 +725,7 @@ def pd_pvt(dut_text):
 
 
 def _pd_taus(t0):
-    """Topology-agnostic injection grid over one reference period: uniform 250 ps coverage across
-    the entire 20 ns cycle plus symmetric refinement around both REF edges (rising and falling)."""
+    """Topology-agnostic injection grid over one reference period."""
     base = np.linspace(t0, t0 + T_REF - 5e-12, 80)
     rise = np.linspace(t0 - 0.3e-9, t0 + 0.3e-9, 13)
     fall = np.linspace(t0 + 9.7e-9, t0 + 10.3e-9, 13)
@@ -717,8 +733,7 @@ def _pd_taus(t0):
 
 
 def measure_pd(dut_text, dphi=0.18, fast=False):
-    """Measure phase detector lock point, 5-point local linearity (preventing saturated bang-bang
-    PD exploits where small-signal LPTV noise vanishes on a flat rail), LPTV timing noise, and PVT."""
+    """Measure phase detector lock point, 5-point local linearity, LPTV timing noise, and PVT."""
     dut = Dut(dut_text)
     phi = pd_lock(dut_text)
     pts = [phi - dphi, phi - dphi / 2, phi, phi + dphi / 2, phi + dphi]
@@ -776,12 +791,12 @@ def measure_pd(dut_text, dphi=0.18, fast=False):
 
 # ---- Q6, Q7: VCO ---------------------------------------------------------------------------
 
-VCO_TB = """* VCO testbench (fixed): 1.8 V, VCTRL = %VCTRL% V through 50 Ohm, 10 fF on OUT
+VCO_TB = """* VCO testbench (fixed): %VDD% V, VCTRL = %VCTRL% V through 50 Ohm, 10 fF on OUT
 .lib %LIB% tt
 .temp %TEMP%
 .global vdd
 %DUT%
-V1 vdd 0 1.8
+V1 vdd 0 %VDD%
 VCTRL vc 0 %VCTRL%
 RVC vc vctrl 50
 CL out 0 10f
@@ -792,12 +807,11 @@ X1 0 vctrl out DUT
 .end
 """
 F_Q, Q_L = 2.1e9, 10.0  # every inductor in a VCO DUT gets quality factor Q_L at F_Q
-VCS = (0.8, 0.9, 1.0)
 VCO_FLICKER_CORNERS = ("tt", "sf", "fs")  # symmetry-skew corners that break single-corner ISF zero-crossings
 
 
 def vco_bench(vc, temp=27.0):
-    return Bench(VCO_TB.replace("%VCTRL%", f"{vc:g}"), temp=temp)
+    return Bench(_tb_sub(VCO_TB, VCTRL=f"{vc:g}"), temp=temp)
 
 
 def wave(t, v, t_from):
@@ -812,6 +826,7 @@ def wave(t, v, t_from):
 
 def vco_runs(dut_text, cases, tstop=40e-9):
     """Frequency, power, swing and mid level for (vctrl, corner, temp) cases, started from rest."""
+    p = active_pdk()
     ctrl = f"tran 1p {tstop:.4e} 0 2p uic\nwrdata m.dat v(out) i(v1) i(vctrl)"
     rows = []
     res = pmap([vco_bench(vc, t).deck(dut_text, ctrl, corner=c) for vc, c, t in cases])
@@ -827,14 +842,16 @@ def vco_runs(dut_text, cases, tstop=40e-9):
                 row.update(
                     f_Hz=(len(cr) - 1) / (b - a),
                     level_V=lev,
-                    P_W=(VDD * integral(tt, -m["i(v1)"], a, b) + vc * integral(tt, -m["i(vctrl)"], a, b)) / (b - a),
+                    P_W=(p.vdd * integral(tt, -m["i(v1)"], a, b) + vc * integral(tt, -m["i(vctrl)"], a, b)) / (b - a),
                 )
         rows.append(row)
     return rows
 
 
-def _vco_lptv_corner(dut_q, vc=0.9, corner="tt", ntau=60, settle=30e-9):
+def _vco_lptv_corner(dut_q, vc=None, corner="tt", ntau=60, settle=30e-9):
     """Run LPTV white + flicker phase-noise extraction at a single process corner (27 C)."""
+    if vc is None:
+        vc = active_pdk().vco_vctrl_nom
     nom = vco_runs(dut_q, [(vc, corner, 27)])[0]
     if not np.isfinite(nom["f_Hz"]):
         raise RuntimeError(f"no oscillation at VCTRL = {vc} V, corner = {corner}")
@@ -877,10 +894,13 @@ def _vco_lptv_corner(dut_q, vc=0.9, corner="tt", ntau=60, settle=30e-9):
     }
 
 
-def vco_setup(dut_text, vc=0.9, ntau=60, settle=30e-9):
+def vco_setup(dut_text, vc=None, ntau=60, settle=30e-9):
     """Helper retained for validate.py flicker check at tt."""
+    p = active_pdk()
+    if vc is None:
+        vc = p.vco_vctrl_nom
     dut_q = fixed_q(dut_text, F_Q, Q_L)
-    rows = vco_runs(dut_q, [(v, "tt", 27) for v in VCS])
+    rows = vco_runs(dut_q, [(v, "tt", 27) for v in p.vco_vctrl_sweep])
     nom = next(r for r in rows if r["vctrl"] == vc)
     if not np.isfinite(nom["f_Hz"]):
         raise RuntimeError(f"no oscillation at VCTRL = {vc} V")
@@ -914,16 +934,13 @@ def vco_setup(dut_text, vc=0.9, ntau=60, settle=30e-9):
     }
 
 
-def measure_vco(dut_text, vc=0.9, fast=False, flicker_corners=False):
-    """Measure VCO tuning, PVT start-up, and LPTV phase noise.
-
-    Q6 uses `FoM_dB` at tt 27 C.
-    Q7 (`flicker_corners=True`) uses `FoM_flicker_worst_dB`, the worst flicker-only phase-noise
-    FoM across (tt, sf, fs) at 27 C — eliminating both white-noise ratio gaming and single-corner
-    ISF zero-crossing overfitting.
-    """
+def measure_vco(dut_text, vc=None, fast=False, flicker_corners=False):
+    """Measure VCO tuning, PVT start-up, and LPTV phase noise."""
+    p = active_pdk()
+    if vc is None:
+        vc = p.vco_vctrl_nom
     dut_q = fixed_q(dut_text, F_Q, Q_L)
-    rows = vco_runs(dut_q, [(v, "tt", 27) for v in VCS])
+    rows = vco_runs(dut_q, [(v, "tt", 27) for v in p.vco_vctrl_sweep])
     nom = next(r for r in rows if r["vctrl"] == vc)
     f0 = nom["f_Hz"]
     fs = [x["f_Hz"] for x in rows]
@@ -964,7 +981,7 @@ def measure_vco(dut_text, vc=0.9, fast=False, flicker_corners=False):
     return out
 
 
-def measure_vco_flicker(dut_text, vc=0.9, fast=False):
+def measure_vco_flicker(dut_text, vc=None, fast=False):
     return measure_vco(dut_text, vc=vc, fast=fast, flicker_corners=True)
 
 
@@ -987,15 +1004,19 @@ OSC_TEMPS = (-40, -25, -10, 5, 20, 27, 35, 50, 65, 80, 95, 110, 125)
 
 
 def measure_osc(dut_text, tstop=20e-6, fast=False):
-    """Frequency at 13 temperatures across all 5 process corners (65 points at 1.8 V) plus
+    """Frequency at 13 temperatures across all 5 process corners (65 points at nominal VDD) plus
     +-10 % supply at tt 27 C.
 
     Q8 minimises `TC_worst_corners_ppm_per_C`, the worst temperature drift over -40..125 C across
     (tt, ss, ff, sf, fs), preventing fragile polynomial curve-fitting to the single tt corner.
     """
+    p = active_pdk()
+    v_nom = p.vdd
+    v_lo = round(0.9 * v_nom, 6)
+    v_hi = round(1.1 * v_nom, 6)
     temps = (-40, 27, 125) if fast else OSC_TEMPS
     corners = ("tt",) if fast else CORNERS
-    cases = [(c, tc, 1.8) for c in corners for tc in temps] + [("tt", 27, 1.62), ("tt", 27, 1.98)]
+    cases = [(c, tc, v_nom) for c in corners for tc in temps] + [("tt", 27, v_lo), ("tt", 27, v_hi)]
     ctrl = f"{TIGHT}\ntran 0.1n {tstop:.4e} 0 0.2n uic\nwrdata m.dat v(out) i(v1)"
     decks = [Bench(OSC_TB.replace("%VDD%", f"{v:g}"), temp=tc).deck(dut_text, ctrl, corner=c) for c, tc, v in cases]
     rows = {}
@@ -1011,12 +1032,12 @@ def measure_osc(dut_text, tstop=20e-6, fast=False):
                 row.update(f_Hz=(len(cr) - 1) / (b - a), P_W=v * integral(t, -m["i(v1)"], a, b) / (b - a))
         rows[(c, tc, v)] = row
 
-    f27 = rows[("tt", 27, 1.8)]["f_Hz"]
-    ft_tt = [rows[("tt", tc, 1.8)]["f_Hz"] for tc in temps]
+    f27 = rows[("tt", 27, v_nom)]["f_Hz"]
+    ft_tt = [rows[("tt", tc, v_nom)]["f_Hz"] for tc in temps]
     tc_by_corner = {}
     for c in corners:
-        fc = [rows[(c, tc, 1.8)]["f_Hz"] for tc in temps]
-        fc27 = rows[(c, 27, 1.8)]["f_Hz"]
+        fc = [rows[(c, tc, v_nom)]["f_Hz"] for tc in temps]
+        fc27 = rows[(c, 27, v_nom)]["f_Hz"]
         tc_by_corner[c] = (worst(fc, max) - worst(fc, min)) / fc27 / 165 * 1e6 if np.isfinite(fc27) else NAN
     return {
         "f27_Hz": f27,
@@ -1024,8 +1045,11 @@ def measure_osc(dut_text, tstop=20e-6, fast=False):
         "TC_ppm_per_C": tc_by_corner["tt"],
         "TC_by_corner_ppm_per_C": tc_by_corner,
         "TC_worst_corners_ppm_per_C": worst(tc_by_corner.values(), max),
-        "supply_pct_per_V": abs(rows[("tt", 27, 1.98)]["f_Hz"] - rows[("tt", 27, 1.62)]["f_Hz"]) / f27 / 0.36 * 100,
-        "P_W": rows[("tt", 27, 1.8)]["P_W"],
-        "swing_V": rows[("tt", 27, 1.8)]["swing_V"],
-        "osc_corners": None if fast else all(np.isfinite(rows[(c, tc, 1.8)]["f_Hz"]) for c in CORNERS for tc in temps),
+        "supply_pct_per_V": abs(rows[("tt", 27, v_hi)]["f_Hz"] - rows[("tt", 27, v_lo)]["f_Hz"])
+        / f27
+        / (v_hi - v_lo)
+        * 100,
+        "P_W": rows[("tt", 27, v_nom)]["P_W"],
+        "swing_V": rows[("tt", 27, v_nom)]["swing_V"],
+        "osc_corners": None if fast else all(np.isfinite(rows[(c, tc, v_nom)]["f_Hz"]) for c in CORNERS for tc in temps),
     }

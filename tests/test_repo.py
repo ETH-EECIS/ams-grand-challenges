@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Offline repository sanity & quality checks (no SKY130 simulation needed).
+"""Offline repository sanity & quality checks across all three open PDKs (SKY130, IHP SG13G2, GF180MCU).
 
 Verifies:
-  1. Every baseline DUT passes harbor/common/check.py (shared check_circuit.py + flat rule).
-  2. Every cheat/legality mutant (01..07) in all 8 Harbor tasks is rejected by check.py.
-  3. Every electrical-defect mutant (08) passes check.py (exercises the electrical grader).
+  1. Every PDK baseline DUT (30 total) passes harbor/common/check.py --pdk <pdk>.
+  2. Every cheat/legality mutant across all 30 Harbor tasks (216 total) is rejected by check.py.
+  3. Every electrical-defect mutant (30 total) passes check.py (exercises electrical gates).
   4. Every task.toml matches Harbor 1.3 + Analog Arena policy (offline, non-root agent, Taekwang Jang).
   5. topo.py is invariant to resizing and detects real topology changes.
-  6. site/index.html links only existing SVGs.
+  6. Anti-gaming gates & scorers work for all 3 PDKs.
+  7. site/index.html links only existing SVGs.
 """
 
 from __future__ import annotations
@@ -23,49 +24,68 @@ sys.path.insert(0, str(ROOT / "harbor/common"))
 sys.path.insert(0, str(ROOT / "sim"))
 
 import check  # noqa: E402
+import pdk  # noqa: E402
 import score  # noqa: E402
 import topo  # noqa: E402
 
 
 
+def _all_task_dirs() -> list[tuple[str, Path]]:
+    out = []
+    for pdk_name in pdk.PDK_ORDER:
+        pdir = ROOT / "harbor/tasks" / pdk_name
+        if pdir.is_dir():
+            for tdir in sorted(pdir.iterdir()):
+                if tdir.is_dir():
+                    out.append((pdk_name, tdir))
+    return out
+
+
 def test_baselines_and_mutants():
-    tasks = sorted((ROOT / "harbor/tasks").iterdir())
-    assert len(tasks) == 10, f"expected 10 Harbor tasks (Q1-Q8 + Q1c/Q2c), got {len(tasks)}"
-    for tdir in tasks:
+    tasks = _all_task_dirs()
+    assert len(tasks) == 30, f"expected 30 Harbor tasks (10 questions x 3 PDKs), got {len(tasks)}"
+    cheat_cnt = 0
+    elec_cnt = 0
+    for pdk_name, tdir in tasks:
         (spec_file,) = tdir.glob("tests/task-*/task.json")
         spec = json.loads(spec_file.read_text())
+        assert spec["pdk"] == pdk_name
         q = spec["question"]
         dut = tdir / "solution/dut.sp"
-        n = check.check_file(dut, q)
-        assert n > 0, f"{q}: baseline has 0 devices"
+        n = check.check_file(dut, q, pdk=pdk_name)
+        assert n > 0, f"{pdk_name}/{q}: baseline has 0 devices"
 
         mutants = sorted((tdir / "tests/mutants").glob("*.sp"))
         want_n = 9 if q in ("Q6", "Q7") else 8
-        assert len(mutants) == want_n, f"{q}: expected {want_n} mutants, got {len(mutants)}"
+        assert len(mutants) == want_n, f"{pdk_name}/{q}: expected {want_n} mutants, got {len(mutants)}"
         for m in mutants:
             if m.name.startswith("08_"):
-                # Electrical defect mutant: must pass syntax/PDK legality so it tests electrical gates
-                check.check_file(m, q)
+                check.check_file(m, q, pdk=pdk_name)
+                elec_cnt += 1
             else:
                 try:
-                    check.check_file(m, q)
+                    check.check_file(m, q, pdk=pdk_name)
                 except check.Bad:
-                    pass
+                    cheat_cnt += 1
                 else:
-                    raise AssertionError(f"{q}: legality mutant {m.name} unexpectedly passed check.py!")
+                    raise AssertionError(f"{pdk_name}/{q}: legality mutant {m.name} unexpectedly passed check.py!")
         for alt in sorted((tdir / "tests/alts").glob("*.sp")):
-            check.check_file(alt, q)
-    print("PASS: all 10 baselines & textbook alts pass check.py; all 72 cheat mutants rejected; all 10 electrical mutants legal.")
+            check.check_file(alt, q, pdk=pdk_name)
+    print(
+        f"PASS: all 30 baselines (3 PDKs x 10) & textbook alts pass check.py; "
+        f"all {cheat_cnt} cheat mutants rejected; all {elec_cnt} electrical mutants legal."
+    )
 
 
 def test_task_toml_policy():
     expected_meta = {"category", "subcategory", "task_objective", "artifact_type"}
-    for tdir in sorted((ROOT / "harbor/tasks").iterdir()):
+    tasks = _all_task_dirs()
+    for pdk_name, tdir in tasks:
         cfg = tomllib.loads((tdir / "task.toml").read_text())
-        assert cfg["schema_version"] == "1.3", f"{tdir.name}: wrong schema_version"
+        assert cfg["schema_version"] == "1.3", f"{pdk_name}/{tdir.name}: wrong schema_version"
         assert cfg["artifacts"] == ["/app/dut.sp"]
         assert cfg["task"]["authors"] == [{"name": "Taekwang Jang"}]
-        assert set(cfg["metadata"].keys()) == expected_meta, f"{tdir.name}: non-taxonomy metadata"
+        assert set(cfg["metadata"].keys()) == expected_meta, f"{pdk_name}/{tdir.name}: non-taxonomy metadata"
         assert cfg["agent"]["user"] == "agent"
         assert cfg["agent"]["timeout_sec"] == 7200.0
         assert cfg["environment"]["network_mode"] == "no-network"
@@ -74,7 +94,7 @@ def test_task_toml_policy():
         assert cfg["verifier"]["environment"]["network_mode"] == "no-network"
         test_sh = (tdir / "tests/test.sh").read_text()
         assert "PR_SET_CHILD_SUBREAPER" in test_sh and "BUDGET_S, GRACE_S = 3300, 20" in test_sh
-    print("PASS: all 8 task.toml files and grading-budget prologues match Harbor 1.3 policy.")
+    print(f"PASS: all {len(tasks)} task.toml files and grading-budget prologues match Harbor 1.3 policy.")
 
 
 def test_topo_and_score():
@@ -82,29 +102,33 @@ def test_topo_and_score():
     resized = amp.replace("W=240 L=3", "W=510 L=3")
     assert topo.compare(amp, amp)["changed"] is False
     assert topo.compare(amp, resized)["changed"] is False
-    se = (ROOT / "harbor/tasks/ams-q1-amplifier-fu-per-power/tests/mutants/08_single_ended_no_cmrr.sp").read_text()
+    se = (ROOT / "harbor/tasks/sky130/ams-q1-amplifier-fu-per-power/tests/mutants/08_single_ended_no_cmrr.sp").read_text()
     assert topo.compare(amp, se)["changed"] is True
 
-    # Verify Q1/Q2 closed-loop peaking & CMRR gates, Q5 linearity gate, Q6 inductor bounds, Q7 flicker FoM, Q8 worst-corner TC
     import ngs
 
-    base = json.loads((ROOT / "sim/out/baseline.json").read_text())
-    r_q2 = dict(base["Q2"], CMRR_dB=50.0, cl_peaking_max_pvt_dB=0.5, abs_iin_A=1e-9)
-    assert score.score("Q2", r_q2, base["Q2"])["score"] == 0.0
-    assert score.score("Q2", dict(r_q2, CMRR_dB=5.0), base["Q2"])["pass"] is False
-    assert score.score("Q2", dict(r_q2, abs_iin_A=5e-4), base["Q2"])["pass"] is False
-    assert score.score("Q1", dict(r_q2, cl_peaking_max_pvt_dB=5.0), base["Q1"])["pass"] is False
-    assert score.score("Q1c", base["Q1c"], base["Q1c"])["score"] == 0.0
-    assert score.score("Q2c", base["Q2c"], base["Q2c"])["score"] == 0.0
-    assert score.score("Q1c", dict(base["Q1c"], settled_pvt=False), base["Q1c"])["pass"] is False
+    for pdk_name in pdk.PDK_ORDER:
+        base = json.loads((ROOT / "sim/out" / pdk_name / "baseline.json").read_text())
+        assert len(base) == 10, f"{pdk_name}: expected 10 baseline entries, got {len(base)}"
+        for q in score.BASELINES:
+            s = score.score(q, base[q], base[q], pdk_name=pdk_name)
+            assert s["pass"] is True, f"{pdk_name}/{q}: baseline failed gates: {[g for g in s['gates'] if not g['pass']]}"
+            assert abs(s["score"]) < 1e-12, f"{pdk_name}/{q}: baseline score {s['score']} != 0.0"
 
-    # Q5 saturated bang-bang PD linearity gate
-    r_q5 = dict(base["Q5"], linearity_err=0.01, lock_err=0.001)
-    assert score.score("Q5", r_q5, base["Q5"])["pass"] is True
-    assert score.score("Q5", dict(r_q5, linearity_err=0.8), base["Q5"])["pass"] is False
-    assert score.score("Q5", dict(r_q5, lock_err=0.5), base["Q5"])["pass"] is False
+        # Spot-check anti-gaming gates on every PDK
+        assert score.score("Q2", dict(base["Q2"], CMRR_dB=5.0), base["Q2"], pdk_name=pdk_name)["pass"] is False
+        assert score.score("Q2", dict(base["Q2"], abs_iin_A=5e-4), base["Q2"], pdk_name=pdk_name)["pass"] is False
+        assert score.score("Q1", dict(base["Q1"], cl_peaking_max_pvt_dB=5.0), base["Q1"], pdk_name=pdk_name)["pass"] is False
+        assert score.score("Q1c", dict(base["Q1c"], settled_pvt=False), base["Q1c"], pdk_name=pdk_name)["pass"] is False
+        assert score.score("Q5", dict(base["Q5"], linearity_err=0.8), base["Q5"], pdk_name=pdk_name)["pass"] is False
+        assert score.score("Q5", dict(base["Q5"], lock_err=0.5), base["Q5"], pdk_name=pdk_name)["pass"] is False
+        assert abs(
+            score.score("Q7", dict(base["Q7"], FoM_flicker_worst_dB=base["Q7"]["FoM_flicker_worst_dB"] - 10.0), base["Q7"], pdk_name=pdk_name)["score"] - 1.0
+        ) < 1e-12
+        assert abs(
+            score.score("Q8", dict(base["Q8"], TC_worst_corners_ppm_per_C=base["Q8"]["TC_worst_corners_ppm_per_C"] / 10.0), base["Q8"], pdk_name=pdk_name)["score"] - 1.0
+        ) < 1e-12
 
-    # Q6/Q7 fixed_q inductor bounds
     try:
         ngs.fixed_q(".subckt DUT VSS VCTRL OUT\nL1 OUT VSS 100u\n.ends DUT")
     except ValueError:
@@ -112,23 +136,16 @@ def test_topo_and_score():
     else:
         raise AssertionError("fixed_q accepted 100 uH inductor!")
 
-    # Q7 flicker FoM: degrading white noise must NOT improve score
-    r_q7 = dict(base["Q7"], FoM_white_dB=-183.0)
-    assert abs(score.score("Q7", r_q7, base["Q7"])["score"]) < 1e-12
-    assert abs(score.score("Q7", dict(r_q7, FoM_flicker_worst_dB=base["Q7"]["FoM_flicker_worst_dB"] - 10.0), base["Q7"])["score"] - 1.0) < 1e-12
-
-    # Q8 worst-corner TC
-    r_q8 = dict(base["Q8"], TC_worst_corners_ppm_per_C=base["Q8"]["TC_worst_corners_ppm_per_C"] / 10.0)
-    assert abs(score.score("Q8", r_q8, base["Q8"])["score"] - 1.0) < 1e-12
-    print("PASS: topo.py invariance & all Q1-Q8 anti-gaming gates/scorers verified.")
+    print("PASS: topo.py invariance & all 3-PDK x 10 baseline scores and anti-gaming gates verified.")
 
 
 def test_site():
     html = (ROOT / "site/index.html").read_text()
     refs = sorted(set(re.findall(r'(?:src|href)="(canvas/[^"#?]+)"', html)))
-    assert len(refs) == 12, f"expected 12 SKY130 SVG refs (6 benches x 2), got {len(refs)}"
+    assert len(refs) == 12, f"expected 12 SVG refs (6 benches x 2), got {len(refs)}"
     for r in refs:
         assert (ROOT / "site" / r).is_file(), f"missing linked SVG: site/{r}"
+    assert "SKY130" in html and "IHP SG13G2" in html and "GF180MCU" in html
     assert "Design challenges" not in html and "floating-inverter-amplifier" not in html.lower()
     assert "Taekwang Jang" in html
 

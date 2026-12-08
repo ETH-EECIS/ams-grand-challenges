@@ -1,0 +1,30 @@
+{
+ "task": "ihp_sg13g2/ams-q1-amplifier-fu-per-power",
+ "pdk": "ihp_sg13g2",
+ "question": "Q1",
+ "baseline": {
+  "P_W": 3.486049e-05,
+  "abs_iin_A": 1.023697e-12,
+  "A0_dB": 60.127192755286046,
+  "Acm_dB": -3.2562295080017476,
+  "CMRR_dB": 63.38342226328779,
+  "fu_Hz": 16843800.371731747,
+  "PM_deg": 76.70739309646338,
+  "cl_peaking_dB": -0.008555406847519483,
+  "noise_band_Hz": [
+   1000000.0,
+   26458179.753182743
+  ],
+  "vn_rms_V": 8.852633107061332e-05,
+  "v2P_V2W": 2.7319856775437244e-13,
+  "S_in_P_V2W_per_Hz": 1.0731268708251522e-20,
+  "fu_per_P_Hz_per_W": 483177384245.93994,
+  "A0_min_pvt_dB": 55.68308326910481,
+  "fu_min_pvt_Hz": 12783264.697680656,
+  "PM_min_pvt_deg": 74.72782407900232,
+  "cl_peaking_max_pvt_dB": -0.005379884160650231,
+  "runtime_s": 0.4,
+  "dut": "dut/ihp_sg13g2/amp_cr.sp",
+  "pdk": "ihp_sg13g2"
+ }
+}

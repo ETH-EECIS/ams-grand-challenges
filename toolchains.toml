@@ -1,11 +1,19 @@
 schema_version = 1
 
-# Shared open-source simulator image from Arcadia-1/circuit-bench-toolchains
-# and pinned Harbor release (kept in sync with analog-design-bench-tasks).
+# Shared open-source simulator images from Arcadia-1/circuit-bench-toolchains
+# and pinned Harbor release (unified ngspice across three open PDKs).
 
 [sky130]
 # circuit-bench-sky130-ngspice:3.0.0 (ngspice 47, Sky130 open_pdks e7a6777, Python 3.11, NumPy)
 simulator_image = "ghcr.io/arcadia-1/circuit-bench-sky130-ngspice@sha256:ab4433f6ff4c26dd1730eddb663e5efe8fbb2a7832a637164d079655fa91fddc"
+
+[ihp_sg13g2]
+# circuit-bench-ihp-sg13g2-ngspice:2.1.0 (ngspice 46 + OSDI, IHP SG13G2 BiCMOS, Python 3.11, NumPy)
+simulator_image = "ghcr.io/arcadia-1/circuit-bench-ihp-sg13g2-ngspice@sha256:9bce514e0772a72ac5db6c59b6de7de5fad40623bcc1b3571f35838018377463"
+
+[gf180]
+# circuit-bench-gf180-ngspice:2.0.0 (ngspice 47, GF180MCU 3.3V CMOS, Python 3.11, NumPy)
+simulator_image = "ghcr.io/arcadia-1/circuit-bench-gf180-ngspice@sha256:97eaed51395fdbcf7db592fa6ca65dbbc8b04217fb75806c80f5eff4aee3c242"
 
 [harbor]
 version = "0.25.0"

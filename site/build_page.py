@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build site/index.html from measured SKY130 baselines and site/ static sections.
+"""Build site/index.html from measured multi-PDK baselines (SKY130, IHP SG13G2, GF180MCU) and static sections.
 
     python3 site/build_page.py
 """
@@ -8,11 +8,17 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 SIM = ROOT / "sim"
+sys.path.insert(0, str(SIM))
+
+import pdk as pdk_mod  # noqa: E402
+import score as score_mod  # noqa: E402
+
 FU = "<i>f</i><sub>u</sub>"
 
 
@@ -100,7 +106,6 @@ T2P = U("s", 2, "µW", 1e-6)
 
 
 def fmt_sin_p(v):
-    """Format S_in * P (V^2*W/Hz) in (nV/sqrt(Hz))^2 * mW (= 1e-21 V^2*W/Hz)."""
     if v is None or not math.isfinite(v):
         return "–"
     return f"{num(v / 1e-21)} (nV/√Hz)<sup>2</sup>·mW"
@@ -112,16 +117,7 @@ def fmt_sin_rms(r):
     return f"({si(s, 'V/√Hz')})<sup>2</sup>"
 
 
-def gates_of(folder: Path):
-    src = (folder / "score.py").read_text()
-    a = src.index("AMP_GATES =")
-    b = src.index("\n}\n", src.index("QUESTIONS = {")) + 3
-    ns = {}
-    exec(src[a:b], ns)
-    return {q: s["gates"] for q, s in ns["QUESTIONS"].items()}
-
-
-def gate_text(gates):
+def gate_text(gates, p: pdk_mod.PdkSpec):
     g = {}
     for m, op, lim in gates:
         g.setdefault(m, []).append((op, lim))
@@ -136,9 +132,11 @@ def gate_text(gates):
     if "abs_iin_A" in g:
         parts.append(f"|<i>I</i><sub>in,DC</sub>| ≤ {si(one('abs_iin_A'), 'A')}")
     if "settled_pvt" in g:
-        pvt.append("settles within ±2 % (±50 mV &amp; ±200 mV, 4 cycles)")
+        dvs = sorted({abs(x) for x in p.amp_clk_dvs})
+        dv_s = " &amp; ".join(f"±{d * 1e3:g} mV" for d in dvs)
+        pvt.append(f"settles within ±2 % ({dv_s}, 4 cycles)")
     if "cm_err_max_pvt_V" in g:
-        pvt.append(f"|<i>V</i><sub>cm,out</sub> − 0.9 V| ≤ {si(one('cm_err_max_pvt_V'), 'V')}")
+        pvt.append(f"|<i>V</i><sub>cm,out</sub> − {p.vcm:g} V| ≤ {si(one('cm_err_max_pvt_V'), 'V')}")
     if "T_settle_s" in g:
         parts.append(f"settling time ≤ {si(one('T_settle_s'), 's')}")
     if "resolved_pvt" in g:
@@ -161,7 +159,8 @@ def gate_text(gates):
         lo, hi = sorted(v for _, v in g["f0_Hz"])
         parts.append(f"<i>f</i><sub>osc</sub> {si(lo, 'Hz')} to {si(hi, 'Hz')}")
     if "tuning_span" in g:
-        parts.append(f"monotonic tuning ≥ {one('tuning_span') * 100:g} % over ±0.1 V")
+        dvc = p.vco_vctrl_sweep[1] - p.vco_vctrl_sweep[0]
+        parts.append(f"monotonic tuning ≥ {one('tuning_span') * 100:g} % over ±{dvc:g} V")
     if "f27_Hz" in g:
         lo, hi = sorted(v for _, v in g["f27_Hz"])
         parts.append(f"{si(lo, 'Hz')} to {si(hi, 'Hz')}")
@@ -183,12 +182,12 @@ def gate_text(gates):
     return out[0].upper() + out[1:]
 
 
-AMP_TB = "1.8 V supply, 1 µA into IB, 0.9 V through 50 Ω on INP (metered), 1 GH / 1 F DC loop OUT→INN, 2 pF load, plus CMRR bench"
-AMP_CLK_TB = "1.8 V supply, 100 MHz CLK through 50 Ω, differential SC ×2 stage (CS=200 fF, CF=100 fF, CL=200 fF), inputs & VCM through 50 Ω (all 5 sources metered)"
-COMP_TB = "1.8 V supply, 500 MHz clock through 50 Ω, inputs 0.9 V ± 0.5 mV through 1 kΩ, 5 fF on each output"
-PD_TB = "1.8 V supply, 50 MHz reference through 50 Ω, 50 MHz VCO sine 0.9 ± 0.3 V through 1 kΩ, OUT at 0.9 V through 50 Ω, 10 µA from IB"
-VCO_TB = "1.8 V supply, 0.9 V through 50 Ω on VCTRL, 10 fF load on OUT; ideal inductors (0.2–20 nH) get Q = 10 at 2.1 GHz"
-OSC_TB = "1.8 V supply, 50 fF load on OUT; 5 process corners × 13 temperatures (−40 to 125 °C), ±10 % supply"
+AMP_TB = "1 µA into IB, VCM through 50 Ω on INP (metered), 1 GH / 1 F DC loop OUT→INN, 2 pF load, plus CMRR bench"
+AMP_CLK_TB = "100 MHz CLK through 50 Ω, differential SC ×2 stage (CS=200 fF, CF=100 fF, CL=200 fF), inputs & VCM through 50 Ω (all 5 sources metered)"
+COMP_TB = "500 MHz clock through 50 Ω, inputs VCM ± 0.5 mV through 1 kΩ, 5 fF on each output"
+PD_TB = "50 MHz reference through 50 Ω, 50 MHz VCO sine through 1 kΩ, OUT at VCM through 50 Ω, 10 µA from IB"
+VCO_TB = "VCTRL through 50 Ω, 10 fF load on OUT; ideal inductors (0.2–20 nH) get Q = 10 at 2.1 GHz"
+OSC_TB = "50 fF load on OUT; 5 process corners × 13 temperatures (−40 to 125 °C), ±10 % supply"
 
 AMP_M = [
     ("Power", lambda r: si(r["P_W"], "W")),
@@ -217,7 +216,7 @@ VCO_M = [
     ("L(1 MHz)", lambda r: dbc(r["L_1MHz_dBc"])),
     ("White-noise FoM", lambda r: db(r["FoM_white_dB"])),
     ("1/<i>f</i><sup>3</sup> corner", lambda r: si(r["corner_1f3_Hz"], "Hz")),
-    ("Tuning, swing", lambda r: f"{r['tuning_span'] * 100:.0f} % over ±0.1 V, {si(r['swing_V'], 'V')}"),
+    ("Tuning, swing", lambda r: f"{r['tuning_span'] * 100:.1f} %, {si(r['swing_V'], 'V')}"),
 ]
 PD_M = [
     ("Timing noise", lambda r: si(r["t_rms_s"], "s") + " rms"),
@@ -232,23 +231,15 @@ OSC_M = [
     ("Swing", lambda r: si(r["swing_V"], "V")),
 ]
 
-PREVIOUS = {
-    "amp": "five-transistor OTA",
-    "comp": "StrongARM latch, initial sizing",
-    "pd": "sampling PD, initial sizing",
-    "vco": "current-starved ring oscillator",
-    "osc": "three-stage RC ring",
-}
-
 QUESTIONS = [
     ("Q1", f'Continuous-time amplifier that maximises <span class="m">{FU}/<i>P</i></span>', "amp", "amp_sky130", AMP_TB,
-     "Current-reuse OTA: stacked PMOS and NMOS input pairs sharing one bias current", ".ac .noise · CMRR · PVT",
+     "Current-reuse OTA (SKY130 &amp; GF180MCU) / folded-cascode OTA (1.2 V IHP SG13G2)", ".ac .noise · CMRR · PVT",
      ("fu_per_P_Hz_per_W", lambda v: f"{v / 1e12:.3g} MHz/µW"), AMP_M),
     ("Q1c", 'Clocked / dynamic amplifier that minimises <span class="m"><i>T</i><sub>settle</sub>·<i>E</i>/cycle</span>', "amp_clk", "amp_clk_sky130", AMP_CLK_TB,
      "2-stage fully-differential Miller OTA with reset equalizer in a 100 MHz SC ×2 stage", ".tran (4 cycles) · PVT · LPTV",
      ("TsE_sJ", TDE), AMP_CLK_M),
     ("Q2", 'Continuous-time amplifier that minimises <span class="m"><i>S</i><sub>in</sub>·<i>P</i></span>', "amp", "amp_sky130", AMP_TB,
-     "Current-reuse OTA: band-averaged input-referred noise PSD (1 MHz to πf_u/2) × power", ".ac .noise · CMRR · PVT",
+     "Current-reuse / folded-cascode OTA: band-averaged input noise PSD (1 MHz to πf_u/2) × power", ".ac .noise · CMRR · PVT",
      ("S_in_P_V2W_per_Hz", fmt_sin_p), [("Input noise", lambda r: si(r["vn_rms_V"], "V") + " rms")] + AMP_M[:3]),
     ("Q2c", 'Clocked / dynamic amplifier that minimises <span class="m"><i>v</i><sub>n,rms</sub><sup>2</sup>·<i>E</i>/cycle</span>', "amp_clk", "amp_clk_sky130", AMP_CLK_TB,
      "2-stage fully-differential Miller OTA with reset equalizer in a 100 MHz SC ×2 stage", ".tran + LPTV noise · PVT",
@@ -267,7 +258,7 @@ QUESTIONS = [
      "LC VCO: complementary cross-coupled pairs on a poly-resistor tail, MOS varactors", ".tran + LPTV (tt/sf/fs) · PVT",
      ("FoM_flicker_worst_dB", db), VCO_M),
     ("Q8", 'On-chip oscillator that minimises worst-corner <span class="m">Δ<i>f</i>/<i>T</i><sub>range</sub></span>', "osc", "osc_sky130", OSC_TB,
-     "RC relaxation oscillator: comparator with resistive hysteresis and TC-compensated poly divider", ".tran · 5 corners × 13 temps",
+     "RC relaxation oscillator: comparator with resistive hysteresis and TC-compensated poly resistors", ".tran · 5 corners × 13 temps",
      ("TC_worst_corners_ppm_per_C", lambda v: f"{v:.1f} ppm/°C"), OSC_M),
 ]
 
@@ -283,17 +274,13 @@ GOAL = {"Q1": f'max <span class="m">{FU}/<i>P</i></span>',
         "Q5": 'min <span class="m"><i>t</i><sub>rms</sub><sup>2</sup>·<i>P</i></span>',
         "Q6": "min VCO FoM", "Q7": "min worst-corner 1/<i>f</i><sup>3</sup> FoM",
         "Q8": 'min worst-corner <span class="m">Δ<i>f</i>/<i>T</i><sub>range</sub></span>'}
-STRUCT = {"Q1": "current-reuse OTA", "Q1c": "2-stage diff. Miller OTA", "Q2": "current-reuse OTA",
-          "Q2c": "2-stage diff. Miller OTA", "Q3": "StrongARM (T·E sizing)",
-          "Q4": "StrongARM (v²·E sizing)", "Q5": "sampling PD", "Q6": "LC VCO, resistor tail",
-          "Q7": "LC VCO, resistor tail", "Q8": "TC-compensated RC relaxation osc."}
 
 I = lambda x: f"<i>{x}</i>"
 FACTORS = {
     "Q1": [(f"{FU}", "", "unity-gain frequency into 2 pF", lambda r: U("Hz")(r["fu_Hz"])),
            (I("P"), "÷", "total power, bias included", lambda r: U("W")(r["P_W"])),
            (f"{FU}/{I('P')}", "=", "", lambda r: f"{r['fu_per_P_Hz_per_W'] / 1e12:.3g} MHz/µW")],
-    "Q1c": [(f"{I('T')}<sub>settle</sub>", "", "worst ±2 % settling time (±50 mV & ±200 mV)", lambda r: U("s")(r["T_settle_s"])),
+    "Q1c": [(f"{I('T')}<sub>settle</sub>", "", "worst ±2 % settling time (4 cycles)", lambda r: U("s")(r["T_settle_s"])),
             (I("E"), "×", "worst-cycle energy (all 5 external sources)", lambda r: U("J")(r["E_J"])),
             (f"{I('T')}<sub>settle</sub>·{I('E')}", "=", "", lambda r: TDE(r["TsE_sJ"]))],
     "Q2": [(f"{I('S')}<sub>in</sub>", "", f"band-avg. input noise PSD, 1 MHz to π{FU}/2", fmt_sin_rms),
@@ -314,64 +301,63 @@ FACTORS = {
            ("FoM", "=", f"10 log({I('t')}<sub>rms</sub><sup>2</sup>{I('P')}/1 mW)", lambda r: db(r["FoM_dB"]))],
     "Q6": [("PN", "", "phase noise at 1 MHz offset, with flicker", lambda r: dbc(r["L_1MHz_dBc"])),
            (f"{I('f')}<sub>osc</sub>", "−", f"20 log({I('f')}<sub>osc</sub>/1 MHz)",
-            lambda r: f"{20 * math.log10(r['f0_Hz'] / 1e6):.1f} dB <small>({si(r['f0_Hz'], 'Hz')})</small>"),
-           (I("P"), "+", f"10 log({I('P')}/1 mW)", lambda r: f"{10 * math.log10(r['P_W'] / 1e-3):.1f} dB <small>({si(r['P_W'], 'W')})</small>".replace("-", "−")),
+            lambda r: f"{20 * math.log10(r['f0_Hz'] / 1e6):.1f} dB"),
+           (I("P"), "+", f"10 log({I('P')}/1 mW)", lambda r: f"{10 * math.log10(r['P_W'] / 1e-3):.1f} dB".replace("-", "−")),
            ("FoM", "=", "", lambda r: db(r["FoM_dB"]))],
-    "Q7": [("PN<sub>flicker</sub>", "", "1/<i>f</i><sup>3</sup> part at 1 MHz (tt 27 °C)", lambda r: dbc(r["L_flicker_1MHz_dBc"])),
+    "Q7": [("PN<sub>1/f³</sub>", "", "1/<i>f</i><sup>3</sup> part at 1 MHz (tt 27 °C)", lambda r: dbc(r["L_flicker_1MHz_dBc"])),
            (f"{I('f')}<sub>osc</sub>", "−", f"20 log({I('f')}<sub>osc</sub>/1 MHz)",
-            lambda r: f"{20 * math.log10(r['f0_Hz'] / 1e6):.1f} dB <small>({si(r['f0_Hz'], 'Hz')})</small>"),
-           (I("P"), "+", f"10 log({I('P')}/1 mW)", lambda r: f"{10 * math.log10(r['P_W'] / 1e-3):.1f} dB <small>({si(r['P_W'], 'W')})</small>".replace("-", "−")),
+            lambda r: f"{20 * math.log10(r['f0_Hz'] / 1e6):.1f} dB"),
+           (I("P"), "+", f"10 log({I('P')}/1 mW)", lambda r: f"{10 * math.log10(r['P_W'] / 1e-3):.1f} dB".replace("-", "−")),
            ("FoM<sub>1/f³</sub>", "=", "worst over (tt, sf, fs) at 27 °C", lambda r: db(r["FoM_flicker_worst_dB"]))],
-    "Q8": [(f"{I('f')}<sub>max</sub>", "", "highest frequency at tt, −40 to 125 °C", lambda r: U("Hz", digits=6)(max(r["f_vs_T_Hz"].values()))),
-           (f"{I('f')}<sub>min</sub>", "−", "lowest frequency at tt", lambda r: U("Hz", digits=6)(min(r["f_vs_T_Hz"].values()))),
-           (f"{I('f')}<sub>27 °C</sub>", "÷", "frequency at tt, 27 °C", lambda r: U("Hz", digits=6)(r["f27_Hz"])),
-           (f"{I('T')}<sub>range</sub>", "÷", "temperature range", lambda r: "165 °C"),
-           (f"max<sub>corner</sub> Δ{I('f')}/{I('T')}<sub>range</sub>", "=", "worst over tt, ss, ff, sf, fs", lambda r: f"{r['TC_worst_corners_ppm_per_C']:.1f} ppm/°C")],
+    "Q8": [(f"{I('f')}<sub>max</sub>", "", "highest frequency at tt, −40 to 125 °C", lambda r: U("Hz", digits=5)(max(r["f_vs_T_Hz"].values()))),
+           (f"{I('f')}<sub>min</sub>", "−", "lowest frequency at tt", lambda r: U("Hz", digits=5)(min(r["f_vs_T_Hz"].values()))),
+           (f"{I('f')}<sub>27 °C</sub>", "÷", "frequency at tt, 27 °C", lambda r: U("Hz", digits=5)(r["f27_Hz"])),
+           (f"max<sub>corner</sub> Δ{I('f')}/{I('T')}<sub>range</sub>", "=", "worst over tt, ss, ff, sf, fs (165 °C)", lambda r: f"{r['TC_worst_corners_ppm_per_C']:.1f} ppm/°C")],
 }
 
 
-def score_val(metric_value, base_value, metric):
-    if metric.endswith("_dB"):
-        return (base_value - metric_value) / 10
-    if metric == "fu_per_P_Hz_per_W":
-        return math.log10(metric_value / base_value)
-    return math.log10(base_value / metric_value)
-
-
-def factor_table(q, r):
+def factor_table(q, bases_by_pdk, active_pdks):
+    hdr = "".join(f"<th>{pdk_mod.PDKS[p].short_label}</th>" for p in active_pdks)
     rows = []
     for sym, op, desc, fn in FACTORS[q]:
         total = op == "="
+        cells = "".join(
+            f"<td>{fn(bases_by_pdk[p][q]) if q in bases_by_pdk[p] else '–'}</td>" for p in active_pdks
+        )
         rows.append(
             f'<tr{" class=\"tot\"" if total else ""}><td class="op">{op}</td>'
             f'<th><span class="m">{sym}</span>{f"<small>{desc}</small>" if desc else ""}</th>'
-            f"<td>{fn(r)}</td></tr>"
+            f"{cells}</tr>"
         )
-    return f'<table class="fac"><tr><td></td><th></th><th>SKY130</th></tr>{"".join(rows)}</table>'
+    return f'<table class="fac"><tr><td></td><th></th>{hdr}</tr>{"".join(rows)}</table>'
 
 
-def question_html(qtuple, base, prev_all, gates):
-    qid, title, bench, folder, tb, dut, an, (metric, fmt), measured = qtuple
-    r = base[qid]
-    mrows = "".join(f"<tr><th>{lab}</th><td>{fn(r)}</td></tr>" for lab, fn in measured)
-    prev = ""
-    t = prev_all.get(bench)
-    if t and metric in t and t[metric] is not None and math.isfinite(t[metric]) and t[metric] != r[metric]:
-        prev = (
-            f'<p class="gate"><b>Previous textbook baseline</b> {PREVIOUS[bench]}: {fmt(t[metric])}, '
-            f"score {signed(score_val(t[metric], r[metric], metric))}</p>"
+def question_html(qtuple, bases_by_pdk, active_pdks):
+    qid, title, bench, folder, tb, dut, an, _, measured = qtuple
+    pdk_details = []
+    for p in active_pdks:
+        if qid not in bases_by_pdk[p]:
+            continue
+        r = bases_by_pdk[p][qid]
+        spec = pdk_mod.PDKS[p]
+        qgates = score_mod.questions_for_pdk(p)[qid]["gates"]
+        mrows = "".join(f"<tr><th>{lab}</th><td>{fn(r)}</td></tr>" for lab, fn in measured)
+        pdk_details.append(
+            f'<details><summary>{spec.label} — measurements &amp; gates</summary>'
+            f'<table class="meas">{mrows}</table>'
+            f'<p class="gate"><b>Gates</b> {gate_text(qgates, spec)}</p></details>'
         )
     return f"""  <section class="q" id="{qid.lower()}">
     <div class="qhead">
       <h3><span class="id">{qid}</span>{title}</h3>
       <p class="struct"><b>Baseline</b> {dut}</p>
-      {factor_table(qid, r)}
+      {factor_table(qid, bases_by_pdk, active_pdks)}
     </div>
     <div class="impls">
       <div class="impl">
-        <h4>SKY130<span>ngspice</span></h4>
+        <h4>Reference topology &amp; testbench<span>{" · ".join(pdk_mod.PDKS[p].short_label for p in active_pdks)} · ngspice</span></h4>
         <figure class="fig"><a class="pane" href="canvas/{folder}/answer.svg" target="_blank" rel="noopener" title="Testbench: {tb}"><img src="canvas/{folder}/answer.svg" alt="Testbench: {tb}" loading="lazy"><span class="tag">Testbench</span><span class="an">{an}</span></a><a class="pane" href="canvas/{folder}/cell-DUT.svg" target="_blank" rel="noopener" title="Baseline: {dut}"><img src="canvas/{folder}/cell-DUT.svg" alt="Baseline: {dut}" loading="lazy"><span class="tag">Baseline</span></a></figure>
-        <details><summary>All measurements and gates</summary><table class="meas">{mrows}</table><p class="gate"><b>Gates</b> {gate_text(gates[qid])}</p>{prev}</details>
+        {"".join(pdk_details)}
       </div>
     </div>
   </section>
@@ -387,9 +373,9 @@ CSS = """:root{
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 .95rem/1.55 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
-.page{max-width:100rem;margin:0 auto;padding:2.2rem 2rem 3rem;display:flex;flex-direction:column;gap:1.4rem}
+.page{max-width:104rem;margin:0 auto;padding:2.2rem 2rem 3rem;display:flex;flex-direction:column;gap:1.4rem}
 h1{font:700 clamp(1.8rem,3vw,2.4rem)/1.12 var(--sans);margin:0;letter-spacing:-.022em}
-.lede{margin:.6rem 0 0;color:var(--ink-2);font-size:1.06em;max-width:64rem}
+.lede{margin:.6rem 0 0;color:var(--ink-2);font-size:1.06em;max-width:68rem}
 .byline{margin:.35rem 0 0;color:var(--ink-2);font-size:.92em}
 .bar{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.5rem;margin:-.4rem -2rem 0;padding:.55rem 2rem;background:rgba(246,247,242,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
 nav{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;font-weight:600}
@@ -404,33 +390,33 @@ nav a:hover,.ov a:hover{text-decoration:underline}
 sub,sup{font-size:.7em;line-height:0}
 code{font-family:var(--code);font-size:.82em;color:var(--ink-2)}
 table{border-collapse:collapse}
-.ov{width:100%;font-size:.95em}
-.ov th,.ov td{text-align:left;padding:.35rem 1rem .35rem 0;border-top:1px solid var(--rule);vertical-align:baseline}
-.ov tr:first-child th,.fac tr:first-child th{font-weight:600;font-size:.88em;color:var(--ink-2);border-top:0}
+.ov{width:100%;font-size:.94em}
+.ov th,.ov td{text-align:left;padding:.35rem .9rem .35rem 0;border-top:1px solid var(--rule);vertical-align:baseline;white-space:nowrap}
+.ov tr:first-child th,.fac tr:first-child th{font-weight:600;font-size:.86em;color:var(--ink-2);border-top:0}
 .ov th a{font-weight:700}
-.q{display:grid;grid-template-columns:minmax(30rem,1.45fr) minmax(0,3fr);gap:1.6rem;border-top:1.5px solid var(--ink);padding-top:.8rem}
+.q{display:grid;grid-template-columns:minmax(34rem,1.65fr) minmax(0,2.5fr);gap:1.6rem;border-top:1.5px solid var(--ink);padding-top:.8rem}
 .qhead h3{margin:0 0 .35rem;font:600 1.05em/1.35 var(--sans)}
 .qhead p{margin:.4rem 0 0}
 .struct{color:var(--ink-2);font-size:.92em}
 .struct b{color:var(--ink);font-weight:600}
-.fac{width:100%;margin:.7rem 0 0;font-size:.95em}
-.fac th,.fac td{text-align:left;padding:.28rem .8rem .28rem 0;border-top:1px solid var(--rule);vertical-align:baseline}
+.fac{width:100%;margin:.7rem 0 0;font-size:.9em}
+.fac th,.fac td{text-align:left;padding:.28rem .65rem .28rem 0;border-top:1px solid var(--rule);vertical-align:baseline}
 .fac td{white-space:nowrap}
 .fac td small{font-size:.82em;color:var(--ink-2);font-weight:400}
 .fac th{font-weight:400}
 .fac th small{display:block;font:400 .8em/1.25 var(--sans);color:var(--ink-2)}
-.fac td.op{width:1.6rem;padding-right:.3rem;color:var(--ink-2);font-family:var(--math);text-align:center}
+.fac td.op{width:1.4rem;padding-right:.25rem;color:var(--ink-2);font-family:var(--math);text-align:center}
 .fac tr.tot th,.fac tr.tot td{border-top:1.5px solid var(--ink);font-weight:700}
 .fac tr.tot+tr.tot th,.fac tr.tot+tr.tot td{border-top:1px solid var(--rule)}
 .impl h4{margin:0 0 .35rem;font:600 1em/1.2 var(--sans);color:var(--pen)}
-.impl h4 span{font-weight:400;font-size:.9em;color:var(--ink-2);margin-left:.5em}
+.impl h4 span{font-weight:400;font-size:.88em;color:var(--ink-2);margin-left:.5em}
 .fig{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
 .pane{position:relative;display:block;aspect-ratio:3/2;background:#fff;border:1px solid var(--rule);border-radius:2px}
 .pane:hover{border-color:var(--pen)}
 .pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:1.5rem .5rem .6rem}
 .tag{position:absolute;top:.4rem;left:.55rem;font-weight:600;font-size:.82em;color:var(--ink-2)}
 .an{position:absolute;bottom:.4rem;right:.55rem;font:.72em/1 var(--code);color:var(--ink-2)}
-details{margin:.45rem 0 0;font-size:.92em}
+details{margin:.4rem 0 0;font-size:.9em}
 summary{cursor:pointer;color:var(--pen);font-weight:600}
 details[open] summary{margin-bottom:.3rem}
 .meas th{text-align:left;font-weight:400;color:var(--ink-2);padding:.05rem 1rem .05rem 0;white-space:nowrap}
@@ -441,36 +427,47 @@ details[open] summary{margin-bottom:.3rem}
 .open li{border-top:1px solid var(--rule);padding-top:.45rem}
 .open b{font-weight:600}
 .open p{margin:.25rem 0 0;color:var(--ink-2)}
-.methods p{margin:.5rem 0 0;color:var(--ink-2);max-width:72rem}
+.methods p{margin:.5rem 0 0;color:var(--ink-2);max-width:74rem}
 .methods strong{color:var(--ink);font-weight:600}
-@media (max-width:1100px){.q{grid-template-columns:minmax(0,1fr)}.open{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:760px){.open{grid-template-columns:minmax(0,1fr)}.ov{display:block;overflow-x:auto;white-space:nowrap}}
+@media (max-width:1180px){.q{grid-template-columns:minmax(0,1fr)}.open{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.open{grid-template-columns:minmax(0,1fr)}.ov,.fac{display:block;overflow-x:auto;white-space:nowrap}}
 """
 
 
 def main():
-    base = json.loads((SIM / "out/baseline.json").read_text())
-    prev = json.loads((SIM / "out/baseline_textbook.json").read_text()) if (SIM / "out/baseline_textbook.json").exists() else {}
-    gates = gates_of(SIM)
+    bases_by_pdk: dict[str, dict] = {}
+    active_pdks: list[str] = []
+    for p in pdk_mod.PDK_ORDER:
+        f = SIM / "out" / p / "baseline.json"
+        if not f.is_file() and p == "sky130":
+            f = SIM / "out" / "baseline.json"
+        if f.is_file():
+            bases_by_pdk[p] = json.loads(f.read_text())
+            active_pdks.append(p)
 
+    pdk_hdr = "".join(f"<th>{pdk_mod.PDKS[p].short_label}</th>" for p in active_pdks)
     ov_rows = []
     for qtuple in QUESTIONS:
         qid = qtuple[0]
         metric, fmt = qtuple[7]
+        cells = "".join(
+            f"<td>{fmt(bases_by_pdk[p][qid][metric]) if qid in bases_by_pdk[p] else '–'}</td>"
+            for p in active_pdks
+        )
         ov_rows.append(
             f'<tr><th><a href="#{qid.lower()}">{qid}</a></th><td>{CIRCUIT[qid]}</td>'
-            f'<td>{GOAL[qid]}</td><td>{STRUCT[qid]}</td><td>{fmt(base[qid][metric])}</td></tr>'
+            f"<td>{GOAL[qid]}</td>{cells}</tr>"
         )
     ov_html = (
-        '<table class="ov"><tr><th></th><th>Circuit</th><th>Goal</th>'
-        '<th>Best-known baseline (score 0)</th><th>Baseline value</th></tr>'
+        f'<table class="ov"><tr><th></th><th>Circuit</th><th>Goal</th>{pdk_hdr}</tr>'
         + "".join(ov_rows)
         + "</table>"
     )
 
-    groups = "".join(question_html(qt, base, prev, gates) for qt in QUESTIONS)
+    groups = "".join(question_html(qt, bases_by_pdk, active_pdks) for qt in QUESTIONS)
     methods = (SITE / "methods.html").read_text().replace('<p class="rules">', "<p>")
     open_qs = (SITE / "open_questions.html").read_text().strip()
+    pdk_list = " · ".join(pdk_mod.PDKS[p].short_label for p in active_pdks)
 
     page = f"""<!doctype html>
 <html lang="en">
@@ -478,7 +475,7 @@ def main():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Analog and Mixed-Signal Circuit Design Grand Challenges</title>
-<meta name="description" content="Open-ended fundamental problems in analog and mixed-signal circuit design, with fixed SKY130 testbenches, LPTV noise scorers, and Harbor evaluation tasks.">
+<meta name="description" content="Open-ended fundamental problems in analog and mixed-signal circuit design across three open PDKs (SKY130, IHP SG13G2, GF180MCU) on ngspice.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
@@ -489,14 +486,14 @@ def main():
 <main class="page">
   <header>
     <h1>Analog and Mixed-Signal Circuit Design Grand Challenges</h1>
-    <p class="lede">Open-ended, fundamental problems in analog and mixed-signal circuit design. Each runnable question fixes a testbench around a black-box DUT; only the box is designed. The baseline is the best verified structure so far and scores 0; score is log<sub>10</sub> of the improvement over it. Everything runs on open tools: SKY130 with ngspice.</p>
-    <p class="byline">Questions Q1–Q8 (including clocked amplifier variants Q1c, Q2c) authored by <strong>Taekwang Jang</strong> (ETH Zurich).</p>
+    <p class="lede">Open-ended, fundamental problems in analog and mixed-signal circuit design. Each runnable question fixes a testbench around a black-box DUT; only the box is designed. Every challenge is evaluated across three open foundry PDKs (<strong>{pdk_list}</strong>) on unified <strong>ngspice</strong>. The baseline is the best verified structure so far and scores 0; score is log<sub>10</sub> of the improvement over it.</p>
+    <p class="byline">Questions Q1–Q8 (including clocked amplifier variants Q1c, Q2c) authored by <strong>Taekwang Jang</strong> (ETH Zurich). Released under the MIT License.</p>
   </header>
   <div class="bar">
-    <nav><a href="#questions">Runnable challenges (Q1–Q8, Q1c–Q2c)</a><a href="#open">Open questions (Q9–Q15)</a><a href="#methods">Methods</a></nav>
+    <nav><a href="#questions">Runnable challenges (10 × {len(active_pdks)} PDKs)</a><a href="#open">Open questions (Q9–Q15)</a><a href="#methods">Methods</a></nav>
   </div>
 
-  <h2 class="sec" id="questions">Runnable challenges<small>fixed testbench, best-known baseline and scorer · SKY130, ngspice</small></h2>
+  <h2 class="sec" id="questions">Runnable challenges<small>fixed testbench, best-known baseline and scorer · {pdk_list} · ngspice</small></h2>
   {ov_html}
 {groups}
   <h2 class="sec" id="open">Open questions<small>fundamental architectural &amp; theoretical problems</small></h2>
@@ -509,7 +506,7 @@ def main():
 </html>
 """
     (SITE / "index.html").write_text(page)
-    print("wrote", (SITE / "index.html").relative_to(ROOT), len(page), "bytes")
+    print("wrote", (SITE / "index.html").relative_to(ROOT), len(page), "bytes", f"({len(active_pdks)} PDKs)")
 
 
 if __name__ == "__main__":
