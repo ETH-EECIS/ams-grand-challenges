@@ -8,7 +8,7 @@ This is an open-ended fundamental analog/mixed-signal design challenge (Question
 
 - **Metric**: T_settle * E, the worst +-2 % settling time across dual amplitudes (+-50 mV, +-200 mV) times worst single-cycle total energy, in s*J. Lower is better.
 - **Score**: `log10(baseline / (T_settle * E))` (baseline = `0.0`, every 10x improvement = `+1.0`, floor = `-1.0`).
-- **Baseline**: `TsE_sJ` = `5e-21`; reference measurements: `T_settle_s` = `2.5e-09`, `E_J` = `2e-12`, `vn_in_rms_V` = `0.00035`, `err_rel` = `0.015`, `cm_err_V` = `0.05`.
+- **Baseline**: `TsE_sJ` = `3.346e-20`; reference measurements: `T_settle_s` = `3.79e-09`, `E_J` = `8.828e-12`, `vn_in_rms_V` = `0.0005649`, `err_rel` = `0.008973`, `cm_err_V` = `0.07498`.
 
 ## Fixed testbench
 

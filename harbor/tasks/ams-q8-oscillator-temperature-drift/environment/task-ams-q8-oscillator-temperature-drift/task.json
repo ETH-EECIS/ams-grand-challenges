@@ -19,12 +19,19 @@
    "125": 2142163.3939258396
   },
   "TC_ppm_per_C": 6.770579462120102,
+  "TC_by_corner_ppm_per_C": {
+   "tt": 6.770579462120102,
+   "ss": 4.797250773010222,
+   "ff": 10.429352677461257,
+   "sf": 10.918810606071958,
+   "fs": 9.146536669659454
+  },
+  "TC_worst_corners_ppm_per_C": 10.918810606071958,
   "supply_pct_per_V": 5.084640374613582,
   "P_W": 1.3366012487498257e-05,
   "swing_V": 1.78346202743,
   "osc_corners": true,
-  "runtime_s": 12.8,
-  "dut": "dut/osc_relax.sp",
-  "TC_worst_corners_ppm_per_C": 6.770579462120102
+  "runtime_s": 45.4,
+  "dut": "dut/osc_relax.sp"
  }
 }

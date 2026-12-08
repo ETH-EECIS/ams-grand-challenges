@@ -8,7 +8,7 @@ This is an open-ended fundamental analog/mixed-signal design challenge (Question
 
 - **Metric**: t_rms^2 * P, the timing noise squared times total power (also reported as FoM = 10 log10(t_rms^2 * P / 1 mW) in dB). Lower is better.
 - **Score**: `log10(baseline / (t_rms^2 * P))` (baseline = `0.0`, every 10x improvement = `+1.0`, floor = `-1.0`).
-- **Baseline**: `t2P_s2W` = `5.587e-28`; reference measurements: `t_rms_s` = `3.919e-12`, `P_W` = `3.638e-05`, `absK_A` = `7.293e-05`, `kick_V` = `0.04501`.
+- **Baseline**: `t2P_s2W` = `5.629e-28`; reference measurements: `t_rms_s` = `3.933e-12`, `P_W` = `3.639e-05`, `absK_A` = `7.264e-05`, `kick_V` = `0.04485`.
 
 ## Fixed testbench
 

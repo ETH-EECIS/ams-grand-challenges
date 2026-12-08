@@ -8,7 +8,7 @@ This is an open-ended fundamental analog/mixed-signal design challenge (Question
 
 - **Metric**: T_delay * E, the decision delay at a 1 mV input times total energy per decision, in s*J. Lower is better.
 - **Score**: `log10(baseline / (T_delay * E))` (baseline = `0.0`, every 10x improvement = `+1.0`, floor = `-1.0`).
-- **Baseline**: `TdE_sJ` = `2.486e-23`; reference measurements: `delay_s` = `3.147e-10`, `E_J` = `7.898e-14`, `vn_in_rms_V` = `0.0006117`, `offset_3sigma_V` = `0.03495`, `kick_V` = `0.06791`.
+- **Baseline**: `TdE_sJ` = `2.076e-23`; reference measurements: `delay_s` = `3.147e-10`, `E_J` = `6.595e-14`, `vn_in_rms_V` = `0.0006116`, `offset_3sigma_V` = `0.03493`, `kick_V` = `0.06791`.
 
 ## Fixed testbench
 

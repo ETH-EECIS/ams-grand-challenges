@@ -8,7 +8,7 @@ This is an open-ended fundamental analog/mixed-signal design challenge (Question
 
 - **Metric**: the worst-corner temperature drift max_corner (f_max - f_min) / f(27 C) / 165 C over 13 temperatures from -40 to 125 C across all 5 process corners (tt, ss, ff, sf, fs), in ppm/C. Lower is better.
 - **Score**: `log10(baseline / drift)` (baseline = `0.0`, every 10x improvement = `+1.0`, floor = `-1.0`).
-- **Baseline**: `TC_worst_corners_ppm_per_C` = `6.771`; reference measurements: `f27_Hz` = `2.14e+06`, `supply_pct_per_V` = `5.085`, `P_W` = `1.337e-05`, `swing_V` = `1.783`.
+- **Baseline**: `TC_worst_corners_ppm_per_C` = `10.92`; reference measurements: `f27_Hz` = `2.14e+06`, `supply_pct_per_V` = `5.085`, `P_W` = `1.337e-05`, `swing_V` = `1.783`.
 
 ## Fixed testbench
 

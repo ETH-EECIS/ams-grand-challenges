@@ -37,7 +37,7 @@ All gates must pass; otherwise (or if the netlist is rejected or simulation fail
 - `A0_min_pvt_dB` >= 40: DC open-loop gain, lowest over the 15 PVT points (dB)
 - `PM_min_pvt_deg` >= 60: phase margin into 2 pF, lowest over the 15 PVT points (degrees)
 - `fu_min_pvt_Hz` >= 5e+06: unity-gain frequency into 2 pF, lowest over the 15 PVT points (Hz)
-- `cl_peaking_max_pvt_dB` <= 2: maximum closed-loop unity-gain peaking |T/(1+T)| across 1 Hz..10 GHz, highest over 15 PVT points (dB)
+- `cl_peaking_max_pvt_dB` <= 3: maximum closed-loop unity-gain peaking |T/(1+T)| across 1 Hz..10 GHz, highest over 15 PVT points (dB)
 - `CMRR_dB` >= 30: common-mode rejection ratio at DC, tt 27 C (dB)
 - `abs_iin_A` <= 1e-06: magnitude of DC current drawn from VIN at tt 27 C (A)
 

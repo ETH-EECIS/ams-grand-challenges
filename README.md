@@ -28,9 +28,9 @@ optimal:
 | ID | Circuit | Fundamental objective | Current baseline (score `0.0`) | Allowed passives |
 |---|---|---|---|---|
 | **Q1** | CT Amplifier | Maximise $f_u / P$ | Current-reuse OTA (`amp_cr.sp`) | SKY130 PDK only |
-| **Q1c** | Clocked Amplifier (`100 MHz`) | Minimise $T_{\mathrm{settle}} \cdot E$ (SC $\times 2$, `200 fF`) | Clock-gated diff. CR-OTA (`amp_clk_cr.sp`) | SKY130 PDK only |
+| **Q1c** | Clocked Amplifier (`100 MHz`) | Minimise $T_{\mathrm{settle}} \cdot E$ (SC $\times 2$, `200 fF`) | 2-stage diff. Miller OTA (`amp_clk_cr.sp`) | SKY130 PDK only |
 | **Q2** | CT Amplifier | Minimise $\bar{S}_{v,\mathrm{in}} \cdot P$ (band-avg. noise PSD × power) | Current-reuse OTA (`amp_cr.sp`) | SKY130 PDK only |
-| **Q2c** | Clocked Amplifier (`100 MHz`) | Minimise $v_{n,\mathrm{rms}}^2 \cdot E$ (LPTV sampled noise) | Clock-gated diff. CR-OTA (`amp_clk_cr.sp`) | SKY130 PDK only |
+| **Q2c** | Clocked Amplifier (`100 MHz`) | Minimise $v_{n,\mathrm{rms}}^2 \cdot E$ (LPTV sampled noise) | 2-stage diff. Miller OTA (`amp_clk_cr.sp`) | SKY130 PDK only |
 | **Q3** | Comparator | Minimise $T_{\mathrm{delay}} \cdot E$ | StrongARM (`comp_sa.sp`) | SKY130 PDK only |
 | **Q4** | Comparator | Minimise $v_{n,\mathrm{rms}}^2 \cdot E$ | StrongARM (`comp_sa_q4.sp`) | SKY130 PDK only |
 | **Q5** | Phase detector | Minimise $t_{\mathrm{rms}}^2 \cdot P$ | Sampling PD (`pd_ss.sp`) | SKY130 PDK only |

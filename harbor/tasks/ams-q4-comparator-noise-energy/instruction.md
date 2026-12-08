@@ -8,7 +8,7 @@ This is an open-ended fundamental analog/mixed-signal design challenge (Question
 
 - **Metric**: v_n,rms^2 * E, the input-referred noise (rms) squared times total energy per decision, in V^2*J. Lower is better.
 - **Score**: `log10(baseline / (v_n,rms^2 * E))` (baseline = `0.0`, every 10x improvement = `+1.0`, floor = `-1.0`).
-- **Baseline**: `v2E_V2J` = `1.496e-20`; reference measurements: `delay_s` = `4.401e-10`, `E_J` = `1.988e-13`, `vn_in_rms_V` = `0.0002743`, `offset_3sigma_V` = `0.01101`, `kick_V` = `0.06444`.
+- **Baseline**: `v2E_V2J` = `1.413e-20`; reference measurements: `delay_s` = `4.401e-10`, `E_J` = `1.895e-13`, `vn_in_rms_V` = `0.0002731`, `offset_3sigma_V` = `0.01101`, `kick_V` = `0.06444`.
 
 ## Fixed testbench
 

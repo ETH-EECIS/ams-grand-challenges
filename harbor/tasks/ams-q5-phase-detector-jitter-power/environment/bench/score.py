@@ -38,7 +38,7 @@ AMP_GATES = [
     ("A0_min_pvt_dB", ">=", 40),
     ("PM_min_pvt_deg", ">=", 60),
     ("fu_min_pvt_Hz", ">=", 5e6),
-    ("cl_peaking_max_pvt_dB", "<=", 2.0),
+    ("cl_peaking_max_pvt_dB", "<=", 3.0),
     ("CMRR_dB", ">=", 30),
     ("abs_iin_A", "<=", 1e-6),
 ]

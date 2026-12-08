@@ -421,11 +421,13 @@ F_CLK = 500e6
 COMP_CYCLES = (3.0e-9, 5.0e-9, 7.0e-9, 9.0e-9)  # 4 consecutive steady-state cycles (cycles 2..5)
 
 
-def comp_bench(dv, temp=27.0):
-    return Bench(
-        COMP_TB.replace("%VINP%", f"{0.9 + dv / 2:.10f}").replace("%VINN%", f"{0.9 - dv / 2:.10f}"),
-        temp=temp,
-    )
+def comp_bench(dv, temp=27.0, step_t=None):
+    if step_t is None:
+        vp, vn = f"{0.9 + dv / 2:.10f}", f"{0.9 - dv / 2:.10f}"
+    else:
+        vp = f"PWL(0 0.9 {step_t:.6e} 0.9 {step_t + 0.1e-9:.6e} {0.9 + dv / 2:.10f})"
+        vn = f"PWL(0 0.9 {step_t:.6e} 0.9 {step_t + 0.1e-9:.6e} {0.9 - dv / 2:.10f})"
+    return Bench(COMP_TB.replace("%VINP%", vp).replace("%VINN%", vn), temp=temp)
 
 
 def comp_timing(dut_text, dv=1e-3, pvt=(("tt", 27),)):
@@ -526,7 +528,7 @@ def comp_noise(dut_text, ntau=72, delta=10e-6, ytarget=5e-3, q=2e-19):
     tr = 3.01e-9
     pre = TIGHT + "\n"
     ctrl = pre + "tran 0.2p 3.8n 0 1p\nwrdata m.dat v(outp) v(outn)"
-    res = pmap([comp_bench(s * delta).deck(dut_text, ctrl) for s in (1, -1)])
+    res = pmap([comp_bench(s * delta, step_t=2.5e-9).deck(dut_text, ctrl) for s in (1, -1)])
     tg = np.linspace(tr, 3.8e-9, 8001)
     vd = []
     for log, out in res:
