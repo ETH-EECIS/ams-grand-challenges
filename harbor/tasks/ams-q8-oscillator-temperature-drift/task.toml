@@ -3,7 +3,7 @@ artifacts = ["/app/dut.sp"]
 
 [task]
 name = "ams-grand-challenges/ams-q8-oscillator-temperature-drift"
-description = "On-chip oscillator that minimises frequency drift over temperature (SKY130, ngspice; open-ended continuous-reward challenge)."
+description = "On-chip oscillator that minimises worst-corner frequency drift over temperature (SKY130, ngspice; open-ended continuous-reward challenge)."
 authors = [{ name = "Taekwang Jang" }]
 
 [metadata]

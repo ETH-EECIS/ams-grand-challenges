@@ -40,7 +40,8 @@ def test_baselines_and_mutants():
         assert n > 0, f"{q}: baseline has 0 devices"
 
         mutants = sorted((tdir / "tests/mutants").glob("*.sp"))
-        assert len(mutants) == 8, f"{q}: expected 8 mutants, got {len(mutants)}"
+        want_n = 9 if q in ("Q6", "Q7") else 8
+        assert len(mutants) == want_n, f"{q}: expected {want_n} mutants, got {len(mutants)}"
         for m in mutants:
             if m.name.startswith("08_"):
                 # Electrical defect mutant: must pass syntax/PDK legality so it tests electrical gates
@@ -54,7 +55,7 @@ def test_baselines_and_mutants():
                     raise AssertionError(f"{q}: legality mutant {m.name} unexpectedly passed check.py!")
         for alt in sorted((tdir / "tests/alts").glob("*.sp")):
             check.check_file(alt, q)
-    print("PASS: all 8 baselines and textbook alts pass check.py; all 56 cheat mutants rejected; all 8 electrical mutants legal.")
+    print("PASS: all 8 baselines & textbook alts pass check.py; all 58 cheat mutants rejected; all 8 electrical mutants legal.")
 
 
 def test_task_toml_policy():
@@ -84,13 +85,38 @@ def test_topo_and_score():
     se = (ROOT / "harbor/tasks/ams-q1-amplifier-fu-per-power/tests/mutants/08_single_ended_no_cmrr.sp").read_text()
     assert topo.compare(amp, se)["changed"] is True
 
-    # Verify Q8 score rejects negative supply sensitivity via abs() semantics
+    # Verify Q1/Q2 closed-loop peaking & CMRR gates, Q5 linearity gate, Q6 inductor bounds, Q7 flicker FoM, Q8 worst-corner TC
+    import ngs
+
     base = json.loads((ROOT / "sim/out/baseline.json").read_text())
-    r_q2 = dict(base["Q2"], CMRR_dB=50.0)
+    r_q2 = dict(base["Q2"], CMRR_dB=50.0, cl_peaking_max_pvt_dB=0.5)
     assert score.score("Q2", r_q2, base["Q2"])["score"] == 0.0
-    r_q2_nocmrr = dict(base["Q2"], CMRR_dB=5.0)
-    assert score.score("Q2", r_q2_nocmrr, base["Q2"])["pass"] is False
-    print("PASS: topo.py invariance & score.py Q2/CMRR gating verified.")
+    assert score.score("Q2", dict(r_q2, CMRR_dB=5.0), base["Q2"])["pass"] is False
+    assert score.score("Q1", dict(r_q2, cl_peaking_max_pvt_dB=5.0), base["Q1"])["pass"] is False
+
+    # Q5 saturated bang-bang PD linearity gate
+    r_q5 = dict(base["Q5"], linearity_err=0.01, lock_err=0.001)
+    assert score.score("Q5", r_q5, base["Q5"])["pass"] is True
+    assert score.score("Q5", dict(r_q5, linearity_err=0.8), base["Q5"])["pass"] is False
+    assert score.score("Q5", dict(r_q5, lock_err=0.5), base["Q5"])["pass"] is False
+
+    # Q6/Q7 fixed_q inductor bounds
+    try:
+        ngs.fixed_q(".subckt DUT VSS VCTRL OUT\nL1 OUT VSS 100u\n.ends DUT")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("fixed_q accepted 100 uH inductor!")
+
+    # Q7 flicker FoM: degrading white noise must NOT improve score
+    r_q7 = dict(base["Q7"], FoM_white_dB=-183.0)
+    assert abs(score.score("Q7", r_q7, base["Q7"])["score"]) < 1e-12
+    assert abs(score.score("Q7", dict(r_q7, FoM_flicker_worst_dB=base["Q7"]["FoM_flicker_worst_dB"] - 10.0), base["Q7"])["score"] - 1.0) < 1e-12
+
+    # Q8 worst-corner TC
+    r_q8 = dict(base["Q8"], TC_worst_corners_ppm_per_C=base["Q8"]["TC_worst_corners_ppm_per_C"] / 10.0)
+    assert abs(score.score("Q8", r_q8, base["Q8"])["score"] - 1.0) < 1e-12
+    print("PASS: topo.py invariance & all Q1-Q8 anti-gaming gates/scorers verified.")
 
 
 def test_site():

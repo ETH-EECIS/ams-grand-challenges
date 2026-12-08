@@ -32,9 +32,9 @@ optimal:
 | **Q3** | Comparator | Minimise $T_{\mathrm{delay}} \cdot E$ | StrongARM (`comp_sa.sp`) | SKY130 PDK only |
 | **Q4** | Comparator | Minimise $v_{n,\mathrm{rms}}^2 \cdot E$ | StrongARM (`comp_sa_q4.sp`) | SKY130 PDK only |
 | **Q5** | Phase detector | Minimise $t_{\mathrm{rms}}^2 \cdot P$ | Sampling PD (`pd_ss.sp`) | SKY130 PDK only |
-| **Q6** | VCO | Minimise VCO FoM (white + flicker) | Complementary LC VCO (`lcvco.sp`) | SKY130 PDK + ideal `L` ($Q=10$) |
-| **Q7** | VCO | Minimise $1/f^3$ phase-noise corner | Complementary LC VCO (`lcvco.sp`) | SKY130 PDK + ideal `L` ($Q=10$) |
-| **Q8** | Oscillator | Minimise temperature drift $\Delta f / T_{\mathrm{range}}$ | TC-compensated RC relaxation osc. (`osc_relax.sp`) | SKY130 PDK only |
+| **Q6** | VCO | Minimise VCO FoM (white + flicker) | Complementary LC VCO (`lcvco.sp`) | SKY130 PDK + ideal `L` (0.2–20 nH, $Q=10$) |
+| **Q7** | VCO | Minimise worst-corner $1/f^3$ flicker FoM (`tt/sf/fs`) | Complementary LC VCO (`lcvco.sp`) | SKY130 PDK + ideal `L` (0.2–20 nH, $Q=10$) |
+| **Q8** | Oscillator | Minimise worst-corner temp. drift $\Delta f / T_{\mathrm{range}}$ (5 corners) | TC-compensated RC relaxation osc. (`osc_relax.sp`) | SKY130 PDK only |
 
 In addition, **Q9–Q15** (`site/open_questions.html`) list open architectural and theoretical
 questions (ADC Schreier/Walden limits, PLL/DC-DC/delay-line FoMs, transistor-level LC-VCO phase

@@ -43,6 +43,8 @@
    "XV2": 0.0
   },
   "runtime_s": 152.4,
-  "dut": "dut/lcvco.sp"
+  "dut": "dut/lcvco.sp",
+  "FoM_flicker_dB": -200.12103817344652,
+  "FoM_flicker_worst_dB": -200.12103817344652
  }
 }

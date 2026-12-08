@@ -28,6 +28,7 @@ BENCHES = {
     "comp": bench.measure_comp,
     "pd": bench.measure_pd,
     "vco": bench.measure_vco,
+    "vco_flicker": bench.measure_vco_flicker,
     "osc": bench.measure_osc,
 }
 
@@ -36,6 +37,7 @@ AMP_GATES = [
     ("A0_min_pvt_dB", ">=", 40),
     ("PM_min_pvt_deg", ">=", 60),
     ("fu_min_pvt_Hz", ">=", 5e6),
+    ("cl_peaking_max_pvt_dB", "<=", 2.0),
     ("CMRR_dB", ">=", 30),
 ]
 COMP_GATES = [
@@ -64,6 +66,8 @@ QUESTIONS = {
         "better": "min",
         "gates": [
             ("absK_A", ">=", 50e-6),
+            ("linearity_err", "<=", 0.25),
+            ("lock_err", "<=", 0.10),
             ("P_W", "<=", 100e-6),
             ("kick_V", "<=", 0.05),
             ("lock_pvt", "==", True),
@@ -71,10 +75,15 @@ QUESTIONS = {
         ],
     },
     "Q6": {"bench": "vco", "metric": "FoM_dB", "better": "min_dB", "gates": VCO_GATES},
-    "Q7": {"bench": "vco", "metric": "corner_1f3_Hz", "better": "min", "gates": VCO_GATES + [("FoM_white_dB", "<=", -182)]},
+    "Q7": {
+        "bench": "vco_flicker",
+        "metric": "FoM_flicker_worst_dB",
+        "better": "min_dB",
+        "gates": VCO_GATES + [("FoM_white_dB", "<=", -182)],
+    },
     "Q8": {
         "bench": "osc",
-        "metric": "TC_ppm_per_C",
+        "metric": "TC_worst_corners_ppm_per_C",
         "better": "min",
         "gates": [
             ("f27_Hz", ">=", 1e6),
@@ -120,7 +129,7 @@ def score(q, r, base):
         {"metric": m, "op": op, "limit": lim, "value": r.get(m), "pass": bool(check(r.get(m), op, lim))}
         for m, op, lim in spec["gates"]
     ]
-    v, b = r[spec["metric"]], base[spec["metric"]]
+    v, b = r.get(spec["metric"]), base.get(spec["metric"])
     if v is None or b is None or not (np.isfinite(v) and np.isfinite(b)):
         s = None
     elif spec["better"] == "max":
@@ -156,11 +165,11 @@ if __name__ == "__main__":
         base = {q: r for q, r in base.items() if q in QUESTIONS}
         done = {}
         for q in qs:
-            name = BASELINES[q]
-            if name not in done:
-                done[name] = measure(QUESTIONS[q]["bench"], Path("dut") / f"{name}.sp")
-                print(name, "done", done[name]["runtime_s"], "s", flush=True)
-            base[q] = done[name]
+            key = (QUESTIONS[q]["bench"], BASELINES[q])
+            if key not in done:
+                done[key] = measure(QUESTIONS[q]["bench"], Path("dut") / f"{BASELINES[q]}.sp")
+                print(q, BASELINES[q], "done", done[key]["runtime_s"], "s", flush=True)
+            base[q] = done[key]
             path.write_text(json.dumps(base, indent=1, default=float))
         summary = {q: score(q, base[q], base[q]) for q in QUESTIONS if q in base}
         (OUT / "baseline-scores.json").write_text(json.dumps(summary, indent=1, default=float))

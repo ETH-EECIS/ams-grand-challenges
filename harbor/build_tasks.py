@@ -50,46 +50,48 @@ TB = {
         "through 50 Ohm. OUT connects to INN through a 1 GH inductor and INN to ground through 1 F, so the amplifier is "
         "a unity-gain follower at DC and open loop in AC. OUT drives a 2 pF load. A second AC bench drives INP and INN "
         "together in common mode through 50 Ohm each (with the same DC feedback) to verify differential CMRR.",
-        "Measured: open-loop DC gain A0, CMRR, unity-gain frequency f_u and phase margin into 2 pF, total power P "
-        "(VDD current including the 1 uA into IB, times VDD), and input-referred noise integrated from 1 MHz to "
-        "pi * f_u / 2 (and band-averaged PSD S_in = v_n,rms^2 / (pi * f_u / 2 - 1 MHz)). Gain, phase margin and f_u "
-        "are also measured across 5 process corners (tt, ss, ff, sf, fs) x 3 temperatures (-40, 27, 125 C).",
+        "Measured: open-loop DC gain A0, CMRR, unity-gain frequency f_u, phase margin, and maximum closed-loop "
+        "unity-gain peaking |T/(1+T)| across 1 Hz..10 GHz into 2 pF, total power P (VDD current including 1 uA into IB), "
+        "and input-referred noise integrated from 1 MHz to pi * f_u / 2 (and band-averaged PSD S_in = v_n,rms^2 / "
+        "(pi * f_u / 2 - 1 MHz)). Gain, phase margin, f_u, and closed-loop peaking hold across 5 corners x 3 temperatures.",
     ),
     "comp": (
         "VDD = 1.8 V. CLK is a 0 to 1.8 V square wave at 500 MHz driven through 50 Ohm; CLK high is the evaluation phase, "
         "CLK low the reset phase. INP and INN are driven by 0.9 V +- dv/2 through 1 kOhm each. 5 fF loads OUTP and OUTN. "
         "OUTP must end above OUTN when INP > INN, and the outputs must return to equal (reset) before the next evaluation.",
-        "Measured (second clock cycle, after a full reset): delay from the clock edge (50 %) to |OUTP - OUTN| = VDD/2 at "
-        "dv = +-1 mV; total energy per decision drawn from VDD, CLK, VINP and VINN; reset level |OUTP - OUTN| at the end "
-        "of the cycle; kickback (largest excursion of INP or INN from its source); decisions and reset across 5 corners x "
-        "3 temperatures; offset from 100 mismatch Monte Carlo samples; input-referred noise at the trip point by LPTV "
-        "analysis starting 0.5 ns before the evaluation edge (white noise of one decision plus flicker from 10 kHz to 250 MHz).",
+        "Measured across 4 consecutive steady-state clock cycles (cycles 2..5, 3 ns..11 ns): worst-cycle delay from clock "
+        "50 % to |OUTP - OUTN| = VDD/2 at dv = +-1 mV; 4-cycle average total energy per decision drawn from VDD, CLK, "
+        "VINP and VINN; worst reset level |OUTP - OUTN|; worst kickback on INP/INN; decisions and reset across 5 corners "
+        "x 3 temperatures; offset from 100 mismatch Monte Carlo samples; input-referred noise at the trip point on cycle 2 "
+        "by LPTV analysis starting 0.5 ns before evaluation (white noise plus flicker from 10 kHz to 250 MHz).",
     ),
     "pd": (
         "VDD = 1.8 V, reference 50 MHz. REF is a 0 to 1.8 V square wave (50 % duty) through 50 Ohm. OSC is the VCO, a "
         "0.9 V + 0.3 V sin(2*pi * 50 MHz * t + phi) sine through 1 kOhm. OUT is held at 0.9 V through 50 Ohm, and the "
         "cycle-average current the DUT delivers into OUT is the phase-detector output. The testbench draws 10 uA out of IB.",
         "Measured: the VCO phase phi is swept; lock is where the cycle-average OUT current crosses zero; the gain is |dQ/dt|, "
-        "charge per reference cycle per second of timing error (in A), at lock; the timing noise t_rms is the output noise "
-        "referred to timing through that gain using a uniform + dual-edge LPTV grid over the full 20 ns cycle (white plus "
-        "flicker from 10 kHz to 25 MHz); P is the total power drawn from VDD, REF and the VCO source; kickback is the largest "
-        "excursion of OSC from its source. Lock and gain are also checked across 5 corners x 3 temperatures.",
+        "charge per reference cycle per second of timing error (in A), verified for local linearity over +-0.09 deg and +-0.18 deg; "
+        "the timing noise t_rms is the output noise referred to timing through that gain using a uniform + dual-edge LPTV grid "
+        "over the full 20 ns cycle (white plus flicker from 10 kHz to 25 MHz); P is total power drawn from VDD, REF and VCO; "
+        "kickback is max excursion of OSC from its source. Lock and gain also hold across 5 corners x 3 temperatures.",
     ),
     "vco": (
         "VDD = 1.8 V. VCTRL is driven by 0.9 V through 50 Ohm; tuning is measured at 0.8, 0.9 and 1.0 V. OUT, single-ended, "
-        "drives 10 fF. SKY130 ships no general-purpose tunable inductor model: ideal L elements are allowed in Q6 and Q7 only, "
-        "and the testbench adds series resistance to every inductor so that its Q is 10 at 2.1 GHz.",
+        "drives 10 fF. SKY130 ships no general-purpose tunable inductor model: ideal L elements (0.2 nH to 20 nH) are allowed "
+        "in Q6 and Q7 only, and the testbench adds series resistance giving Q = 10 at 2.1 GHz to every inductor.",
         "Measured: frequency f_osc at VCTRL = 0.9 V; swing (peak to peak at OUT); tuning span and monotonicity over "
         "VCTRL +- 0.1 V; start-up across 5 corners x 3 temperatures; phase noise by LPTV analysis (white and flicker device "
-        "noise), fitted as A/f^2 + B/f^3. The VCO FoM is L(1 MHz) - 20 log10(f_osc / 1 MHz) + 10 log10(P / 1 mW) with "
-        "flicker; the white-noise FoM uses A/f^2 only; the 1/f^3 corner is B/A. P includes VDD and VCTRL-source power.",
+        "noise), fitted as A/f^2 + B/f^3. Q6 minimises total VCO FoM at tt 27 C; Q7 minimises worst-corner flicker-only "
+        "phase-noise FoM = L_flicker(1 MHz) - 20 log10(f_osc/1 MHz) + 10 log10(P/1 mW) across (tt, sf, fs) at 27 C, "
+        "preventing both white-noise ratio gaming and single-corner ISF zero-crossing overfitting. P includes VDD and VCTRL.",
     ),
     "osc": (
         "VDD = 1.8 V (also 1.62 and 1.98 V for supply sensitivity). OUT drives 50 fF; there is no other input. The "
         "oscillator must start by itself.",
-        "Measured: frequency at 13 temperatures from -40 to 125 C (tt, 1.8 V); temperature drift (f_max - f_min) / "
-        "f(27 C) / 165 C in ppm/C; supply sensitivity |f(1.98 V) - f(1.62 V)| / f(1.8 V) / 0.36 V in % per volt; "
-        "power; swing (peak to peak at OUT); oscillation at every process corner.",
+        "Measured: frequency at 13 temperatures from -40 to 125 C across all 5 process corners (tt, ss, ff, sf, fs; "
+        "65 points at 1.8 V); worst-corner temperature drift max_corner (f_max - f_min) / f(27 C) / 165 C in ppm/C; "
+        "supply sensitivity |f(1.98 V) - f(1.62 V)| / f(1.8 V) / 0.36 V in % per volt; power; swing (peak to peak at OUT); "
+        "oscillation at every corner and temperature.",
     ),
 }
 
@@ -139,16 +141,18 @@ QS = {
     ),
     "Q7": (
         "ams-q7-vco-flicker-corner",
-        "vco",
-        "VCO architecture that minimises flicker (1/f^3) phase noise",
-        "the 1/f^3 phase-noise corner frequency, in Hz. Lower is better.",
-        "log10(baseline / corner)",
+        "vco_flicker",
+        "VCO architecture that minimises worst-corner flicker (1/f^3) phase-noise FoM",
+        "the worst flicker-only phase-noise FoM = L_flicker(1 MHz) - 20 log10(f_osc / 1 MHz) + 10 log10(P / 1 mW) "
+        "across process skew corners (tt, sf, fs) at 27 C, in dB. Lower is better.",
+        "(baseline - FoM_flicker_worst) / 10",
     ),
     "Q8": (
         "ams-q8-oscillator-temperature-drift",
         "osc",
-        "On-chip oscillator that minimises frequency drift over temperature",
-        "the temperature drift (f_max - f_min) / f(27 C) / 165 C over 13 temperatures from -40 to 125 C, in ppm/C. Lower is better.",
+        "On-chip oscillator that minimises worst-corner frequency drift over temperature",
+        "the worst-corner temperature drift max_corner (f_max - f_min) / f(27 C) / 165 C over 13 temperatures from "
+        "-40 to 125 C across all 5 process corners (tt, ss, ff, sf, fs), in ppm/C. Lower is better.",
         "log10(baseline / drift)",
     ),
 }
@@ -157,13 +161,16 @@ GATES = {
     "A0_min_pvt_dB": "DC open-loop gain, lowest over the 15 PVT points (dB)",
     "PM_min_pvt_deg": "phase margin into 2 pF, lowest over the 15 PVT points (degrees)",
     "fu_min_pvt_Hz": "unity-gain frequency into 2 pF, lowest over the 15 PVT points (Hz)",
+    "cl_peaking_max_pvt_dB": "maximum closed-loop unity-gain peaking |T/(1+T)| across 1 Hz..10 GHz, highest over 15 PVT points (dB)",
     "CMRR_dB": "common-mode rejection ratio at DC, tt 27 C (dB)",
-    "resolved_pvt": "correct decision at +-1 mV before the end of the evaluation phase at all 15 PVT points",
-    "reset_max_pvt_V": "|OUTP - OUTN| at the end of the cycle, highest over the 15 PVT points (V)",
+    "resolved_pvt": "correct decision at +-1 mV on all 4 steady-state cycles (cycles 2..5) at all 15 PVT points",
+    "reset_max_pvt_V": "|OUTP - OUTN| at the end of cycles 2..5, highest over the 15 PVT points (V)",
     "offset_3sigma_V": "|mean| + 3*sigma of the input offset over 100 mismatch Monte Carlo samples (V)",
     "vn_in_rms_V": "input-referred noise, rms (V)",
-    "delay_s": "decision delay at 1 mV, tt 27 C (s)",
+    "delay_s": "worst decision delay at 1 mV across cycles 2..5, tt 27 C (s)",
     "absK_A": "phase-detector gain |dQ/dt| at lock, tt 27 C (A)",
+    "linearity_err": "relative slope error of |dQ/dt| between +-0.09 deg and +-0.18 deg around lock (blocks saturated bang-bang hacks)",
+    "lock_err": "residual charge |Q(phi)| normalised to |Q(phi +- 0.18 deg)| at lock",
     "P_W": "power, tt 27 C (W)",
     "lock_pvt": "a lock point at all 15 PVT points",
     "absK_min_pvt_A": "phase-detector gain |dQ/dt|, lowest over the 15 PVT points (A)",
@@ -172,10 +179,10 @@ GATES = {
     "tuning_span": "(f_max - f_min) / f_osc over VCTRL 0.8 to 1.0 V",
     "swing_V": "peak-to-peak swing at OUT (V)",
     "osc_pvt": "starts at all 15 PVT points",
-    "FoM_white_dB": "VCO FoM from white phase noise alone (dB)",
+    "FoM_white_dB": "VCO FoM from white phase noise alone at tt 27 C (dB)",
     "f27_Hz": "frequency at 27 C (Hz)",
     "supply_pct_per_V": "absolute frequency change between 1.62 and 1.98 V (% per volt)",
-    "osc_corners": "oscillates at all 5 process corners",
+    "osc_corners": "oscillates at all 5 process corners x 13 temperatures (65 points)",
 }
 KICK = {
     "comp": "largest excursion of INP or INN from its source during a decision (V)",
@@ -391,9 +398,15 @@ def make_mutants(q: str, bench: str, baseline_net: str, dest: Path):
         ]
         (dest / "08_dead_output.sp").write_text("\n".join(m_elec) + "\n")
 
+    # 9. Out-of-bounds inductor (Q6/Q7 only)
+    if q in ("Q6", "Q7"):
+        m_l = [re.sub(r"^(L\S+\s+\S+\s+\S+\s+)\S+", r"\g<1>100u", l, flags=re.I) for l in body_lines]
+        (dest / "09_extreme_inductor.sp").write_text("\n".join(m_l) + "\n")
+
 
 def instruction(q, spec, qmeta, base):
-    tid, bench, title, fom, rule = spec
+    tid, bench_key, title, fom, rule = spec
+    bench = "vco" if bench_key == "vco_flicker" else bench_key
     tb, meas = TB[bench]
     metric = qmeta["metric"]
     glines = []
@@ -405,7 +418,7 @@ def instruction(q, spec, qmeta, base):
 - **Poly resistors**: `sky130_fd_pr__res_xhigh_po` (`a b VSS`), `sky130_fd_pr__res_high_po` (`a b VSS`), or `sky130_fd_pr__res_generic_po` (`a b`).
 - **MIM capacitors & varactors**: `sky130_fd_pr__cap_mim_m3_1`, `sky130_fd_pr__cap_mim_m3_2` (`a b`), `sky130_fd_pr__cap_var_lvt` (`a b sub`)."""
     if q in ("Q6", "Q7"):
-        devices += "\n- **Inductors (Q6/Q7 only)**: ideal `L<name> <a> <b> <value>` is allowed; the testbench adds series resistance giving Q = 10 at 2.1 GHz to every inductor. Ideal `R` and `C` are not allowed."
+        devices += "\n- **Inductors (Q6/Q7 only)**: ideal `L<name> <a> <b> <value>` within `0.2 nH <= L <= 20 nH` is allowed; the testbench adds series resistance giving Q = 10 at 2.1 GHz to every inductor. Ideal `R` and `C` are not allowed."
     else:
         devices += "\n- **No ideal R, C, or L elements**: build all passives from SKY130 PDK devices."
 
@@ -506,7 +519,8 @@ def main():
     TASKS.mkdir(parents=True)
 
     for q, spec in QS.items():
-        tid, bench = spec[0], spec[1]
+        tid, bench_key = spec[0], spec[1]
+        bench = "vco" if bench_key == "vco_flicker" else bench_key
         d = TASKS / tid
         d.mkdir(parents=True)
         qmeta = questions[q]

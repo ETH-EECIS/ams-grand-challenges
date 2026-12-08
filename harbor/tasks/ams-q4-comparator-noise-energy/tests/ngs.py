@@ -89,21 +89,26 @@ def spice_num(text):
     return float(m.group(1)) * _SUFFIX.get(m.group(2), 1.0)
 
 
+L_MIN_H, L_MAX_H = 0.2e-9, 20e-9  # physical on-chip inductor bounds for Q6/Q7 (0.2 nH to 20 nH)
+
+
 def fixed_q(text, f=2.1e9, q=10.0):
     """Give every ideal inductor in the netlist a series resistance for quality factor q at f.
 
     SKY130 ships no general-purpose tunable inductor model; the VCO bench accepts plain L elements
-    and adds this loss (and with it the loss resistor's thermal noise) to each of them. If an
-    inductor carries an integer multiplier `m=<n>`, the series resistor carries the same `m=<n>`
-    so the parallel combination preserves quality factor q.
+    within [L_MIN_H, L_MAX_H] and adds this loss (and with it the loss resistor's thermal noise)
+    to each of them. If an inductor carries an integer multiplier `m=<n>`, the series resistor
+    carries the same `m=<n>` so the parallel combination preserves quality factor q.
     """
     out = []
     for line in join_lines(text):
         t = line.split()
         if t and t[0][0].lower() == "l" and len(t) >= 4:
             value = spice_num(t[3].split("=")[-1])
-            if value <= 0:
-                raise ValueError(f"inductor {t[0]} must have positive inductance, got {t[3]!r}")
+            if not (L_MIN_H <= value <= L_MAX_H):
+                raise ValueError(
+                    f"inductor {t[0]}={t[3]} outside allowed physical range [{L_MIN_H * 1e9:g} nH, {L_MAX_H * 1e9:g} nH]"
+                )
             extra = [tok for tok in t[4:] if tok.lower().startswith("m=")]
             mid = f"{t[0].lower()}_q"
             r_val = 2 * math.pi * f * value / q

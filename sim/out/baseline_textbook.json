@@ -121,7 +121,9 @@
    "XMS3": 0.6841258258807384
   },
   "runtime_s": 162.3,
-  "dut": "dut/vco.sp"
+  "dut": "dut/vco.sp",
+  "FoM_flicker_dB": -148.48461189562835,
+  "FoM_flicker_worst_dB": -148.48461189562835
  },
  "osc": {
   "f27_Hz": 4972366.010367239,
@@ -146,6 +148,7 @@
   "swing_V": 1.089979184,
   "osc_corners": true,
   "runtime_s": 2.7,
-  "dut": "dut/osc.sp"
+  "dut": "dut/osc.sp",
+  "TC_worst_corners_ppm_per_C": 209.9542317108601
  }
 }

@@ -129,6 +129,8 @@ def gate_text(gates):
     parts, pvt = [], []
     if "A0_min_pvt_dB" in g:
         pvt += [f"gain ≥ {one('A0_min_pvt_dB'):g} dB", f"PM ≥ {one('PM_min_pvt_deg'):g}°", f"{FU} ≥ {si(one('fu_min_pvt_Hz'), 'Hz')}"]
+    if "cl_peaking_max_pvt_dB" in g:
+        pvt.append(f"closed-loop peaking ≤ {one('cl_peaking_max_pvt_dB'):g} dB")
     if "CMRR_dB" in g:
         parts.append(f"CMRR ≥ {one('CMRR_dB'):g} dB")
     if "resolved_pvt" in g:
@@ -143,6 +145,8 @@ def gate_text(gates):
         parts.append(f"delay ≤ {si(one('delay_s'), 's')}")
     if "absK_A" in g:
         parts.append(f"|∂<i>Q</i>/∂<i>t</i>| ≥ {si(one('absK_A'), 'A')} ({si(one('absK_min_pvt_A'), 'A')} at every PVT corner)")
+    if "linearity_err" in g:
+        parts.append(f"lock linearity error ≤ {one('linearity_err') * 100:g} %")
     if "lock_pvt" in g:
         pvt.append("locks")
     if "f0_Hz" in g:
@@ -164,7 +168,7 @@ def gate_text(gates):
     if "osc_pvt" in g:
         pvt.append("starts")
     if "osc_corners" in g:
-        parts.append("oscillates at every corner")
+        parts.append("oscillates at all 5 corners × 13 temperatures")
     out = "; ".join(parts)
     if pvt:
         out = f"{', '.join(pvt)} at every PVT corner" + ("; " + out if out else "")
@@ -174,8 +178,8 @@ def gate_text(gates):
 AMP_TB = "1.8 V supply, 1 µA into IB, 0.9 V through 50 Ω on INP, 1 GH / 1 F DC loop OUT→INN, 2 pF load, plus CMRR bench"
 COMP_TB = "1.8 V supply, 500 MHz clock through 50 Ω, inputs 0.9 V ± 0.5 mV through 1 kΩ, 5 fF on each output"
 PD_TB = "1.8 V supply, 50 MHz reference through 50 Ω, 50 MHz VCO sine 0.9 ± 0.3 V through 1 kΩ, OUT at 0.9 V through 50 Ω, 10 µA from IB"
-VCO_TB = "1.8 V supply, 0.9 V through 50 Ω on VCTRL, 10 fF load on OUT; every ideal inductor gets Q = 10 at 2.1 GHz"
-OSC_TB = "1.8 V supply, 50 fF load on OUT; 13 temperatures from −40 to 125 °C, ±10 % supply, every corner"
+VCO_TB = "1.8 V supply, 0.9 V through 50 Ω on VCTRL, 10 fF load on OUT; ideal inductors (0.2–20 nH) get Q = 10 at 2.1 GHz"
+OSC_TB = "1.8 V supply, 50 fF load on OUT; 5 process corners × 13 temperatures (−40 to 125 °C), ±10 % supply"
 
 AMP_M = [
     ("Power", lambda r: si(r["P_W"], "W")),
@@ -237,12 +241,12 @@ QUESTIONS = [
     ("Q6", "VCO architecture that minimises the VCO FoM", "vco", "vco_sky130", VCO_TB,
      "LC VCO: complementary cross-coupled pairs on a poly-resistor tail, MOS varactors", ".tran + LPTV noise · PVT",
      ("FoM_dB", db), VCO_M),
-    ("Q7", "VCO architecture that minimises flicker (1/<i>f</i><sup>3</sup>) phase noise", "vco", "vco_sky130", VCO_TB,
-     "LC VCO: complementary cross-coupled pairs on a poly-resistor tail, MOS varactors", ".tran + LPTV noise · PVT",
-     ("corner_1f3_Hz", U("Hz")), VCO_M),
-    ("Q8", 'On-chip oscillator that minimises <span class="m">Δ<i>f</i>/<i>T</i><sub>range</sub></span>', "osc", "osc_sky130", OSC_TB,
-     "RC relaxation oscillator: comparator with resistive hysteresis and TC-compensated poly divider", ".tran · 13 temperatures · corners",
-     ("TC_ppm_per_C", lambda v: f"{v:.1f} ppm/°C"), OSC_M),
+    ("Q7", "VCO architecture that minimises worst-corner flicker (1/<i>f</i><sup>3</sup>) phase-noise FoM", "vco", "vco_sky130", VCO_TB,
+     "LC VCO: complementary cross-coupled pairs on a poly-resistor tail, MOS varactors", ".tran + LPTV (tt/sf/fs) · PVT",
+     ("FoM_flicker_worst_dB", db), VCO_M),
+    ("Q8", 'On-chip oscillator that minimises worst-corner <span class="m">Δ<i>f</i>/<i>T</i><sub>range</sub></span>', "osc", "osc_sky130", OSC_TB,
+     "RC relaxation oscillator: comparator with resistive hysteresis and TC-compensated poly divider", ".tran · 5 corners × 13 temps",
+     ("TC_worst_corners_ppm_per_C", lambda v: f"{v:.1f} ppm/°C"), OSC_M),
 ]
 
 CIRCUIT = {"Q1": "Amplifier", "Q2": "Amplifier", "Q3": "Comparator", "Q4": "Comparator", "Q5": "PLL phase detector",
@@ -252,8 +256,8 @@ GOAL = {"Q1": f'max <span class="m">{FU}/<i>P</i></span>',
         "Q3": 'min <span class="m"><i>T</i><sub>delay</sub>·<i>E</i></span>',
         "Q4": 'min <span class="m"><i>v</i><sub>n,rms</sub><sup>2</sup>·<i>E</i></span>',
         "Q5": 'min <span class="m"><i>t</i><sub>rms</sub><sup>2</sup>·<i>P</i></span>',
-        "Q6": "min VCO FoM", "Q7": "min 1/<i>f</i><sup>3</sup> corner",
-        "Q8": 'min <span class="m">Δ<i>f</i>/<i>T</i><sub>range</sub></span>'}
+        "Q6": "min VCO FoM", "Q7": "min worst-corner 1/<i>f</i><sup>3</sup> FoM",
+        "Q8": 'min worst-corner <span class="m">Δ<i>f</i>/<i>T</i><sub>range</sub></span>'}
 STRUCT = {"Q1": "current-reuse OTA", "Q2": "current-reuse OTA", "Q3": "StrongARM (T·E sizing)",
           "Q4": "StrongARM (v²·E sizing)", "Q5": "sampling PD", "Q6": "LC VCO, resistor tail",
           "Q7": "LC VCO, resistor tail", "Q8": "TC-compensated RC relaxation osc."}
@@ -281,14 +285,16 @@ FACTORS = {
             lambda r: f"{20 * math.log10(r['f0_Hz'] / 1e6):.1f} dB <small>({si(r['f0_Hz'], 'Hz')})</small>"),
            (I("P"), "+", f"10 log({I('P')}/1 mW)", lambda r: f"{10 * math.log10(r['P_W'] / 1e-3):.1f} dB <small>({si(r['P_W'], 'W')})</small>".replace("-", "−")),
            ("FoM", "=", "", lambda r: db(r["FoM_dB"]))],
-    "Q7": [("PN", "", "phase noise at 1 MHz, with flicker", lambda r: dbc(r["L_1MHz_dBc"])),
-           ("PN<sub>white</sub>", "", "its white part (fit A/f² + B/f³)", lambda r: dbc(r["L_white_1MHz_dBc"])),
-           (f"{I('f')}<sub>1/f³</sub>", "=", "B/A = 1 MHz·(PN/PN<sub>white</sub> − 1)", lambda r: U("Hz")(r["corner_1f3_Hz"]))],
-    "Q8": [(f"{I('f')}<sub>max</sub>", "", "highest frequency, −40 to 125 °C", lambda r: U("Hz", digits=6)(max(r["f_vs_T_Hz"].values()))),
-           (f"{I('f')}<sub>min</sub>", "−", "lowest frequency", lambda r: U("Hz", digits=6)(min(r["f_vs_T_Hz"].values()))),
-           (f"{I('f')}<sub>27 °C</sub>", "÷", "frequency at 27 °C", lambda r: U("Hz", digits=6)(r["f27_Hz"])),
+    "Q7": [("PN<sub>flicker</sub>", "", "1/<i>f</i><sup>3</sup> part at 1 MHz (tt 27 °C)", lambda r: dbc(r["L_flicker_1MHz_dBc"])),
+           (f"{I('f')}<sub>osc</sub>", "−", f"20 log({I('f')}<sub>osc</sub>/1 MHz)",
+            lambda r: f"{20 * math.log10(r['f0_Hz'] / 1e6):.1f} dB <small>({si(r['f0_Hz'], 'Hz')})</small>"),
+           (I("P"), "+", f"10 log({I('P')}/1 mW)", lambda r: f"{10 * math.log10(r['P_W'] / 1e-3):.1f} dB <small>({si(r['P_W'], 'W')})</small>".replace("-", "−")),
+           ("FoM<sub>1/f³</sub>", "=", "worst over (tt, sf, fs) at 27 °C", lambda r: db(r["FoM_flicker_worst_dB"]))],
+    "Q8": [(f"{I('f')}<sub>max</sub>", "", "highest frequency at tt, −40 to 125 °C", lambda r: U("Hz", digits=6)(max(r["f_vs_T_Hz"].values()))),
+           (f"{I('f')}<sub>min</sub>", "−", "lowest frequency at tt", lambda r: U("Hz", digits=6)(min(r["f_vs_T_Hz"].values()))),
+           (f"{I('f')}<sub>27 °C</sub>", "÷", "frequency at tt, 27 °C", lambda r: U("Hz", digits=6)(r["f27_Hz"])),
            (f"{I('T')}<sub>range</sub>", "÷", "temperature range", lambda r: "165 °C"),
-           (f"Δ{I('f')}/{I('T')}<sub>range</sub>", "=", "", lambda r: f"{r['TC_ppm_per_C']:.1f} ppm/°C")],
+           (f"max<sub>corner</sub> Δ{I('f')}/{I('T')}<sub>range</sub>", "=", "worst over tt, ss, ff, sf, fs", lambda r: f"{r['TC_worst_corners_ppm_per_C']:.1f} ppm/°C")],
 }
 
 

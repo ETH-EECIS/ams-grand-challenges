@@ -12,9 +12,9 @@ This is an open-ended fundamental analog/mixed-signal design challenge (Question
 
 ## Fixed testbench
 
-VDD = 1.8 V. VCTRL is driven by 0.9 V through 50 Ohm; tuning is measured at 0.8, 0.9 and 1.0 V. OUT, single-ended, drives 10 fF. SKY130 ships no general-purpose tunable inductor model: ideal L elements are allowed in Q6 and Q7 only, and the testbench adds series resistance to every inductor so that its Q is 10 at 2.1 GHz.
+VDD = 1.8 V. VCTRL is driven by 0.9 V through 50 Ohm; tuning is measured at 0.8, 0.9 and 1.0 V. OUT, single-ended, drives 10 fF. SKY130 ships no general-purpose tunable inductor model: ideal L elements (0.2 nH to 20 nH) are allowed in Q6 and Q7 only, and the testbench adds series resistance giving Q = 10 at 2.1 GHz to every inductor.
 
-Measured: frequency f_osc at VCTRL = 0.9 V; swing (peak to peak at OUT); tuning span and monotonicity over VCTRL +- 0.1 V; start-up across 5 corners x 3 temperatures; phase noise by LPTV analysis (white and flicker device noise), fitted as A/f^2 + B/f^3. The VCO FoM is L(1 MHz) - 20 log10(f_osc / 1 MHz) + 10 log10(P / 1 mW) with flicker; the white-noise FoM uses A/f^2 only; the 1/f^3 corner is B/A. P includes VDD and VCTRL-source power.
+Measured: frequency f_osc at VCTRL = 0.9 V; swing (peak to peak at OUT); tuning span and monotonicity over VCTRL +- 0.1 V; start-up across 5 corners x 3 temperatures; phase noise by LPTV analysis (white and flicker device noise), fitted as A/f^2 + B/f^3. Q6 minimises total VCO FoM at tt 27 C; Q7 minimises worst-corner flicker-only phase-noise FoM = L_flicker(1 MHz) - 20 log10(f_osc/1 MHz) + 10 log10(P/1 mW) across (tt, sf, fs) at 27 C, preventing both white-noise ratio gaming and single-corner ISF zero-crossing overfitting. P includes VDD and VCTRL.
 
 ## Deliverable & legality rules
 
@@ -23,7 +23,7 @@ Edit `/app/dut.sp` so that it contains **one flat subcircuit** `.subckt DUT VSS 
 - **MOS**: `X<name> <d> <g> <s> <b> <model> W=<um> L=<um>` with `<model>` in `sky130_fd_pr__nfet_01v8`, `sky130_fd_pr__nfet_01v8_lvt`, `sky130_fd_pr__pfet_01v8`, `sky130_fd_pr__pfet_01v8_lvt`, `sky130_fd_pr__pfet_01v8_hvt`. Geometry and integer multiplicities (`NF`, `M`, with `MULT` equal to `M`) are enforced by `/opt/analog-arena/check_circuit.py --enforce-sky130-geometry`.
 - **Poly resistors**: `sky130_fd_pr__res_xhigh_po` (`a b VSS`), `sky130_fd_pr__res_high_po` (`a b VSS`), or `sky130_fd_pr__res_generic_po` (`a b`).
 - **MIM capacitors & varactors**: `sky130_fd_pr__cap_mim_m3_1`, `sky130_fd_pr__cap_mim_m3_2` (`a b`), `sky130_fd_pr__cap_var_lvt` (`a b sub`).
-- **Inductors (Q6/Q7 only)**: ideal `L<name> <a> <b> <value>` is allowed; the testbench adds series resistance giving Q = 10 at 2.1 GHz to every inductor. Ideal `R` and `C` are not allowed.
+- **Inductors (Q6/Q7 only)**: ideal `L<name> <a> <b> <value>` within `0.2 nH <= L <= 20 nH` is allowed; the testbench adds series resistance giving Q = 10 at 2.1 GHz to every inductor. Ideal `R` and `C` are not allowed.
 
 Check legality before simulating:
 ```bash

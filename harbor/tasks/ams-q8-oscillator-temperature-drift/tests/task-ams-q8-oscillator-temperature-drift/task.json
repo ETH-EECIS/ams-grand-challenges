@@ -24,6 +24,7 @@
   "swing_V": 1.78346202743,
   "osc_corners": true,
   "runtime_s": 12.8,
-  "dut": "dut/osc_relax.sp"
+  "dut": "dut/osc_relax.sp",
+  "TC_worst_corners_ppm_per_C": 6.770579462120102
  }
 }

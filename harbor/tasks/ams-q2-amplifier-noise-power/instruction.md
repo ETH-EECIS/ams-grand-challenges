@@ -14,7 +14,7 @@ This is an open-ended fundamental analog/mixed-signal design challenge (Question
 
 VDD = 1.8 V. A 1 uA current source flows from VDD into IB. INP is driven by 0.9 V DC, plus the AC stimulus, through 50 Ohm. OUT connects to INN through a 1 GH inductor and INN to ground through 1 F, so the amplifier is a unity-gain follower at DC and open loop in AC. OUT drives a 2 pF load. A second AC bench drives INP and INN together in common mode through 50 Ohm each (with the same DC feedback) to verify differential CMRR.
 
-Measured: open-loop DC gain A0, CMRR, unity-gain frequency f_u and phase margin into 2 pF, total power P (VDD current including the 1 uA into IB, times VDD), and input-referred noise integrated from 1 MHz to pi * f_u / 2 (and band-averaged PSD S_in = v_n,rms^2 / (pi * f_u / 2 - 1 MHz)). Gain, phase margin and f_u are also measured across 5 process corners (tt, ss, ff, sf, fs) x 3 temperatures (-40, 27, 125 C).
+Measured: open-loop DC gain A0, CMRR, unity-gain frequency f_u, phase margin, and maximum closed-loop unity-gain peaking |T/(1+T)| across 1 Hz..10 GHz into 2 pF, total power P (VDD current including 1 uA into IB), and input-referred noise integrated from 1 MHz to pi * f_u / 2 (and band-averaged PSD S_in = v_n,rms^2 / (pi * f_u / 2 - 1 MHz)). Gain, phase margin, f_u, and closed-loop peaking hold across 5 corners x 3 temperatures.
 
 ## Deliverable & legality rules
 
@@ -37,6 +37,7 @@ All gates must pass; otherwise (or if the netlist is rejected or simulation fail
 - `A0_min_pvt_dB` >= 40: DC open-loop gain, lowest over the 15 PVT points (dB)
 - `PM_min_pvt_deg` >= 60: phase margin into 2 pF, lowest over the 15 PVT points (degrees)
 - `fu_min_pvt_Hz` >= 5e+06: unity-gain frequency into 2 pF, lowest over the 15 PVT points (Hz)
+- `cl_peaking_max_pvt_dB` <= 2: maximum closed-loop unity-gain peaking |T/(1+T)| across 1 Hz..10 GHz, highest over 15 PVT points (dB)
 - `CMRR_dB` >= 30: common-mode rejection ratio at DC, tt 27 C (dB)
 
 ## Tools

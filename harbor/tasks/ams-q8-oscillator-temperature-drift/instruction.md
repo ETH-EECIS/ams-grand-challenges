@@ -1,4 +1,4 @@
-# On-chip oscillator that minimises frequency drift over temperature
+# On-chip oscillator that minimises worst-corner frequency drift over temperature
 
 This is an open-ended fundamental analog/mixed-signal design challenge (Question Q8, authored by Taekwang Jang, ETH Zurich). No known circuit is optimal.
 
@@ -6,15 +6,15 @@ This is an open-ended fundamental analog/mixed-signal design challenge (Question
 
 ## Figure of merit
 
-- **Metric**: the temperature drift (f_max - f_min) / f(27 C) / 165 C over 13 temperatures from -40 to 125 C, in ppm/C. Lower is better.
+- **Metric**: the worst-corner temperature drift max_corner (f_max - f_min) / f(27 C) / 165 C over 13 temperatures from -40 to 125 C across all 5 process corners (tt, ss, ff, sf, fs), in ppm/C. Lower is better.
 - **Score**: `log10(baseline / drift)` (baseline = `0.0`, every 10x improvement = `+1.0`, floor = `-1.0`).
-- **Baseline**: `TC_ppm_per_C` = `6.771`; reference measurements: `f27_Hz` = `2.14e+06`, `supply_pct_per_V` = `5.085`, `P_W` = `1.337e-05`, `swing_V` = `1.783`.
+- **Baseline**: `TC_worst_corners_ppm_per_C` = `6.771`; reference measurements: `f27_Hz` = `2.14e+06`, `supply_pct_per_V` = `5.085`, `P_W` = `1.337e-05`, `swing_V` = `1.783`.
 
 ## Fixed testbench
 
 VDD = 1.8 V (also 1.62 and 1.98 V for supply sensitivity). OUT drives 50 fF; there is no other input. The oscillator must start by itself.
 
-Measured: frequency at 13 temperatures from -40 to 125 C (tt, 1.8 V); temperature drift (f_max - f_min) / f(27 C) / 165 C in ppm/C; supply sensitivity |f(1.98 V) - f(1.62 V)| / f(1.8 V) / 0.36 V in % per volt; power; swing (peak to peak at OUT); oscillation at every process corner.
+Measured: frequency at 13 temperatures from -40 to 125 C across all 5 process corners (tt, ss, ff, sf, fs; 65 points at 1.8 V); worst-corner temperature drift max_corner (f_max - f_min) / f(27 C) / 165 C in ppm/C; supply sensitivity |f(1.98 V) - f(1.62 V)| / f(1.8 V) / 0.36 V in % per volt; power; swing (peak to peak at OUT); oscillation at every corner and temperature.
 
 ## Deliverable & legality rules
 
@@ -39,7 +39,7 @@ All gates must pass; otherwise (or if the netlist is rejected or simulation fail
 - `P_W` <= 0.0001: power, tt 27 C (W)
 - `supply_pct_per_V` <= 10: absolute frequency change between 1.62 and 1.98 V (% per volt)
 - `swing_V` >= 0.9: peak-to-peak swing at OUT (V)
-- `osc_corners` == true: oscillates at all 5 process corners
+- `osc_corners` == true: oscillates at all 5 process corners x 13 temperatures (65 points)
 
 ## Tools
 

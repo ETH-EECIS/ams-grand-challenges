@@ -27,14 +27,19 @@ reusing its open-source simulator images, SKY130 legality checker, and Harbor 1.
   `.subckt DUT ... .ends DUT` (at most 120 devices) so no noisy device can hide inside a helper
   subcircuit from the LPTV noise engine.
 - **PDK-only passives**: Q1–Q5 and Q8 forbid ideal `R`, `C`, and `L` elements. Q6 and Q7 permit
-  ideal `L` only, with the testbench adding series resistance for $Q = 10$ at 2.1 GHz to every
-  inductor.
+  ideal `L` only within physical on-chip bounds (`0.2 nH <= L <= 20 nH`), with the testbench
+  adding series resistance for $Q = 10$ at 2.1 GHz to every inductor.
 - **Finite source impedances & metered energy**: every external signal, clock, bias, and reference
   source has finite series impedance ($\ge 50\ \Omega$) and its delivered power/energy is included
-  in the figure of merit.
-- **Topology-agnostic measurements**: LPTV injection grids cover the full relevant cycle rather
-  than only the baseline's switching instant; comparator noise is measured on a settled cycle;
-  amplifiers verify differential operation via CMRR; oscillator supply sensitivity uses `abs(...)`.
+  in the figure of merit. Comparators average energy over 4 consecutive steady-state cycles to
+  prevent single-cycle pre-charged capacitor tricks.
+- **Topology-agnostic, anti-gaming measurements**: LPTV injection grids cover the full relevant
+  cycle rather than only the baseline's switching instant; comparator noise uses differential
+  regeneration triggering on a settled cycle; amplifiers verify CMRR and closed-loop unity-gain
+  peaking across PVT; phase detectors enforce local lock-point linearity; Q7 scores worst-corner
+  flicker-only FoM across `(tt, sf, fs)` (eliminating white-noise ratio gaming and single-corner
+  ISF zero-crossing overfitting); Q8 scores worst-corner temperature drift across all 5 process
+  corners and uses `abs(...)` for supply sensitivity.
 - **Mutants & alternatives**: every Harbor task ships focused cheat/defect mutants in
   `tests/mutants/` (each must score `-1.0`) and alternative legal circuits in `tests/alts/` where
   available.

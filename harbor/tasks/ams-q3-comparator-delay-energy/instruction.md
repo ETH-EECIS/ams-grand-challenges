@@ -14,7 +14,7 @@ This is an open-ended fundamental analog/mixed-signal design challenge (Question
 
 VDD = 1.8 V. CLK is a 0 to 1.8 V square wave at 500 MHz driven through 50 Ohm; CLK high is the evaluation phase, CLK low the reset phase. INP and INN are driven by 0.9 V +- dv/2 through 1 kOhm each. 5 fF loads OUTP and OUTN. OUTP must end above OUTN when INP > INN, and the outputs must return to equal (reset) before the next evaluation.
 
-Measured (second clock cycle, after a full reset): delay from the clock edge (50 %) to |OUTP - OUTN| = VDD/2 at dv = +-1 mV; total energy per decision drawn from VDD, CLK, VINP and VINN; reset level |OUTP - OUTN| at the end of the cycle; kickback (largest excursion of INP or INN from its source); decisions and reset across 5 corners x 3 temperatures; offset from 100 mismatch Monte Carlo samples; input-referred noise at the trip point by LPTV analysis starting 0.5 ns before the evaluation edge (white noise of one decision plus flicker from 10 kHz to 250 MHz).
+Measured across 4 consecutive steady-state clock cycles (cycles 2..5, 3 ns..11 ns): worst-cycle delay from clock 50 % to |OUTP - OUTN| = VDD/2 at dv = +-1 mV; 4-cycle average total energy per decision drawn from VDD, CLK, VINP and VINN; worst reset level |OUTP - OUTN|; worst kickback on INP/INN; decisions and reset across 5 corners x 3 temperatures; offset from 100 mismatch Monte Carlo samples; input-referred noise at the trip point on cycle 2 by LPTV analysis starting 0.5 ns before evaluation (white noise plus flicker from 10 kHz to 250 MHz).
 
 ## Deliverable & legality rules
 
@@ -34,8 +34,8 @@ python3 /app/bench/check.py /app/dut.sp Q3
 
 All gates must pass; otherwise (or if the netlist is rejected or simulation fails) the score is `-1.0`:
 
-- `resolved_pvt` == true: correct decision at +-1 mV before the end of the evaluation phase at all 15 PVT points
-- `reset_max_pvt_V` <= 0.05: |OUTP - OUTN| at the end of the cycle, highest over the 15 PVT points (V)
+- `resolved_pvt` == true: correct decision at +-1 mV on all 4 steady-state cycles (cycles 2..5) at all 15 PVT points
+- `reset_max_pvt_V` <= 0.05: |OUTP - OUTN| at the end of cycles 2..5, highest over the 15 PVT points (V)
 - `offset_3sigma_V` <= 0.04: |mean| + 3*sigma of the input offset over 100 mismatch Monte Carlo samples (V)
 - `kick_V` <= 0.1: largest excursion of INP or INN from its source during a decision (V)
 - `vn_in_rms_V` <= 0.001: input-referred noise, rms (V)

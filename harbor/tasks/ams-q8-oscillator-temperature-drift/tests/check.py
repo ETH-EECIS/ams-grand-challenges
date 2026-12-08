@@ -10,7 +10,8 @@ structure required by the LPTV noise engine:
     hide noisy devices from `sim/lptv.py`, and no top-level elements outside `DUT`);
   - SKY130 PDK devices only in Q1-Q5 and Q8; Q6-Q7 additionally allow ideal `L` (given Q=10 at
     2.1 GHz by the VCO testbench);
-  - at most MAX_DEVICES = 120 device instances inside `DUT`.
+  - at most MAX_DEVICES = 120 device instances inside `DUT`, and ideal inductors in Q6/Q7 bounded
+    to physical on-chip values (`0.2 nH <= L <= 20 nH`).
 """
 
 from __future__ import annotations
@@ -46,6 +47,28 @@ ALLOWED_PDK = (
 )
 
 MAX_DEVICES = 120
+L_MIN_H, L_MAX_H = 0.2e-9, 20e-9  # physical on-chip inductor bounds for Q6/Q7 (0.2 nH to 20 nH)
+_SUFFIX = {
+    "t": 1e12,
+    "g": 1e9,
+    "meg": 1e6,
+    "k": 1e3,
+    "m": 1e-3,
+    "u": 1e-6,
+    "n": 1e-9,
+    "p": 1e-12,
+    "f": 1e-15,
+    "mil": 25.4e-6,
+}
+
+
+def _spice_num(text: str) -> float:
+    import re
+
+    m = re.match(r"^([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(meg|mil|[tgkmunpf])?$", text.strip().lower())
+    if not m:
+        raise Bad(f"not a valid numeric literal: {text!r}")
+    return float(m.group(1)) * _SUFFIX.get(m.group(2), 1.0)
 
 
 class Bad(Exception):
@@ -102,8 +125,16 @@ def _check_flat_structure(path: Path, q: str) -> int:
         c = toks[0][0].upper()
         if c not in ("X", "L"):
             raise Bad(f"only SKY130 PDK X-devices (and ideal L in Q6/Q7) are allowed inside DUT: {line}")
-        if c == "L" and q not in ("Q6", "Q7"):
-            raise Bad("ideal inductors are allowed in Q6 and Q7 only")
+        if c == "L":
+            if q not in ("Q6", "Q7"):
+                raise Bad("ideal inductors are allowed in Q6 and Q7 only")
+            if len(toks) < 4:
+                raise Bad(f"malformed inductor line: {line}")
+            val = _spice_num(toks[3].split("=")[-1])
+            if not (L_MIN_H <= val <= L_MAX_H):
+                raise Bad(
+                    f"inductor {toks[0]}={toks[3]} outside physical bounds [{L_MIN_H * 1e9:g} nH, {L_MAX_H * 1e9:g} nH]"
+                )
         n += 1
     if n > MAX_DEVICES:
         raise Bad(f"more than {MAX_DEVICES} devices ({n})")

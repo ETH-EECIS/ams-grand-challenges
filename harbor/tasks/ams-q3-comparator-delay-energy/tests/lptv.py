@@ -61,20 +61,20 @@ def pulse(name, a, b, tau, q, width=2e-12, rise=0.5e-12):
     )
 
 
-def nominal(bench, dut, tran, devices=None, extra_saves="", temp=None):
+def nominal(bench, dut, tran, devices=None, extra_saves="", temp=None, corner="tt"):
     """One transient saving every device terminal; returns (time, {tb node: v(t)}, data)."""
     nm = node_map(dut, bench.x1)
     devs = dut.devices if devices is None else devices
     nodes = sorted({nm(n) for d in devs for n in d.nodes} - {"0"})
     ctrl = f"{tran}\nwrdata nom.dat " + " ".join(f"v({n})" for n in nodes) + " " + extra_saves
-    log, out = run(bench.deck(dut.text, ctrl, temp))
+    log, out = run(bench.deck(dut.text, ctrl, temp, corner=corner))
     if "nom" not in out:
         raise RuntimeError("nominal transient failed:\n" + "\n".join(errors(log)[:20]) + log[-2000:])
     d = out["nom"]
     return d["time"], {n: d[f"v({n})"] for n in nodes}, d
 
 
-def qs_noise(dut, bench, devs, volts, temp=27.0, flo=1e3, fhi=1e9):
+def qs_noise(dut, bench, devs, volts, temp=27.0, flo=1e3, fhi=1e9, corner="tt"):
     """S_white[j, k] (A^2/Hz) and K[j, k] (A^2) for devices devs at bias points volts[node][k]."""
     nm = node_map(dut, bench.x1)
     nk = len(next(iter(volts.values())))
@@ -132,7 +132,7 @@ def qs_noise(dut, bench, devs, volts, temp=27.0, flo=1e3, fhi=1e9):
                     "destroy all",
                 ]
         text = (
-            f"* quasi-static device noise\n.lib {LIB} tt\n.temp {temp:g}\n"
+            f"* quasi-static device noise\n{lib_line(corner)}\n.temp {temp:g}\n"
             + "\n".join(elems)
             + "\n.control\n"
             + "\n".join(ctrl)
@@ -150,7 +150,7 @@ def qs_noise(dut, bench, devs, volts, temp=27.0, flo=1e3, fhi=1e9):
     return S, K
 
 
-def impulse(bench, dut, devs, taus, control, measure, q=2e-17, width=2e-12, rise=0.5e-12, temp=None):
+def impulse(bench, dut, devs, taus, control, measure, q=2e-17, width=2e-12, rise=0.5e-12, temp=None, corner="tt"):
     """h[j, k] = d(measure)/d(charge injected in device j at taus[k])."""
     decks = []
     for d in devs:
@@ -158,7 +158,12 @@ def impulse(bench, dut, devs, taus, control, measure, q=2e-17, width=2e-12, rise
         for tau in taus:
             for sgn in (1, -1):
                 decks.append(
-                    bench.deck(dut.with_lines([pulse("Iinjlptv", a, b, tau, sgn * q, width, rise)]), control, temp)
+                    bench.deck(
+                        dut.with_lines([pulse("Iinjlptv", a, b, tau, sgn * q, width, rise)]),
+                        control,
+                        temp,
+                        corner=corner,
+                    )
                 )
     res = pmap(decks)
     y = np.array([measure(out) if out else np.nan for _, out in res])
@@ -169,14 +174,14 @@ def impulse(bench, dut, devs, taus, control, measure, q=2e-17, width=2e-12, rise
     return (y[..., 0] - y[..., 1]) / (2 * q)
 
 
-def lptv(bench, dut, tran, taus, control, measure, devices=None, temp=None, flo=1e3, **kw):
+def lptv(bench, dut, tran, taus, control, measure, devices=None, temp=None, flo=1e3, corner="tt", **kw):
     """White-noise output variance of `measure`, with per-device detail."""
     t = bench.temp if temp is None else temp
     devs = dut.devices if devices is None else devices
-    time, volts, _ = nominal(bench, dut, tran, devs, temp=t)
+    time, volts, _ = nominal(bench, dut, tran, devs, temp=t, corner=corner)
     vk = {n: np.interp(taus, time, v) for n, v in volts.items()}
-    S, K = qs_noise(dut, bench, devs, vk, temp=t, flo=flo)
-    h = impulse(bench, dut, devs, taus, control, measure, temp=t, **kw)
+    S, K = qs_noise(dut, bench, devs, vk, temp=t, flo=flo, corner=corner)
+    h = impulse(bench, dut, devs, taus, control, measure, temp=t, corner=corner, **kw)
     contrib = np.array([trapz(h[j] ** 2 * S[j] / 2, taus) for j in range(len(devs))])
     return {
         "taus": np.asarray(taus),

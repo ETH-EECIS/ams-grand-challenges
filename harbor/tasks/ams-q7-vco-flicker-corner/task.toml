@@ -3,7 +3,7 @@ artifacts = ["/app/dut.sp"]
 
 [task]
 name = "ams-grand-challenges/ams-q7-vco-flicker-corner"
-description = "VCO architecture that minimises flicker (1/f^3) phase noise (SKY130, ngspice; open-ended continuous-reward challenge)."
+description = "VCO architecture that minimises worst-corner flicker (1/f^3) phase-noise FoM (SKY130, ngspice; open-ended continuous-reward challenge)."
 authors = [{ name = "Taekwang Jang" }]
 
 [metadata]
