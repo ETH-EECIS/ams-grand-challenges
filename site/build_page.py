@@ -101,7 +101,9 @@ class U:
 
 
 TDE = U("s", 1, "fJ", 1e-15)
+TSE = U("s", 1, "pJ", 1e-12)
 V2E = U("V", 2, "fJ", 1e-15)
+V2E_PJ = U("V", 2, "pJ", 1e-12)
 T2P = U("s", 2, "µW", 1e-6)
 
 
@@ -237,13 +239,13 @@ QUESTIONS = [
      ("fu_per_P_Hz_per_W", lambda v: f"{v / 1e12:.3g} MHz/µW"), AMP_M),
     ("Q1c", 'Clocked / dynamic amplifier that minimises <span class="m"><i>T</i><sub>settle</sub>·<i>E</i>/cycle</span>', "amp_clk", "amp_clk_sky130", AMP_CLK_TB,
      "2-stage fully-differential Miller OTA with reset equalizer in a 100 MHz SC ×2 stage", ".tran (4 cycles) · PVT · LPTV",
-     ("TsE_sJ", TDE), AMP_CLK_M),
+     ("TsE_sJ", TSE), AMP_CLK_M),
     ("Q2", 'Continuous-time amplifier that minimises <span class="m"><i>S</i><sub>in</sub>·<i>P</i></span>', "amp", "amp_sky130", AMP_TB,
      "Current-reuse / folded-cascode OTA: band-averaged input noise PSD (1 MHz to πf_u/2) × power", ".ac .noise · CMRR · PVT",
      ("S_in_P_V2W_per_Hz", fmt_sin_p), [("Input noise", lambda r: si(r["vn_rms_V"], "V") + " rms")] + AMP_M[:3]),
     ("Q2c", 'Clocked / dynamic amplifier that minimises <span class="m"><i>v</i><sub>n,rms</sub><sup>2</sup>·<i>E</i>/cycle</span>', "amp_clk", "amp_clk_sky130", AMP_CLK_TB,
      "2-stage fully-differential Miller OTA with reset equalizer in a 100 MHz SC ×2 stage", ".tran + LPTV noise · PVT",
-     ("v2E_V2J", V2E), AMP_CLK_M),
+     ("v2E_V2J", V2E_PJ), AMP_CLK_M),
     ("Q3", 'Comparator structure that minimises <span class="m"><i>T</i><sub>delay</sub>·<i>E</i>/conv</span>', "comp", "comp_sky130", COMP_TB,
      "StrongARM latch sized for delay × energy", ".tran · PVT · MC", ("TdE_sJ", TDE), COMP_M),
     ("Q4", 'Comparator structure that minimises <span class="m"><i>v</i><sub>n,rms</sub><sup>2</sup>·<i>E</i>/conv</span>', "comp", "comp_sky130", COMP_TB,
@@ -282,13 +284,13 @@ FACTORS = {
            (f"{FU}/{I('P')}", "=", "", lambda r: f"{r['fu_per_P_Hz_per_W'] / 1e12:.3g} MHz/µW")],
     "Q1c": [(f"{I('T')}<sub>settle</sub>", "", "worst ±2 % settling time (4 cycles)", lambda r: U("s")(r["T_settle_s"])),
             (I("E"), "×", "worst-cycle energy (all 5 external sources)", lambda r: U("J")(r["E_J"])),
-            (f"{I('T')}<sub>settle</sub>·{I('E')}", "=", "", lambda r: TDE(r["TsE_sJ"]))],
+            (f"{I('T')}<sub>settle</sub>·{I('E')}", "=", "", lambda r: TSE(r["TsE_sJ"]))],
     "Q2": [(f"{I('S')}<sub>in</sub>", "", f"band-avg. input noise PSD, 1 MHz to π{FU}/2", fmt_sin_rms),
            (I("P"), "×", "total power, bias & input included", lambda r: U("W")(r["P_W"])),
            (f"{I('S')}<sub>in</sub>·{I('P')}", "=", "proportional to PEF = NEF²·VDD", lambda r: fmt_sin_p(r["S_in_P_V2W_per_Hz"]))],
     "Q2c": [(f"{I('v')}<sub>n,rms</sub><sup>2</sup>", "", "LPTV sampled input noise (10 kHz to 50 MHz)", lambda r: U("V", square=True)(r["vn_in_rms_V"])),
             (I("E"), "×", "worst-cycle energy (all 5 external sources)", lambda r: U("J")(r["E_J"])),
-            (f"{I('v')}<sub>n,rms</sub><sup>2</sup>·{I('E')}", "=", "", lambda r: V2E(r["v2E_V2J"]))],
+            (f"{I('v')}<sub>n,rms</sub><sup>2</sup>·{I('E')}", "=", "", lambda r: V2E_PJ(r["v2E_V2J"]))],
     "Q3": [(f"{I('T')}<sub>delay</sub>", "", "delay at a 1 mV input", lambda r: U("s")(r["delay_s"])),
            (I("E"), "×", "energy per decision (VDD + CLK + inputs)", lambda r: U("J")(r["E_J"])),
            (f"{I('T')}<sub>delay</sub>·{I('E')}", "=", "", lambda r: TDE(r["TdE_sJ"]))],
@@ -356,7 +358,7 @@ def question_html(qtuple, bases_by_pdk, active_pdks):
     <div class="impls">
       <div class="impl">
         <h4>Reference topology &amp; testbench<span>{" · ".join(pdk_mod.PDKS[p].short_label for p in active_pdks)} · ngspice</span></h4>
-        <figure class="fig"><a class="pane" href="canvas/{folder}/answer.svg" target="_blank" rel="noopener" title="Testbench: {tb}"><img src="canvas/{folder}/answer.svg" alt="Testbench: {tb}" loading="lazy"><span class="tag">Testbench</span><span class="an">{an}</span></a><a class="pane" href="canvas/{folder}/cell-DUT.svg" target="_blank" rel="noopener" title="Baseline: {dut}"><img src="canvas/{folder}/cell-DUT.svg" alt="Baseline: {dut}" loading="lazy"><span class="tag">Baseline</span></a></figure>
+        <figure class="fig"><a class="pane" href="canvas/{folder}/answer.svg" target="_blank" rel="noopener" title="Testbench: {tb}"><img src="canvas/{folder}/answer.svg" alt="Testbench: {tb}"><span class="tag">Testbench</span><span class="an">{an}</span></a><a class="pane" href="canvas/{folder}/cell-DUT.svg" target="_blank" rel="noopener" title="Baseline: {dut}"><img src="canvas/{folder}/cell-DUT.svg" alt="Baseline: {dut}"><span class="tag">Baseline</span></a></figure>
         {"".join(pdk_details)}
       </div>
     </div>
@@ -392,7 +394,8 @@ code{font-family:var(--code);font-size:.82em;color:var(--ink-2)}
 table{border-collapse:collapse}
 .ov{width:100%;font-size:.94em}
 .ov th,.ov td{text-align:left;padding:.35rem .9rem .35rem 0;border-top:1px solid var(--rule);vertical-align:baseline;white-space:nowrap}
-.ov tr:first-child th,.fac tr:first-child th{font-weight:600;font-size:.86em;color:var(--ink-2);border-top:0}
+.ov tr:first-child th,.fac tr:first-child th{font-weight:600;font-size:.86em;color:var(--ink-2);border-top:0;white-space:nowrap}
+.fac tr:first-child td{border-top:0}
 .ov th a{font-weight:700}
 .q{display:grid;grid-template-columns:minmax(34rem,1.65fr) minmax(0,2.5fr);gap:1.6rem;border-top:1.5px solid var(--ink);padding-top:.8rem}
 .qhead h3{margin:0 0 .35rem;font:600 1.05em/1.35 var(--sans)}
