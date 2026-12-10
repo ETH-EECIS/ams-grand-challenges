@@ -18,7 +18,7 @@
     <path d="M 195 270 L 380 270" stroke-dasharray="5 4" stroke="#1F4FB8"/>
   </g>
   <g fill="#1B2420" font-size="12">
-    <text x="300" y="42" text-anchor="middle" font-weight="600" fill="#1F4FB8">VDD = 1.8 V</text>
+    <text x="300" y="42" text-anchor="middle" font-weight="600" fill="#1F4FB8">VDD</text>
     <text x="300" y="366" text-anchor="middle" font-weight="600">VSS</text>
     <text x="135" y="155" text-anchor="middle" font-weight="700" fill="#1F4FB8">Stage 1</text>
     <text x="135" y="174" text-anchor="middle">NMOS Diff Pair</text>
@@ -33,6 +33,6 @@
     <text x="472" y="188" text-anchor="middle" font-weight="600">CMFB</text>
     <text x="472" y="206" text-anchor="middle" font-size="11" fill="#56625B">2× poly R + MIM</text>
     <text x="472" y="224" text-anchor="middle" font-size="11" fill="#56625B">→ NMOS sink</text>
-    <text x="300" y="388" text-anchor="middle" font-size="11" fill="#56625B">Baseline (Q1c, Q2c): 2-Stage Differential Miller OTA (SKY130 PDK only, 22 devices)</text>
+    <text x="300" y="388" text-anchor="middle" font-size="11" fill="#56625B">Baseline (Q1c, Q2c): 2-Stage Differential Miller OTA (PDK devices only, 22 devices)</text>
   </g>
 </svg>
