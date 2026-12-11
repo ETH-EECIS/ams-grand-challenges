@@ -150,6 +150,7 @@ def test_site():
     for r in refs:
         assert (ROOT / "site" / r).is_file(), f"missing linked SVG: site/{r}"
     assert "SKY130" in html and "IHP SG13G2" in html and "GF180MCU" in html
+    assert 'href="https://github.com/ETH-EECIS/ams-grand-challenges"' in html
     assert 'data-set-sim="both"' in html and 'data-set-sim="ngspice"' in html and 'data-set-sim="zest"' in html
     assert "Design challenges" not in html and "floating-inverter-amplifier" not in html.lower()
     assert "Taekwang Jang" in html
