@@ -355,7 +355,7 @@ def sim_label_html():
 
 def dual_val(ng_val: str, ze_val: str) -> str:
     return (
-        f'<span class="v-ng"><span class="sb">ng</span>{ng_val}</span>'
+        f'<span class="v-ng"><span class="sb">ngspice</span>{ng_val}</span>'
         f'<span class="v-ze"><span class="sb">Zest</span>{ze_val}</span>'
     )
 
@@ -448,7 +448,7 @@ nav{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;font-weight:600}
 .sim-btns button[data-set-sim="zest"][aria-pressed="true"]{background:var(--zest);color:#fff}
 .v-ng,.v-ze{display:block;line-height:1.38}
 .v-ze{color:var(--zest)}
-.sb{display:inline-block;width:2.35rem;font:500 .73em/1 var(--code);color:var(--ink-2);letter-spacing:0}
+.sb{display:inline-block;width:3.6rem;font:500 .73em/1 var(--code);color:var(--ink-2);letter-spacing:0}
 .v-ze .sb{color:var(--zest);opacity:.85}
 .page[data-sim="both"] .only-ng,.page[data-sim="both"] .only-ze{display:none}
 .page[data-sim="ngspice"] .v-ze,.page[data-sim="ngspice"] .sb,.page[data-sim="ngspice"] .only-ze,.page[data-sim="ngspice"] .only-both,.page[data-sim="ngspice"] .col-ze,.page[data-sim="ngspice"] .meas-hdr{display:none}
@@ -470,7 +470,7 @@ table{border-collapse:collapse}
 .ov tr:first-child th,.fac tr:first-child th{font-weight:600;font-size:.86em;color:var(--ink-2);border-top:0;white-space:nowrap}
 .fac tr:first-child td{border-top:0}
 .ov th a{font-weight:700}
-.q{display:grid;grid-template-columns:minmax(35rem,1.7fr) minmax(0,2.45fr);gap:1.6rem;border-top:1.5px solid var(--ink);padding-top:.8rem}
+.q{display:grid;grid-template-columns:minmax(38rem,1.85fr) minmax(0,2.35fr);gap:1.6rem;border-top:1.5px solid var(--ink);padding-top:.8rem}
 .qhead h3{margin:0 0 .35rem;font:600 1.05em/1.35 var(--sans)}
 .qhead p{margin:.4rem 0 0}
 .struct{color:var(--ink-2);font-size:.92em}
