@@ -318,47 +318,90 @@ FACTORS = {
 }
 
 
-def factor_table(q, bases_by_pdk, active_pdks):
+ZEST_AN = {
+    "Q1": ".dc .ac · CMRR · PVT",
+    "Q1c": ".tran · PSS + PNoise (sampled) · PVT",
+    "Q2": ".dc .ac .noise · CMRR · PVT",
+    "Q2c": "PSS + PNoise (sampled) · PVT",
+    "Q3": ".tran · PSS + PNoise · PVT · 100-seed MC",
+    "Q4": "reset-phase PSS + PNoise (sampled) · 100-seed MC",
+    "Q5": "lock + PSS + cycle-charge PNoise · PVT",
+    "Q6": "autonomous PSS + PPV PNoise · PVT",
+    "Q7": "autonomous PSS + PPV PNoise (tt/sf/fs) · PVT",
+    "Q8": ".tran (gear2) · 5 corners × 13 temps",
+}
+
+
+def sim_label_html():
+    return (
+        '<span class="only-both">ngspice &amp; Zest</span>'
+        '<span class="only-ng">ngspice</span>'
+        '<span class="only-ze">Zest</span>'
+    )
+
+
+def dual_val(ng_val: str, ze_val: str) -> str:
+    return (
+        f'<span class="v-ng"><span class="sb">ng</span>{ng_val}</span>'
+        f'<span class="v-ze"><span class="sb">Zest</span>{ze_val}</span>'
+    )
+
+
+def factor_table(q, bases_by_pdk, zest_by_pdk, active_pdks):
     hdr = "".join(f"<th>{pdk_mod.PDKS[p].short_label}</th>" for p in active_pdks)
     rows = []
     for sym, op, desc, fn in FACTORS[q]:
         total = op == "="
-        cells = "".join(
-            f"<td>{fn(bases_by_pdk[p][q]) if q in bases_by_pdk[p] else '–'}</td>" for p in active_pdks
-        )
+        cells = []
+        for p in active_pdks:
+            ng_s = fn(bases_by_pdk[p][q]) if q in bases_by_pdk[p] else "–"
+            ze_s = fn(zest_by_pdk[p][q]) if (p in zest_by_pdk and q in zest_by_pdk[p]) else "–"
+            cells.append(f"<td>{dual_val(ng_s, ze_s)}</td>")
         rows.append(
             f'<tr{" class=\"tot\"" if total else ""}><td class="op">{op}</td>'
             f'<th><span class="m">{sym}</span>{f"<small>{desc}</small>" if desc else ""}</th>'
-            f"{cells}</tr>"
+            f'{"".join(cells)}</tr>'
         )
     return f'<table class="fac"><tr><td></td><th></th>{hdr}</tr>{"".join(rows)}</table>'
 
 
-def question_html(qtuple, bases_by_pdk, active_pdks):
+def question_html(qtuple, bases_by_pdk, zest_by_pdk, active_pdks):
     qid, title, bench, folder, tb, dut, an, _, measured = qtuple
+    zan = ZEST_AN.get(qid, an)
+    an_html = (
+        f'<span class="only-ng">{an}</span>'
+        f'<span class="only-ze">{zan}</span>'
+        f'<span class="only-both">ng: {an} · Zest: {zan}</span>'
+    )
     pdk_details = []
     for p in active_pdks:
         if qid not in bases_by_pdk[p]:
             continue
-        r = bases_by_pdk[p][qid]
+        r_ng = bases_by_pdk[p][qid]
+        r_ze = zest_by_pdk.get(p, {}).get(qid)
         spec = pdk_mod.PDKS[p]
         qgates = score_mod.questions_for_pdk(p)[qid]["gates"]
-        mrows = "".join(f"<tr><th>{lab}</th><td>{fn(r)}</td></tr>" for lab, fn in measured)
+        hdr_row = '<tr class="meas-hdr"><th></th><th class="col-ng">ngspice</th><th class="col-ze">Zest</th></tr>'
+        mrows = "".join(
+            f'<tr><th>{lab}</th><td class="col-ng">{fn(r_ng)}</td>'
+            f'<td class="col-ze">{fn(r_ze) if r_ze is not None else "–"}</td></tr>'
+            for lab, fn in measured
+        )
         pdk_details.append(
             f'<details><summary>{spec.label} — measurements &amp; gates</summary>'
-            f'<table class="meas">{mrows}</table>'
+            f'<table class="meas">{hdr_row}{mrows}</table>'
             f'<p class="gate"><b>Gates</b> {gate_text(qgates, spec)}</p></details>'
         )
     return f"""  <section class="q" id="{qid.lower()}">
     <div class="qhead">
       <h3><span class="id">{qid}</span>{title}</h3>
       <p class="struct"><b>Baseline</b> {dut}</p>
-      {factor_table(qid, bases_by_pdk, active_pdks)}
+      {factor_table(qid, bases_by_pdk, zest_by_pdk, active_pdks)}
     </div>
     <div class="impls">
       <div class="impl">
-        <h4>Reference topology &amp; testbench<span>{" · ".join(pdk_mod.PDKS[p].short_label for p in active_pdks)} · ngspice</span></h4>
-        <figure class="fig"><a class="pane" href="canvas/{folder}/answer.svg" target="_blank" rel="noopener" title="Testbench: {tb}"><img src="canvas/{folder}/answer.svg" alt="Testbench: {tb}"><span class="tag">Testbench</span><span class="an">{an}</span></a><a class="pane" href="canvas/{folder}/cell-DUT.svg" target="_blank" rel="noopener" title="Baseline: {dut}"><img src="canvas/{folder}/cell-DUT.svg" alt="Baseline: {dut}"><span class="tag">Baseline</span></a></figure>
+        <h4>Reference topology &amp; testbench<span>{" · ".join(pdk_mod.PDKS[p].short_label for p in active_pdks)} · {sim_label_html()}</span></h4>
+        <figure class="fig"><a class="pane" href="canvas/{folder}/answer.svg" target="_blank" rel="noopener" title="Testbench: {tb}"><img src="canvas/{folder}/answer.svg" alt="Testbench: {tb}"><span class="tag">Testbench</span><span class="an">{an_html}</span></a><a class="pane" href="canvas/{folder}/cell-DUT.svg" target="_blank" rel="noopener" title="Baseline: {dut}"><img src="canvas/{folder}/cell-DUT.svg" alt="Baseline: {dut}"><span class="tag">Baseline</span></a></figure>
         {"".join(pdk_details)}
       </div>
     </div>
@@ -366,9 +409,9 @@ def question_html(qtuple, bases_by_pdk, active_pdks):
 """
 
 
-FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&family=STIX+Two+Text:ital@0;1&display=swap"
+FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital@0;1&display=swap"
 CSS = """:root{
-  --paper:#F6F7F2; --rule:#D3D9CB; --ink:#1B2420; --ink-2:#56625B; --pen:#1F4FB8;
+  --paper:#F6F7F2; --rule:#D3D9CB; --ink:#1B2420; --ink-2:#56625B; --pen:#1F4FB8; --zest:#156649;
   --sans:"Inter","Helvetica Neue",Arial,sans-serif;
   --math:"STIX Two Text","Times New Roman",serif;
   --code:"JetBrains Mono",ui-monospace,Menlo,monospace;
@@ -377,10 +420,26 @@ CSS = """:root{
 body{margin:0;background:var(--paper);color:var(--ink);font:400 .95rem/1.55 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 .page{max-width:104rem;margin:0 auto;padding:2.2rem 2rem 3rem;display:flex;flex-direction:column;gap:1.4rem}
 h1{font:700 clamp(1.8rem,3vw,2.4rem)/1.12 var(--sans);margin:0;letter-spacing:-.022em}
-.lede{margin:.6rem 0 0;color:var(--ink-2);font-size:1.06em;max-width:68rem}
+.lede{margin:.6rem 0 0;color:var(--ink-2);font-size:1.06em;max-width:72rem}
 .byline{margin:.35rem 0 0;color:var(--ink-2);font-size:.92em}
 .bar{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.5rem;margin:-.4rem -2rem 0;padding:.55rem 2rem;background:rgba(246,247,242,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
 nav{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;font-weight:600}
+.sim-switch{display:inline-flex;align-items:center;gap:.35rem;font-size:.85rem}
+.sim-lbl{color:var(--ink-2);font-weight:500;margin-right:.15rem}
+.sim-btns{display:inline-flex;border:1px solid var(--rule);border-radius:3px;background:#fff;overflow:hidden}
+.sim-btns button{appearance:none;border:0;border-left:1px solid var(--rule);background:transparent;color:var(--ink-2);font:600 .83rem/1.2 var(--sans);padding:.32rem .68rem;cursor:pointer;transition:background .12s,color .12s}
+.sim-btns button:first-child{border-left:0}
+.sim-btns button:hover{color:var(--ink);background:rgba(27,36,32,.04)}
+.sim-btns button[aria-pressed="true"]{background:var(--pen);color:#fff}
+.sim-btns button[data-set-sim="zest"][aria-pressed="true"]{background:var(--zest);color:#fff}
+.v-ng,.v-ze{display:block;line-height:1.38}
+.v-ze{color:var(--zest)}
+.sb{display:inline-block;width:2.35rem;font:500 .73em/1 var(--code);color:var(--ink-2);letter-spacing:0}
+.v-ze .sb{color:var(--zest);opacity:.85}
+.page[data-sim="both"] .only-ng,.page[data-sim="both"] .only-ze{display:none}
+.page[data-sim="ngspice"] .v-ze,.page[data-sim="ngspice"] .sb,.page[data-sim="ngspice"] .only-ze,.page[data-sim="ngspice"] .only-both,.page[data-sim="ngspice"] .col-ze,.page[data-sim="ngspice"] .meas-hdr{display:none}
+.page[data-sim="zest"] .v-ng,.page[data-sim="zest"] .sb,.page[data-sim="zest"] .only-ng,.page[data-sim="zest"] .only-both,.page[data-sim="zest"] .col-ng,.page[data-sim="zest"] .meas-hdr{display:none}
+.page[data-sim="zest"] .v-ze{color:inherit}
 .sec,.q{scroll-margin-top:3.6rem}
 nav a,.ov a{color:var(--pen);text-decoration:none}
 nav a:hover,.ov a:hover{text-decoration:underline}
@@ -393,17 +452,17 @@ sub,sup{font-size:.7em;line-height:0}
 code{font-family:var(--code);font-size:.82em;color:var(--ink-2)}
 table{border-collapse:collapse}
 .ov{width:100%;font-size:.94em}
-.ov th,.ov td{text-align:left;padding:.35rem .9rem .35rem 0;border-top:1px solid var(--rule);vertical-align:baseline;white-space:nowrap}
+.ov th,.ov td{text-align:left;padding:.38rem .9rem .38rem 0;border-top:1px solid var(--rule);vertical-align:top;white-space:nowrap}
 .ov tr:first-child th,.fac tr:first-child th{font-weight:600;font-size:.86em;color:var(--ink-2);border-top:0;white-space:nowrap}
 .fac tr:first-child td{border-top:0}
 .ov th a{font-weight:700}
-.q{display:grid;grid-template-columns:minmax(34rem,1.65fr) minmax(0,2.5fr);gap:1.6rem;border-top:1.5px solid var(--ink);padding-top:.8rem}
+.q{display:grid;grid-template-columns:minmax(35rem,1.7fr) minmax(0,2.45fr);gap:1.6rem;border-top:1.5px solid var(--ink);padding-top:.8rem}
 .qhead h3{margin:0 0 .35rem;font:600 1.05em/1.35 var(--sans)}
 .qhead p{margin:.4rem 0 0}
 .struct{color:var(--ink-2);font-size:.92em}
 .struct b{color:var(--ink);font-weight:600}
 .fac{width:100%;margin:.7rem 0 0;font-size:.9em}
-.fac th,.fac td{text-align:left;padding:.28rem .65rem .28rem 0;border-top:1px solid var(--rule);vertical-align:baseline}
+.fac th,.fac td{text-align:left;padding:.3rem .65rem .3rem 0;border-top:1px solid var(--rule);vertical-align:top}
 .fac td{white-space:nowrap}
 .fac td small{font-size:.82em;color:var(--ink-2);font-weight:400}
 .fac th{font-weight:400}
@@ -416,14 +475,16 @@ table{border-collapse:collapse}
 .fig{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
 .pane{position:relative;display:block;aspect-ratio:3/2;background:#fff;border:1px solid var(--rule);border-radius:2px}
 .pane:hover{border-color:var(--pen)}
-.pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:1.5rem .5rem .6rem}
+.pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:1.5rem .5rem .65rem}
 .tag{position:absolute;top:.4rem;left:.55rem;font-weight:600;font-size:.82em;color:var(--ink-2)}
-.an{position:absolute;bottom:.4rem;right:.55rem;font:.72em/1 var(--code);color:var(--ink-2)}
+.an{position:absolute;bottom:.38rem;right:.55rem;left:.55rem;text-align:right;font:.7em/1.15 var(--code);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 details{margin:.4rem 0 0;font-size:.9em}
 summary{cursor:pointer;color:var(--pen);font-weight:600}
 details[open] summary{margin-bottom:.3rem}
-.meas th{text-align:left;font-weight:400;color:var(--ink-2);padding:.05rem 1rem .05rem 0;white-space:nowrap}
-.meas td{padding:.05rem 0}
+.meas th{text-align:left;font-weight:400;color:var(--ink-2);padding:.08rem 1rem .08rem 0;white-space:nowrap}
+.meas td{padding:.08rem 1.1rem .08rem 0;white-space:nowrap}
+.meas tr.meas-hdr th{font-weight:600;font-size:.83em;border-bottom:1px solid var(--rule);padding-bottom:.18rem}
+.meas tr.meas-hdr th.col-ze,.page[data-sim="both"] .meas td.col-ze{color:var(--zest)}
 .gate{margin:.35rem 0 0;color:var(--ink-2)}
 .gate b{color:var(--ink);font-weight:600}
 .open{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem 2rem;margin:0;padding:0;list-style:none}
@@ -436,9 +497,34 @@ details[open] summary{margin-bottom:.3rem}
 @media (max-width:760px){.open{grid-template-columns:minmax(0,1fr)}.ov,.fac{display:block;overflow-x:auto;white-space:nowrap}}
 """
 
+SCRIPT = """<script>
+(function(){
+  var page = document.querySelector('.page');
+  var btns = document.querySelectorAll('[data-set-sim]');
+  function apply(mode, pushUrl){
+    if (mode !== 'both' && mode !== 'ngspice' && mode !== 'zest') mode = 'both';
+    page.setAttribute('data-sim', mode);
+    btns.forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-set-sim') === mode ? 'true' : 'false');
+    });
+    if (pushUrl && window.history && history.replaceState) {
+      var u = new URL(window.location.href);
+      if (mode === 'both') u.searchParams.delete('sim'); else u.searchParams.set('sim', mode);
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    }
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){ apply(b.getAttribute('data-set-sim'), true); });
+  });
+  var init = new URLSearchParams(window.location.search).get('sim');
+  if (init) apply(init, false);
+})();
+</script>"""
+
 
 def main():
     bases_by_pdk: dict[str, dict] = {}
+    zest_by_pdk: dict[str, dict] = {}
     active_pdks: list[str] = []
     for p in pdk_mod.PDK_ORDER:
         f = SIM / "out" / p / "baseline.json"
@@ -447,19 +533,23 @@ def main():
         if f.is_file():
             bases_by_pdk[p] = json.loads(f.read_text())
             active_pdks.append(p)
+        zf = SIM / "out" / p / "baseline_zest.json"
+        if zf.is_file():
+            zest_by_pdk[p] = json.loads(zf.read_text())
 
     pdk_hdr = "".join(f"<th>{pdk_mod.PDKS[p].short_label}</th>" for p in active_pdks)
     ov_rows = []
     for qtuple in QUESTIONS:
         qid = qtuple[0]
         metric, fmt = qtuple[7]
-        cells = "".join(
-            f"<td>{fmt(bases_by_pdk[p][qid][metric]) if qid in bases_by_pdk[p] else '–'}</td>"
-            for p in active_pdks
-        )
+        cells = []
+        for p in active_pdks:
+            ng_s = fmt(bases_by_pdk[p][qid][metric]) if qid in bases_by_pdk[p] else "–"
+            ze_s = fmt(zest_by_pdk[p][qid][metric]) if (p in zest_by_pdk and qid in zest_by_pdk[p]) else "–"
+            cells.append(f"<td>{dual_val(ng_s, ze_s)}</td>")
         ov_rows.append(
             f'<tr><th><a href="#{qid.lower()}">{qid}</a></th><td>{CIRCUIT[qid]}</td>'
-            f"<td>{GOAL[qid]}</td>{cells}</tr>"
+            f'<td>{GOAL[qid]}</td>{"".join(cells)}</tr>'
         )
     ov_html = (
         f'<table class="ov"><tr><th></th><th>Circuit</th><th>Goal</th>{pdk_hdr}</tr>'
@@ -467,7 +557,7 @@ def main():
         + "</table>"
     )
 
-    groups = "".join(question_html(qt, bases_by_pdk, active_pdks) for qt in QUESTIONS)
+    groups = "".join(question_html(qt, bases_by_pdk, zest_by_pdk, active_pdks) for qt in QUESTIONS)
     methods = (SITE / "methods.html").read_text().replace('<p class="rules">', "<p>")
     open_qs = (SITE / "open_questions.html").read_text().strip()
     pdk_list = " · ".join(pdk_mod.PDKS[p].short_label for p in active_pdks)
@@ -478,7 +568,7 @@ def main():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Analog and Mixed-Signal Circuit Design Grand Challenges</title>
-<meta name="description" content="Open-ended fundamental problems in analog and mixed-signal circuit design across three open PDKs (SKY130, IHP SG13G2, GF180MCU) on ngspice.">
+<meta name="description" content="Open-ended fundamental problems in analog and mixed-signal circuit design across three open PDKs (SKY130, IHP SG13G2, GF180MCU) on ngspice and Zest.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
@@ -486,17 +576,25 @@ def main():
 {CSS}</style>
 </head>
 <body>
-<main class="page">
+<main class="page" data-sim="both">
   <header>
     <h1>Analog and Mixed-Signal Circuit Design Grand Challenges</h1>
-    <p class="lede">Open-ended, fundamental problems in analog and mixed-signal circuit design. Each runnable question fixes a testbench around a black-box DUT; only the box is designed. Every challenge is evaluated across three open foundry PDKs (<strong>{pdk_list}</strong>) on unified <strong>ngspice</strong>. The baseline is the best verified structure so far and scores 0; score is log<sub>10</sub> of the improvement over it.</p>
+    <p class="lede">Open-ended, fundamental problems in analog and mixed-signal circuit design. Each runnable question fixes a testbench around a black-box DUT; only the box is designed. Every challenge is evaluated across three open foundry PDKs (<strong>{pdk_list}</strong>) on unified <strong>ngspice</strong> and cross-validated with <strong>Zest</strong> (native periodic BDF2 PSS + PNoise &amp; PPV phase noise). The baseline is the best verified structure so far and scores 0; score is log<sub>10</sub> of the improvement over it.</p>
     <p class="byline">Questions Q1–Q8 (including clocked amplifier variants Q1c, Q2c) authored by <strong>Taekwang Jang</strong> (ETH Zurich). Released under the MIT License.</p>
   </header>
   <div class="bar">
     <nav><a href="#questions">Runnable challenges (10 × {len(active_pdks)} PDKs)</a><a href="#open">Open questions (Q9–Q15)</a><a href="#methods">Methods</a></nav>
+    <div class="sim-switch" role="group" aria-label="Simulator view">
+      <span class="sim-lbl">Simulator</span>
+      <div class="sim-btns">
+        <button type="button" data-set-sim="both" aria-pressed="true">ngspice / Zest</button>
+        <button type="button" data-set-sim="ngspice" aria-pressed="false">ngspice</button>
+        <button type="button" data-set-sim="zest" aria-pressed="false">Zest</button>
+      </div>
+    </div>
   </div>
 
-  <h2 class="sec" id="questions">Runnable challenges<small>fixed testbench, best-known baseline and scorer · {pdk_list} · ngspice</small></h2>
+  <h2 class="sec" id="questions">Runnable challenges<small>fixed testbench, best-known baseline and scorer · {pdk_list} · {sim_label_html()}</small></h2>
   {ov_html}
 {groups}
   <h2 class="sec" id="open">Open questions<small>fundamental architectural &amp; theoretical problems</small></h2>
@@ -505,11 +603,12 @@ def main():
   <details class="methods" id="methods" open><summary>Methods and rules</summary>
 {methods}  </details>
 </main>
+{SCRIPT}
 </body>
 </html>
 """
     (SITE / "index.html").write_text(page)
-    print("wrote", (SITE / "index.html").relative_to(ROOT), len(page), "bytes", f"({len(active_pdks)} PDKs)")
+    print("wrote", (SITE / "index.html").relative_to(ROOT), len(page), "bytes", f"({len(active_pdks)} PDKs, ngspice + Zest)")
 
 
 if __name__ == "__main__":

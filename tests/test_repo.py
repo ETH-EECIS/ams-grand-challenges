@@ -109,11 +109,15 @@ def test_topo_and_score():
 
     for pdk_name in pdk.PDK_ORDER:
         base = json.loads((ROOT / "sim/out" / pdk_name / "baseline.json").read_text())
+        zbase = json.loads((ROOT / "sim/out" / pdk_name / "baseline_zest.json").read_text())
         assert len(base) == 10, f"{pdk_name}: expected 10 baseline entries, got {len(base)}"
+        assert len(zbase) == 10, f"{pdk_name}: expected 10 Zest baseline entries, got {len(zbase)}"
         for q in score.BASELINES:
             s = score.score(q, base[q], base[q], pdk_name=pdk_name)
             assert s["pass"] is True, f"{pdk_name}/{q}: baseline failed gates: {[g for g in s['gates'] if not g['pass']]}"
             assert abs(s["score"]) < 1e-12, f"{pdk_name}/{q}: baseline score {s['score']} != 0.0"
+            sz = score.score(q, zbase[q], base[q], pdk_name=pdk_name)
+            assert sz["pass"] is True, f"{pdk_name}/{q}: Zest baseline failed gates: {[g for g in sz['gates'] if not g['pass']]}"
 
         # Spot-check anti-gaming gates on every PDK
         assert score.score("Q2", dict(base["Q2"], CMRR_dB=5.0), base["Q2"], pdk_name=pdk_name)["pass"] is False
@@ -146,6 +150,7 @@ def test_site():
     for r in refs:
         assert (ROOT / "site" / r).is_file(), f"missing linked SVG: site/{r}"
     assert "SKY130" in html and "IHP SG13G2" in html and "GF180MCU" in html
+    assert 'data-set-sim="both"' in html and 'data-set-sim="ngspice"' in html and 'data-set-sim="zest"' in html
     assert "Design challenges" not in html and "floating-inverter-amplifier" not in html.lower()
     assert "Taekwang Jang" in html
 
