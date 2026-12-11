@@ -324,11 +324,24 @@ ZEST_AN = {
     "Q2": ".dc .ac .noise · CMRR · PVT",
     "Q2c": "PSS + PNoise (sampled) · PVT",
     "Q3": ".tran · PSS + PNoise · PVT · 100-seed MC",
-    "Q4": "reset-phase PSS + PNoise (sampled) · 100-seed MC",
+    "Q4": "reset-phase PSS + PNoise · 100-seed MC",
     "Q5": "lock + PSS + cycle-charge PNoise · PVT",
     "Q6": "autonomous PSS + PPV PNoise · PVT",
-    "Q7": "autonomous PSS + PPV PNoise (tt/sf/fs) · PVT",
+    "Q7": "autonomous PSS + PPV PNoise (tt/sf/fs)",
     "Q8": ".tran (gear2) · 5 corners × 13 temps",
+}
+
+BOTH_AN = {
+    "Q1": ".ac .noise · CMRR · PVT",
+    "Q1c": ".tran · LPTV / PSS+PNoise · PVT",
+    "Q2": ".ac .noise · CMRR · PVT",
+    "Q2c": "LPTV / PSS+PNoise (sampled) · PVT",
+    "Q3": ".tran · LPTV / PSS+PNoise · PVT · MC",
+    "Q4": "LPTV / PSS+PNoise (sampled) · MC",
+    "Q5": "lock · LPTV / cycle PNoise · PVT",
+    "Q6": "LPTV / PPV PNoise · PVT",
+    "Q7": "LPTV / PPV PNoise (tt/sf/fs) · PVT",
+    "Q8": ".tran · 5 corners × 13 temps",
 }
 
 
@@ -368,10 +381,11 @@ def factor_table(q, bases_by_pdk, zest_by_pdk, active_pdks):
 def question_html(qtuple, bases_by_pdk, zest_by_pdk, active_pdks):
     qid, title, bench, folder, tb, dut, an, _, measured = qtuple
     zan = ZEST_AN.get(qid, an)
+    ban = BOTH_AN.get(qid, an)
     an_html = (
         f'<span class="only-ng">{an}</span>'
         f'<span class="only-ze">{zan}</span>'
-        f'<span class="only-both">ng: {an} · Zest: {zan}</span>'
+        f'<span class="only-both">{ban}</span>'
     )
     pdk_details = []
     for p in active_pdks:
