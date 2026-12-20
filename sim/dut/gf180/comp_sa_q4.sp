@@ -1,4 +1,5 @@
 * Baseline (GF180MCU Q4): StrongARM latch sized for noise x energy at 3.3 V
+* Author: baseline
 .subckt DUT VSS CLK INP INN OUTP OUTN
 XM7 t CLK VSS VSS nfet_03v3 w=1.5u l=0.28u m=1
 XM1 p INP t VSS nfet_03v3 w=12u l=0.28u m=1

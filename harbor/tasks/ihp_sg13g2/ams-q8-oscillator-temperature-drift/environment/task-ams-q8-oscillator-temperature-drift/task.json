@@ -34,6 +34,7 @@
   "osc_corners": true,
   "runtime_s": 52.8,
   "dut": "dut/ihp_sg13g2/osc_relax.sp",
-  "pdk": "ihp_sg13g2"
+  "pdk": "ihp_sg13g2",
+  "author": "baseline"
  }
 }

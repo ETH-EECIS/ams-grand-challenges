@@ -1,4 +1,5 @@
 * Baseline (GF180MCU Q1, Q2): current-reuse OTA - stacked 3.3 V PMOS and NMOS input pairs share one bias current
+* Author: baseline
 .subckt DUT VSS INP INN OUT IB
 XMB IB IB VSS VSS nfet_03v3 w=2u l=1u m=1
 XMN3 pd IB VSS VSS nfet_03v3 w=0.4u l=1u m=1

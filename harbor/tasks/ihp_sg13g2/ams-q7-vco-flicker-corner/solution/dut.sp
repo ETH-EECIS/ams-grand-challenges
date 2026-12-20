@@ -1,4 +1,5 @@
 * Baseline (IHP SG13G2 Q6, Q7): LC VCO with poly-resistor tail at 1.2 V, 2.1 GHz
+* Author: baseline
 .subckt DUT VSS VCTRL OUT
 L1 OUT b 4n
 XMN1 OUT b s VSS sg13_lv_nmos w=30u l=0.13u ng=6 m=1

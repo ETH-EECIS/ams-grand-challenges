@@ -1,4 +1,5 @@
 * Baseline (IHP SG13G2 Q3): StrongARM latch sized for delay x energy at 1.2 V
+* Author: baseline
 .subckt DUT VSS CLK INP INN OUTP OUTN
 XM7 t CLK VSS VSS sg13_lv_nmos w=3u l=0.13u ng=1 m=1
 XM1 p INP t VSS sg13_lv_nmos w=4u l=0.13u ng=1 m=1

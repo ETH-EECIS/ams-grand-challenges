@@ -870,7 +870,7 @@ def _vco_lptv_corner(dut_q, vc=None, corner="tt", ntau=60, settle=30e-9):
         c = crossings(o["m"]["time"], o["m"]["v(out)"], lev, True, t0 + 4.5 * T)
         return float(np.mean(c[:7]))
 
-    r = lptv(bench, Dut(dut_q), tran, taus, tran + "\nwrdata m.dat v(out)", tshift, q=2e-17, flo=1e4, corner=corner)
+    r = lptv(bench, Dut(dut_q), tran, taus, tran + "\nwrdata m.dat v(out)", tshift, q=2e-15, flo=1e4, corner=corner)
     c = r["var"]
     alpha = np.mean(r["h"] * np.sqrt(r["K"]), axis=1)
     a2 = float(np.sum(alpha**2))

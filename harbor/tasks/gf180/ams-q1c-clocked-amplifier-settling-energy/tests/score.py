@@ -167,11 +167,36 @@ def check(value, op, limit):
     return value is not None and bool(np.isfinite(value)) and {">=": value >= limit, "<=": value <= limit}[op]
 
 
+def dut_author(text: str) -> str:
+    """Extract `* Author: <name>` from a SPICE netlist header (defaults to `baseline`)."""
+    for line in text.splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        if s.lower().startswith(".subckt"):
+            break
+        if s.startswith("*") and ":" in s:
+            k, _, v = s.lstrip("*").partition(":")
+            if k.strip().lower() == "author" and v.strip():
+                return v.strip()
+    return "baseline"
+
+
+def dut_repo_path(q: str, pdk_name: str | None = None) -> str:
+    """Repository-relative path (`sim/dut/...`) of a PDK's reference netlist for question `q`."""
+    p = (pdk_name or active_pdk_name()).lower()
+    if p == "sky130":
+        return f"sim/dut/{BASELINES[q]}.sp"
+    return f"sim/dut/{p}/{BASELINES[q]}.sp"
+
+
 def measure(name, path, fast=False):
     t = time.time()
-    r = BENCHES[name](Path(path).read_text(), fast=fast)
+    text = Path(path).read_text()
+    r = BENCHES[name](text, fast=fast)
     r["runtime_s"] = round(time.time() - t, 1)
     r["dut"] = str(path)
+    r["author"] = dut_author(text)
     r["pdk"] = active_pdk_name()
     return r
 

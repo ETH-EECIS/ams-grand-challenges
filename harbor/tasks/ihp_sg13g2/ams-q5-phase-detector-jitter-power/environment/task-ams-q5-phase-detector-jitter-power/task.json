@@ -26,6 +26,7 @@
   "absK_min_pvt_A": 7.095373217810335e-05,
   "runtime_s": 28.6,
   "dut": "dut/ihp_sg13g2/pd_ss.sp",
-  "pdk": "ihp_sg13g2"
+  "pdk": "ihp_sg13g2",
+  "author": "baseline"
  }
 }

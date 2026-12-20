@@ -21,7 +21,8 @@
   "PM_min_pvt_deg": 67.06736880755527,
   "cl_peaking_max_pvt_dB": 2.7373767696459557,
   "runtime_s": 1.1,
-  "dut": "dut/amp_cr.sp"
+  "dut": "dut/amp_cr.sp",
+  "author": "baseline"
  },
  "Q1c": {
   "T_settle_s": 3.7899999999999995e-09,
@@ -60,7 +61,8 @@
   },
   "v2E_V2J": 2.8169892971423454e-18,
   "runtime_s": 119.0,
-  "dut": "dut/amp_clk_cr.sp"
+  "dut": "dut/amp_clk_cr.sp",
+  "author": "baseline"
  },
  "Q2": {
   "P_W": 1.667292e-05,
@@ -84,7 +86,8 @@
   "PM_min_pvt_deg": 67.06736880755527,
   "cl_peaking_max_pvt_dB": 2.7373767696459557,
   "runtime_s": 1.1,
-  "dut": "dut/amp_cr.sp"
+  "dut": "dut/amp_cr.sp",
+  "author": "baseline"
  },
  "Q2c": {
   "T_settle_s": 3.7899999999999995e-09,
@@ -123,7 +126,8 @@
   },
   "v2E_V2J": 2.8169892971423454e-18,
   "runtime_s": 119.0,
-  "dut": "dut/amp_clk_cr.sp"
+  "dut": "dut/amp_clk_cr.sp",
+  "author": "baseline"
  },
  "Q3": {
   "delay_s": 3.147372028915757e-10,
@@ -159,7 +163,8 @@
   },
   "v2E_V2J": 2.4664374063907745e-20,
   "runtime_s": 73.0,
-  "dut": "dut/comp_sa.sp"
+  "dut": "dut/comp_sa.sp",
+  "author": "baseline"
  },
  "Q4": {
   "delay_s": 4.401365007384173e-10,
@@ -195,7 +200,8 @@
   },
   "v2E_V2J": 1.4131779410050176e-20,
   "runtime_s": 74.5,
-  "dut": "dut/comp_sa_q4.sp"
+  "dut": "dut/comp_sa_q4.sp",
+  "author": "baseline"
  },
  "Q5": {
   "lock_phase_deg": 186.5700339349918,
@@ -220,7 +226,8 @@
   "lock_pvt": true,
   "absK_min_pvt_A": 2.6709447786815533e-05,
   "runtime_s": 55.9,
-  "dut": "dut/pd_ss.sp"
+  "dut": "dut/pd_ss.sp",
+  "author": "baseline"
  },
  "Q6": {
   "f0_Hz": 2097213704.0444,
@@ -266,7 +273,8 @@
   "f_min_pvt_Hz": 2084110086.679559,
   "f_max_pvt_Hz": 2108799674.4680336,
   "runtime_s": 82.7,
-  "dut": "dut/lcvco.sp"
+  "dut": "dut/lcvco.sp",
+  "author": "baseline"
  },
  "Q7": {
   "f0_Hz": 2097213704.0444,
@@ -317,7 +325,8 @@
   "f_min_pvt_Hz": 2084110086.679559,
   "f_max_pvt_Hz": 2108799674.4680336,
   "runtime_s": 244.7,
-  "dut": "dut/lcvco.sp"
+  "dut": "dut/lcvco.sp",
+  "author": "baseline"
  },
  "Q8": {
   "f27_Hz": 2139829.2393051274,
@@ -350,6 +359,7 @@
   "swing_V": 1.78346202743,
   "osc_corners": true,
   "runtime_s": 45.4,
-  "dut": "dut/osc_relax.sp"
+  "dut": "dut/osc_relax.sp",
+  "author": "baseline"
  }
 }

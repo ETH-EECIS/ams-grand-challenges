@@ -1,4 +1,5 @@
 * Baseline (GF180MCU Q6, Q7): LC VCO with poly-resistor tail at 3.3 V, 2.1 GHz
+* Author: baseline
 .subckt DUT VSS VCTRL OUT
 L1 OUT b 5n
 XMN1 OUT b s VSS nfet_03v3 w=24u l=0.28u m=1

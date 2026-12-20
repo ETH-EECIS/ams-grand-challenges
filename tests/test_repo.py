@@ -5,7 +5,7 @@ Verifies:
   1. Every PDK baseline DUT (30 total) passes harbor/common/check.py --pdk <pdk>.
   2. Every cheat/legality mutant across all 30 Harbor tasks (216 total) is rejected by check.py.
   3. Every electrical-defect mutant (30 total) passes check.py (exercises electrical gates).
-  4. Every task.toml matches Harbor 1.3 + Analog Arena policy (offline, non-root agent, Taekwang Jang).
+  4. Every task.toml matches Harbor 1.3 + Analog Arena policy (offline, non-root agent, 3 authors).
   5. topo.py is invariant to resizing and detects real topology changes.
   6. Anti-gaming gates & scorers work for all 3 PDKs.
   7. site/index.html links only existing SVGs.
@@ -84,7 +84,11 @@ def test_task_toml_policy():
         cfg = tomllib.loads((tdir / "task.toml").read_text())
         assert cfg["schema_version"] == "1.3", f"{pdk_name}/{tdir.name}: wrong schema_version"
         assert cfg["artifacts"] == ["/app/dut.sp"]
-        assert cfg["task"]["authors"] == [{"name": "Taekwang Jang"}]
+        assert cfg["task"]["authors"] == [
+            {"name": "Zhishuai Zhang"},
+            {"name": "Oscar Toomey"},
+            {"name": "Taekwang Jang"},
+        ]
         assert set(cfg["metadata"].keys()) == expected_meta, f"{pdk_name}/{tdir.name}: non-taxonomy metadata"
         assert cfg["agent"]["user"] == "agent"
         assert cfg["agent"]["timeout_sec"] == 7200.0
@@ -109,15 +113,14 @@ def test_topo_and_score():
 
     for pdk_name in pdk.PDK_ORDER:
         base = json.loads((ROOT / "sim/out" / pdk_name / "baseline.json").read_text())
-        zbase = json.loads((ROOT / "sim/out" / pdk_name / "baseline_zest.json").read_text())
         assert len(base) == 10, f"{pdk_name}: expected 10 baseline entries, got {len(base)}"
-        assert len(zbase) == 10, f"{pdk_name}: expected 10 Zest baseline entries, got {len(zbase)}"
         for q in score.BASELINES:
+            dut_path = ROOT / score.dut_repo_path(q, pdk_name)
+            assert dut_path.is_file(), f"missing attributed netlist {dut_path}"
+            assert score.dut_author(dut_path.read_text()) == "baseline", f"{dut_path}: expected '* Author: baseline'"
             s = score.score(q, base[q], base[q], pdk_name=pdk_name)
             assert s["pass"] is True, f"{pdk_name}/{q}: baseline failed gates: {[g for g in s['gates'] if not g['pass']]}"
             assert abs(s["score"]) < 1e-12, f"{pdk_name}/{q}: baseline score {s['score']} != 0.0"
-            sz = score.score(q, zbase[q], base[q], pdk_name=pdk_name)
-            assert sz["pass"] is True, f"{pdk_name}/{q}: Zest baseline failed gates: {[g for g in sz['gates'] if not g['pass']]}"
 
         # Spot-check anti-gaming gates on every PDK
         assert score.score("Q2", dict(base["Q2"], CMRR_dB=5.0), base["Q2"], pdk_name=pdk_name)["pass"] is False
@@ -151,11 +154,22 @@ def test_site():
         assert (ROOT / "site" / r).is_file(), f"missing linked SVG: site/{r}"
     assert "SKY130" in html and "IHP SG13G2" in html and "GF180MCU" in html
     assert 'href="https://github.com/ETH-EECIS/ams-grand-challenges"' in html
-    assert 'class="v-ng"' in html and 'class="v-ze"' in html
+    assert 'href="https://github.com/ETH-EECIS/ams-grand-challenges/blob/main/sim/dut/amp_cr.sp"' in html
+    assert 'class="by"' in html and ">baseline</a>" in html
+    assert "data-set-sim" not in html and "Two simulators, one answer" not in html
+    assert "Every 10× is +1" not in html and "The baseline scores 0" not in html
     assert "Design challenges" not in html and "floating-inverter-amplifier" not in html.lower()
-    assert "Taekwang Jang" in html
+    assert "data-count" not in html and "@keyframes drift" not in html and ".rv{" not in html
+    assert "Q1–Q8 by" not in html and 'class="byline"' not in html
+    assert "Zhishuai Zhang" in html and "Oscar Toomey" in html and "Taekwang Jang" in html
+    assert "@misc{zhang2026ams," in html
 
-    print("PASS: site/index.html 3-PDK links and dual-simulator structure valid.")
+    classic_html = (ROOT / "site/classic/index.html").read_text()
+    assert "Q1–Q8" not in classic_html.split("</header>")[0]
+    assert "Zhishuai Zhang" in classic_html and "Oscar Toomey" in classic_html and "Taekwang Jang" in classic_html
+    assert "@misc{zhang2026ams," in classic_html
+
+    print("PASS: site/index.html 3-PDK links, physical leaderboard, and netlist attributions valid.")
 
 
 if __name__ == "__main__":

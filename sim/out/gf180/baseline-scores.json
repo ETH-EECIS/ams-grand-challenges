@@ -325,8 +325,8 @@
   "question": "Q6",
   "pdk": "gf180",
   "metric": "FoM_dB",
-  "value": -180.2156272642895,
-  "baseline": -180.2156272642895,
+  "value": -186.348274136874,
+  "baseline": -186.348274136874,
   "gates": [
    {
     "metric": "f0_Hz",
@@ -378,8 +378,8 @@
   "question": "Q7",
   "pdk": "gf180",
   "metric": "FoM_flicker_worst_dB",
-  "value": -189.95963968309727,
-  "baseline": -189.95963968309727,
+  "value": -192.3038714067177,
+  "baseline": -192.3038714067177,
   "gates": [
    {
     "metric": "f0_Hz",
@@ -427,7 +427,7 @@
     "metric": "FoM_white_dB",
     "op": "<=",
     "limit": -180.0,
-    "value": -180.4697733534568,
+    "value": -187.54950202802382,
     "pass": true
    }
   ],

@@ -40,6 +40,7 @@
   "v2E_V2J": 7.615501155693824e-18,
   "runtime_s": 30.1,
   "dut": "dut/gf180/amp_clk_cr.sp",
-  "pdk": "gf180"
+  "pdk": "gf180",
+  "author": "baseline"
  }
 }

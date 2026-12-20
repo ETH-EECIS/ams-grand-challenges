@@ -1,6 +1,7 @@
 * Baseline (Q6, Q7): LC VCO with a poly-resistor tail: complementary cross-coupled pairs, one
 * differential inductor (the bench gives it Q = 10 at 2.1 GHz), accumulation-mode PMOS varactors
 * (gate on the tank, n-well and source/drain on VCTRL), MIM tank capacitors; C2 is a little larger so it starts.
+* Author: baseline
 .subckt DUT VSS VCTRL OUT
 L1 OUT b 4n
 XMN1 OUT b s VSS sky130_fd_pr__nfet_01v8 W=30 L=0.15

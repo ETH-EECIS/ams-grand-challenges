@@ -1,6 +1,6 @@
 # Clocked / dynamic amplifier structure that minimises settling time x energy (GF180MCU (180 nm CMOS, 3.3 V))
 
-This is an open-ended fundamental analog/mixed-signal design challenge (Question Q1c, authored by Taekwang Jang, ETH Zurich) evaluated on **GF180MCU (180 nm CMOS, 3.3 V)** using **ngspice**. No known circuit is optimal.
+This is an open-ended fundamental analog/mixed-signal design challenge (Question Q1c, authored by Zhishuai Zhang, Oscar Toomey, and Taekwang Jang, ETH Zurich) evaluated on **GF180MCU (180 nm CMOS, 3.3 V)** using **ngspice**. No known circuit is optimal.
 
 `/app/dut.sp` starts as the current baseline (`/app/baseline.sp` holds an unmodified copy). It passes every gate and scores `0.0`. Explore better circuit architectures (topologies, biasing, clocking, noise cancellation, or feedback schemes) and size them across PVT.
 

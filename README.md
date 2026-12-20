@@ -4,7 +4,7 @@ Open-ended, fundamental problems in analog and mixed-signal (AMS) circuit design
 **three open foundry PDKs** on unified **ngspice** with fixed testbenches, a validated **LPTV noise
 engine**, and **Harbor 1.3** agent tasks (30 tasks = 10 challenges × 3 PDKs).
 
-- **Questions Q1–Q8 (including Q1c, Q2c) author:** Taekwang Jang (ETH Zurich)
+- **Authors:** Zhishuai Zhang, Oscar Toomey, and Taekwang Jang (ETH Zurich)
 - **License:** MIT (`LICENSE`)
 - **Open PDKs supported:**
   - **`sky130`**: SKY130 (130 nm CMOS, `1.8 V`, continuous models)
@@ -20,10 +20,14 @@ Unlike pass/fail engineering specification benchmarks, every Grand Challenge her
 fundamental problem** where no known circuit topology is optimal:
 
 - Each runnable challenge fixes a black-box testbench around `.subckt DUT VSS <ports>`.
-- Each PDK's current best-known baseline scores **`0.0`** (passes every PVT/MC/functional gate).
-- A better legal circuit earns a continuous score equal to **$\log_{10}$ of the improvement** over
-  that PDK's baseline (or $\Delta\mathrm{FoM}/10$ for dB metrics). Every 10× improvement is `+1.0`.
-- An illegal netlist, failed simulation, or failed gate scores **`-1.0`** (floor).
+- Legal circuits that pass every PVT, mismatch Monte Carlo, and functional gate compete **directly on
+  the physical figure of merit** (higher $f_u / P$, lower $T_{\mathrm{settle}}\cdot E$, lower phase-noise
+  $\mathrm{FoM}$, lower $\Delta f / T_{\mathrm{range}}$, etc.).
+- **Every circuit netlist records who built it** via `* Author: <name>` in its SPICE header: all 30
+  initial reference netlists under `sim/dut/` carry `* Author: baseline`, and new records set by AI
+  agents or human designers carry their author/model name alongside the verified netlist.
+  (For offline Harbor 1.3 RL grading, `harbor/` additionally maps improvements over the baseline to a
+  continuous $\log_{10}$ reward floored at `-1.0`.)
 
 ---
 
@@ -104,4 +108,19 @@ harbor run \
 
 ```bash
 python3 -W error tests/test_repo.py
+```
+
+---
+
+## Citation
+
+```bibtex
+@misc{zhang2026ams,
+  title        = {AMS Grand Challenges: Open-Ended Analog and Mixed-Signal Circuit Design Benchmarks Across Open Foundry PDKs},
+  author       = {Zhang, Zhishuai and Toomey, Oscar and Jang, Taekwang},
+  year         = {2026},
+  organization = {ETH Zurich},
+  url          = {https://grand-challenges.chip-arena.com},
+  note         = {GitHub: https://github.com/ETH-EECIS/ams-grand-challenges}
+}
 ```

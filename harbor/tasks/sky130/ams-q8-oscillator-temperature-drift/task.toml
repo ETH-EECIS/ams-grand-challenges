@@ -4,7 +4,7 @@ artifacts = ["/app/dut.sp"]
 [task]
 name = "ams-grand-challenges/sky130/ams-q8-oscillator-temperature-drift"
 description = "On-chip oscillator that minimises worst-corner frequency drift over temperature (SKY130 (130 nm CMOS, 1.8 V), ngspice; open-ended continuous-reward challenge)."
-authors = [{ name = "Taekwang Jang" }]
+authors = [{ name = "Zhishuai Zhang" }, { name = "Oscar Toomey" }, { name = "Taekwang Jang" }]
 
 [metadata]
 category = "Hardware, Embedded, and Low-Level Systems"

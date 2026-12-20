@@ -1,4 +1,5 @@
 * Baseline (Q8): RC relaxation oscillator - comparator with resistive hysteresis, VDD-ratio thresholds, temperature-compensated divider
+* Author: baseline
 .subckt DUT VSS OUT
 XR1 OUT vc VSS sky130_fd_pr__res_xhigh_po W=0.35 L=44.533
 XC1 vc VSS sky130_fd_pr__cap_mim_m3_1 W=31.623 L=31.623

@@ -4,7 +4,7 @@ artifacts = ["/app/dut.sp"]
 [task]
 name = "ams-grand-challenges/ihp_sg13g2/ams-q2-amplifier-noise-power"
 description = "Continuous-time amplifier structure that minimises band-averaged noise PSD x power (IHP SG13G2 (130 nm BiCMOS, 1.2 V), ngspice; open-ended continuous-reward challenge)."
-authors = [{ name = "Taekwang Jang" }]
+authors = [{ name = "Zhishuai Zhang" }, { name = "Oscar Toomey" }, { name = "Taekwang Jang" }]
 
 [metadata]
 category = "Hardware, Embedded, and Low-Level Systems"

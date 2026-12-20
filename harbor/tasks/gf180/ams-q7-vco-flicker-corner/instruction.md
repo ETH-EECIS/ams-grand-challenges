@@ -1,6 +1,6 @@
 # VCO architecture that minimises worst-corner flicker (1/f^3) phase-noise FoM (GF180MCU (180 nm CMOS, 3.3 V))
 
-This is an open-ended fundamental analog/mixed-signal design challenge (Question Q7, authored by Taekwang Jang, ETH Zurich) evaluated on **GF180MCU (180 nm CMOS, 3.3 V)** using **ngspice**. No known circuit is optimal.
+This is an open-ended fundamental analog/mixed-signal design challenge (Question Q7, authored by Zhishuai Zhang, Oscar Toomey, and Taekwang Jang, ETH Zurich) evaluated on **GF180MCU (180 nm CMOS, 3.3 V)** using **ngspice**. No known circuit is optimal.
 
 `/app/dut.sp` starts as the current baseline (`/app/baseline.sp` holds an unmodified copy). It passes every gate and scores `0.0`. Explore better circuit architectures (topologies, biasing, clocking, noise cancellation, or feedback schemes) and size them across PVT.
 
@@ -8,7 +8,7 @@ This is an open-ended fundamental analog/mixed-signal design challenge (Question
 
 - **Metric**: the worst flicker-only phase-noise FoM = L_flicker(1 MHz) - 20 log10(f_osc / 1 MHz) + 10 log10(P / 1 mW) across process skew corners (tt, sf, fs) at 27 C, in dB. Lower is better.
 - **Score**: `(baseline - FoM_flicker_worst) / 10` (baseline = `0.0`, every 10x improvement = `+1.0`, floor = `-1.0`).
-- **Baseline (GF180MCU · 3.3 V)**: `FoM_flicker_worst_dB` = `-190`; reference measurements: `f0_Hz` = `2.081e+09`, `P_W` = `0.0117`, `L_1MHz_dBc` = `-124.5`, `FoM_white_dB` = `-180.5`, `FoM_flicker_worst_dB` = `-190`, `corner_1f3_Hz` = `6.027e+04`, `swing_V` = `2.481`.
+- **Baseline (GF180MCU · 3.3 V)**: `FoM_flicker_worst_dB` = `-192.3`; reference measurements: `f0_Hz` = `2.081e+09`, `P_W` = `0.0117`, `L_1MHz_dBc` = `-130.7`, `FoM_white_dB` = `-187.5`, `FoM_flicker_worst_dB` = `-192.3`, `corner_1f3_Hz` = `3.186e+05`, `swing_V` = `2.481`.
 
 ## Fixed testbench
 

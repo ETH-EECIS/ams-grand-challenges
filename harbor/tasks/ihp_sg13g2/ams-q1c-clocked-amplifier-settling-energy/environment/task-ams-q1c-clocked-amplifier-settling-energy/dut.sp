@@ -1,4 +1,5 @@
 * Baseline (IHP SG13G2 Q1c, Q2c): 2-stage fully-differential Miller OTA with reset equalizer in 100 MHz SC x2 stage at 1.2 V
+* Author: baseline
 .subckt DUT VSS CLK INP INN OUTP OUTN
 XMBN nb nb VSS VSS sg13_lv_nmos w=4u l=0.5u ng=1 m=1
 XRB vdd nb VSS rhigh w=0.5u l=12u m=1

@@ -1,4 +1,5 @@
 * Baseline (IHP SG13G2 Q1, Q2): folded-cascode OTA with wide-swing NMOS cascode mirror at 1.2 V
+* Author: baseline
 .subckt DUT VSS INP INN OUT IB
 XMB IB IB VSS VSS sg13_lv_nmos w=2u l=1u ng=1 m=1
 XMT t IB VSS VSS sg13_lv_nmos w=24u l=1u ng=6 m=1

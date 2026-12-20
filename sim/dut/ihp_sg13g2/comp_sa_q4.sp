@@ -1,4 +1,5 @@
 * Baseline (IHP SG13G2 Q4): StrongARM latch sized for noise x energy at 1.2 V
+* Author: baseline
 .subckt DUT VSS CLK INP INN OUTP OUTN
 XM7 t CLK VSS VSS sg13_lv_nmos w=2u l=0.13u ng=1 m=1
 XM1 p INP t VSS sg13_lv_nmos w=18u l=0.13u ng=3 m=1

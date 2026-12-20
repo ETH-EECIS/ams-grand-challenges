@@ -33,6 +33,7 @@
   "swing_V": 1.78346202743,
   "osc_corners": true,
   "runtime_s": 45.4,
-  "dut": "dut/osc_relax.sp"
+  "dut": "dut/osc_relax.sp",
+  "author": "baseline"
  }
 }

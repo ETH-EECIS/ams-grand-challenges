@@ -36,6 +36,7 @@
   },
   "v2E_V2J": 2.4664374063907745e-20,
   "runtime_s": 73.0,
-  "dut": "dut/comp_sa.sp"
+  "dut": "dut/comp_sa.sp",
+  "author": "baseline"
  }
 }

@@ -4,7 +4,7 @@ artifacts = ["/app/dut.sp"]
 [task]
 name = "ams-grand-challenges/gf180/ams-q6-vco-fom"
 description = "VCO architecture that minimises the VCO figure of merit (GF180MCU (180 nm CMOS, 3.3 V), ngspice; open-ended continuous-reward challenge)."
-authors = [{ name = "Taekwang Jang" }]
+authors = [{ name = "Zhishuai Zhang" }, { name = "Oscar Toomey" }, { name = "Taekwang Jang" }]
 
 [metadata]
 category = "Hardware, Embedded, and Low-Level Systems"

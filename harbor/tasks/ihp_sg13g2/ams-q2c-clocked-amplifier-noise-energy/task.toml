@@ -4,7 +4,7 @@ artifacts = ["/app/dut.sp"]
 [task]
 name = "ams-grand-challenges/ihp_sg13g2/ams-q2c-clocked-amplifier-noise-energy"
 description = "Clocked / dynamic amplifier structure that minimises noise^2 x energy (IHP SG13G2 (130 nm BiCMOS, 1.2 V), ngspice; open-ended continuous-reward challenge)."
-authors = [{ name = "Taekwang Jang" }]
+authors = [{ name = "Zhishuai Zhang" }, { name = "Oscar Toomey" }, { name = "Taekwang Jang" }]
 
 [metadata]
 category = "Hardware, Embedded, and Low-Level Systems"

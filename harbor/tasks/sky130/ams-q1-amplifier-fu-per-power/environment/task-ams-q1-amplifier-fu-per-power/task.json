@@ -24,6 +24,7 @@
   "PM_min_pvt_deg": 67.06736880755527,
   "cl_peaking_max_pvt_dB": 2.7373767696459557,
   "runtime_s": 1.1,
-  "dut": "dut/amp_cr.sp"
+  "dut": "dut/amp_cr.sp",
+  "author": "baseline"
  }
 }

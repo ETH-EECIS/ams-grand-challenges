@@ -4,7 +4,7 @@ artifacts = ["/app/dut.sp"]
 [task]
 name = "ams-grand-challenges/gf180/ams-q3-comparator-delay-energy"
 description = "Comparator structure that minimises delay x energy (GF180MCU (180 nm CMOS, 3.3 V), ngspice; open-ended continuous-reward challenge)."
-authors = [{ name = "Taekwang Jang" }]
+authors = [{ name = "Zhishuai Zhang" }, { name = "Oscar Toomey" }, { name = "Taekwang Jang" }]
 
 [metadata]
 category = "Hardware, Embedded, and Low-Level Systems"

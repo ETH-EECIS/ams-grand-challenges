@@ -26,6 +26,7 @@
   "absK_min_pvt_A": 3.2577655069303235e-05,
   "runtime_s": 21.9,
   "dut": "dut/gf180/pd_ss.sp",
-  "pdk": "gf180"
+  "pdk": "gf180",
+  "author": "baseline"
  }
 }

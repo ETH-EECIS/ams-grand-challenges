@@ -1,4 +1,5 @@
 * Baseline (Q1c, Q2c): 2-stage fully-differential Miller OTA with reset equalizer in 100 MHz SC x2 stage
+* Author: baseline
 .subckt DUT VSS CLK INP INN OUTP OUTN
 XMBN nb nb VSS VSS sky130_fd_pr__nfet_01v8 W=4 L=0.5
 XRB vdd nb VSS sky130_fd_pr__res_xhigh_po W=0.35 L=9

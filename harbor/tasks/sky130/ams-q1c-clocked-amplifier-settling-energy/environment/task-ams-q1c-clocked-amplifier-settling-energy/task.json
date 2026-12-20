@@ -39,6 +39,7 @@
   },
   "v2E_V2J": 2.8169892971423454e-18,
   "runtime_s": 119.0,
-  "dut": "dut/amp_clk_cr.sp"
+  "dut": "dut/amp_clk_cr.sp",
+  "author": "baseline"
  }
 }

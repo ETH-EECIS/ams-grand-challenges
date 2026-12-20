@@ -37,6 +37,7 @@
   "v2E_V2J": 1.0980817306467394e-20,
   "runtime_s": 69.5,
   "dut": "dut/ihp_sg13g2/comp_sa.sp",
-  "pdk": "ihp_sg13g2"
+  "pdk": "ihp_sg13g2",
+  "author": "baseline"
  }
 }

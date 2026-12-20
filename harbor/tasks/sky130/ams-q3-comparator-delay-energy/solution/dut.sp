@@ -1,4 +1,5 @@
 * Baseline (Q3): StrongARM latch sized for delay x energy (input 4/0.15, tail 2, latch 1/1, resets 0.42)
+* Author: baseline
 .subckt DUT VSS CLK INP INN OUTP OUTN
 XM7 t CLK VSS VSS sky130_fd_pr__nfet_01v8 W=2 L=0.15
 XM1 p INP t VSS sky130_fd_pr__nfet_01v8 W=4 L=0.15

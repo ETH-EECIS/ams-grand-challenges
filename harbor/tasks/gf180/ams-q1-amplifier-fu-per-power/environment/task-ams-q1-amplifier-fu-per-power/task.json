@@ -25,6 +25,7 @@
   "cl_peaking_max_pvt_dB": 0.13773108492960537,
   "runtime_s": 0.2,
   "dut": "dut/gf180/amp_cr.sp",
-  "pdk": "gf180"
+  "pdk": "gf180",
+  "author": "baseline"
  }
 }

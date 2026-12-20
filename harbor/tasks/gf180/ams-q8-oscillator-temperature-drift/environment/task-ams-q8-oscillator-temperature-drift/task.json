@@ -34,6 +34,7 @@
   "osc_corners": true,
   "runtime_s": 26.3,
   "dut": "dut/gf180/osc_relax.sp",
-  "pdk": "gf180"
+  "pdk": "gf180",
+  "author": "baseline"
  }
 }

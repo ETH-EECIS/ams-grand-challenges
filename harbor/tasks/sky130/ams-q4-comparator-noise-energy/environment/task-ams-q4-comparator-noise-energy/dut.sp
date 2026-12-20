@@ -1,4 +1,5 @@
 * Baseline (Q4): StrongARM latch sized for noise x energy (input 30/0.15, tail 1, latch 4/1, resets 0.42)
+* Author: baseline
 .subckt DUT VSS CLK INP INN OUTP OUTN
 XM7 t CLK VSS VSS sky130_fd_pr__nfet_01v8 W=1 L=0.15
 XM1 p INP t VSS sky130_fd_pr__nfet_01v8 W=30 L=0.15

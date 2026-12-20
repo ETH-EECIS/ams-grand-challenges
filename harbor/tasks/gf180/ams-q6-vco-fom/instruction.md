@@ -1,6 +1,6 @@
 # VCO architecture that minimises the VCO figure of merit (GF180MCU (180 nm CMOS, 3.3 V))
 
-This is an open-ended fundamental analog/mixed-signal design challenge (Question Q6, authored by Taekwang Jang, ETH Zurich) evaluated on **GF180MCU (180 nm CMOS, 3.3 V)** using **ngspice**. No known circuit is optimal.
+This is an open-ended fundamental analog/mixed-signal design challenge (Question Q6, authored by Zhishuai Zhang, Oscar Toomey, and Taekwang Jang, ETH Zurich) evaluated on **GF180MCU (180 nm CMOS, 3.3 V)** using **ngspice**. No known circuit is optimal.
 
 `/app/dut.sp` starts as the current baseline (`/app/baseline.sp` holds an unmodified copy). It passes every gate and scores `0.0`. Explore better circuit architectures (topologies, biasing, clocking, noise cancellation, or feedback schemes) and size them across PVT.
 
@@ -8,7 +8,7 @@ This is an open-ended fundamental analog/mixed-signal design challenge (Question
 
 - **Metric**: the VCO FoM = L(1 MHz) - 20 log10(f_osc / 1 MHz) + 10 log10(P / 1 mW), phase noise with flicker, in dB. Lower is better.
 - **Score**: `(baseline - FoM) / 10` (baseline = `0.0`, every 10x improvement = `+1.0`, floor = `-1.0`).
-- **Baseline (GF180MCU · 3.3 V)**: `FoM_dB` = `-180.2`; reference measurements: `f0_Hz` = `2.081e+09`, `P_W` = `0.0117`, `L_1MHz_dBc` = `-124.5`, `FoM_white_dB` = `-180.5`, `FoM_flicker_worst_dB` = `-192.7`, `corner_1f3_Hz` = `6.027e+04`, `swing_V` = `2.481`.
+- **Baseline (GF180MCU · 3.3 V)**: `FoM_dB` = `-186.3`; reference measurements: `f0_Hz` = `2.081e+09`, `P_W` = `0.0117`, `L_1MHz_dBc` = `-130.7`, `FoM_white_dB` = `-187.5`, `FoM_flicker_worst_dB` = `-192.5`, `corner_1f3_Hz` = `3.186e+05`, `swing_V` = `2.481`.
 
 ## Fixed testbench
 

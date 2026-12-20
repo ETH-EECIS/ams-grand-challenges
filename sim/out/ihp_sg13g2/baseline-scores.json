@@ -325,8 +325,8 @@
   "question": "Q6",
   "pdk": "ihp_sg13g2",
   "metric": "FoM_dB",
-  "value": -185.33654059367421,
-  "baseline": -185.33654059367421,
+  "value": -185.3436453070666,
+  "baseline": -185.3436453070666,
   "gates": [
    {
     "metric": "f0_Hz",
@@ -378,8 +378,8 @@
   "question": "Q7",
   "pdk": "ihp_sg13g2",
   "metric": "FoM_flicker_worst_dB",
-  "value": -191.14213931893008,
-  "baseline": -191.14213931893008,
+  "value": -191.1351443997451,
+  "baseline": -191.1351443997451,
   "gates": [
    {
     "metric": "f0_Hz",
@@ -427,7 +427,7 @@
     "metric": "FoM_white_dB",
     "op": "<=",
     "limit": -182.0,
-    "value": -186.26109632961635,
+    "value": -186.26455414783482,
     "pass": true
    }
   ],

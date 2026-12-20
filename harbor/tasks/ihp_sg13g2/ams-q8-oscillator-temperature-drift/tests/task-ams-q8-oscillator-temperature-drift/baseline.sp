@@ -1,4 +1,5 @@
 * Baseline (IHP SG13G2 Q8): RC relaxation oscillator at 1.2 V - comparator with resistive hysteresis, VDD-ratio thresholds, TC-compensated rppd+rhigh timing resistor
+* Author: baseline
 .subckt DUT VSS OUT
 XR1 OUT r1m VSS rppd w=0.5u l=240u m=1
 XR1H r1m vc VSS rhigh w=0.5u l=2.0u m=1

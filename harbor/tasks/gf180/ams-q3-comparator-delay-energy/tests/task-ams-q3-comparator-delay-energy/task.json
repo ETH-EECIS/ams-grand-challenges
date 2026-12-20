@@ -37,6 +37,7 @@
   "v2E_V2J": 1.9480575655565724e-19,
   "runtime_s": 18.6,
   "dut": "dut/gf180/comp_sa.sp",
-  "pdk": "gf180"
+  "pdk": "gf180",
+  "author": "baseline"
  }
 }

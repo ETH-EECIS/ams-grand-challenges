@@ -51,6 +51,7 @@
   "f_min_pvt_Hz": 2084110086.679559,
   "f_max_pvt_Hz": 2108799674.4680336,
   "runtime_s": 244.7,
-  "dut": "dut/lcvco.sp"
+  "dut": "dut/lcvco.sp",
+  "author": "baseline"
  }
 }

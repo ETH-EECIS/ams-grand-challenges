@@ -1,4 +1,5 @@
 * Baseline (GF180MCU Q3): StrongARM latch sized for delay x energy at 3.3 V
+* Author: baseline
 .subckt DUT VSS CLK INP INN OUTP OUTN
 XM7 t CLK VSS VSS nfet_03v3 w=2u l=0.28u m=1
 XM1 p INP t VSS nfet_03v3 w=4u l=0.28u m=1

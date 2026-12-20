@@ -1,4 +1,5 @@
 * Baseline (GF180MCU Q1c, Q2c): 2-stage fully-differential Miller OTA with reset equalizer in 100 MHz SC x2 stage at 3.3 V
+* Author: baseline
 .subckt DUT VSS CLK INP INN OUTP OUTN
 XMBN nb nb VSS VSS nfet_03v3 w=4u l=0.5u m=1
 XRB vdd nb VSS ppolyf_u_1k r_width=1u r_length=25u m=1

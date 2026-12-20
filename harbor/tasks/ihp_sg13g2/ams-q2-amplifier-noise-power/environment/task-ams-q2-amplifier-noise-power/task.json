@@ -25,6 +25,7 @@
   "cl_peaking_max_pvt_dB": -0.005379884160650231,
   "runtime_s": 0.4,
   "dut": "dut/ihp_sg13g2/amp_cr.sp",
-  "pdk": "ihp_sg13g2"
+  "pdk": "ihp_sg13g2",
+  "author": "baseline"
  }
 }

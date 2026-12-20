@@ -527,7 +527,7 @@ def instruction(pdk_name: str, q: str, spec, qmeta, base):
 
     return f"""# {title} ({p.label})
 
-This is an open-ended fundamental analog/mixed-signal design challenge (Question {q}, authored by Taekwang Jang, ETH Zurich) evaluated on **{p.label}** using **ngspice**. No known circuit is optimal.
+This is an open-ended fundamental analog/mixed-signal design challenge (Question {q}, authored by Zhishuai Zhang, Oscar Toomey, and Taekwang Jang, ETH Zurich) evaluated on **{p.label}** using **ngspice**. No known circuit is optimal.
 
 `/app/dut.sp` starts as the current baseline (`/app/baseline.sp` holds an unmodified copy). It passes every gate and scores `0.0`. Explore better circuit architectures (topologies, biasing, clocking, noise cancellation, or feedback schemes) and size them across PVT.
 
@@ -578,7 +578,7 @@ artifacts = ["/app/dut.sp"]
 [task]
 name = "ams-grand-challenges/{pdk_name}/{tid}"
 description = "{title} ({p.label}, ngspice; open-ended continuous-reward challenge)."
-authors = [{{ name = "Taekwang Jang" }}]
+authors = [{{ name = "Zhishuai Zhang" }}, {{ name = "Oscar Toomey" }}, {{ name = "Taekwang Jang" }}]
 
 [metadata]
 category = "Hardware, Embedded, and Low-Level Systems"

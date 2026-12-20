@@ -1,4 +1,5 @@
 * Baseline (GF180MCU Q8): RC relaxation oscillator at 3.3 V - comparator with resistive hysteresis, VDD-ratio thresholds, TC-compensated poly timing resistor
+* Author: baseline
 .subckt DUT VSS OUT
 XR1 OUT r1m VSS ppolyf_u r_width=1u r_length=220u m=1
 XR1N r1m vc VSS npolyf_u r_width=1u r_length=30u m=1

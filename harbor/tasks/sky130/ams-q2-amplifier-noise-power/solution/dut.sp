@@ -1,4 +1,5 @@
 * Baseline (Q1, Q2): current-reuse OTA - stacked PMOS and NMOS input pairs share one bias current
+* Author: baseline
 .subckt DUT VSS INP INN OUT IB
 XMB IB IB VSS VSS sky130_fd_pr__nfet_01v8 W=2 L=1
 XMN3 pd IB VSS VSS sky130_fd_pr__nfet_01v8 W=0.42 L=1
