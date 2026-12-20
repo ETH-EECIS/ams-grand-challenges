@@ -1,5 +1,5 @@
 #!/bin/bash
-# Publish site/index.html and the SVG drawings it links via Cloudflare Workers.
+# Publish site/index.html, the previous design at classic/ and the SVG drawings they link via Cloudflare Workers.
 # Uses CLOUDFLARE_API_TOKEN if set, otherwise falls back to existing local Wrangler OAuth login.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -19,7 +19,9 @@ for r in refs:
     (dist / r).parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(site / r, dist / r)
 shutil.copy2(site / "index.html", dist / "index.html")
-print(f"staged index.html and {len(refs)} drawings")
+(dist / "classic").mkdir()
+shutil.copy2(site / "classic" / "index.html", dist / "classic" / "index.html")
+print(f"staged index.html, classic/index.html and {len(refs)} drawings")
 PY
 
 if [ -n "${CLOUDFLARE_API_TOKEN:-}" ] && [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then

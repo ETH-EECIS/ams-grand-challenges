@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Build site/index.html from measured multi-PDK baselines (SKY130, IHP SG13G2, GF180MCU) and static sections.
+"""Build the site from measured multi-PDK baselines (SKY130, IHP SG13G2, GF180MCU) and static sections.
+
+Writes site/index.html (current design, see modern.py) and site/classic/index.html (previous design).
 
     python3 site/build_page.py
 """
@@ -18,6 +20,11 @@ sys.path.insert(0, str(SIM))
 
 import pdk as pdk_mod  # noqa: E402
 import score as score_mod  # noqa: E402
+
+sys.path.insert(0, str(SITE))
+import modern  # noqa: E402
+
+CANVAS = "../canvas"  # drawings as seen from site/classic/index.html
 
 FU = "<i>f</i><sub>u</sub>"
 
@@ -415,7 +422,7 @@ def question_html(qtuple, bases_by_pdk, zest_by_pdk, active_pdks):
     <div class="impls">
       <div class="impl">
         <h4>Reference topology &amp; testbench<span>{" · ".join(pdk_mod.PDKS[p].short_label for p in active_pdks)} · {sim_label_html()}</span></h4>
-        <figure class="fig"><a class="pane" href="canvas/{folder}/answer.svg" target="_blank" rel="noopener" title="Testbench: {tb}"><img src="canvas/{folder}/answer.svg" alt="Testbench: {tb}"><span class="tag">Testbench</span><span class="an">{an_html}</span></a><a class="pane" href="canvas/{folder}/cell-DUT.svg" target="_blank" rel="noopener" title="Baseline: {dut}"><img src="canvas/{folder}/cell-DUT.svg" alt="Baseline: {dut}"><span class="tag">Baseline</span></a></figure>
+        <figure class="fig"><a class="pane" href="{CANVAS}/{folder}/answer.svg" target="_blank" rel="noopener" title="Testbench: {tb}"><img src="{CANVAS}/{folder}/answer.svg" alt="Testbench: {tb}"><span class="tag">Testbench</span><span class="an">{an_html}</span></a><a class="pane" href="{CANVAS}/{folder}/cell-DUT.svg" target="_blank" rel="noopener" title="Baseline: {dut}"><img src="{CANVAS}/{folder}/cell-DUT.svg" alt="Baseline: {dut}"><span class="tag">Baseline</span></a></figure>
         {"".join(pdk_details)}
       </div>
     </div>
@@ -446,6 +453,11 @@ h1{font:700 clamp(1.8rem,3vw,2.4rem)/1.12 var(--sans);margin:0;letter-spacing:-.
 .bar{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.5rem;margin:-.4rem -2rem 0;padding:.55rem 2rem;background:rgba(246,247,242,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
 nav{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;font-weight:600}
 .sim-switch{display:inline-flex;align-items:center;gap:.35rem;font-size:.85rem}
+.ver{display:inline-flex;border:1px solid var(--rule);border-radius:3px;background:#fff;overflow:hidden;font:600 .83rem/1.2 var(--sans)}
+.ver a,.ver span{padding:.32rem .68rem;text-decoration:none;color:var(--pen)}
+.ver span{background:var(--ink);color:#fff}
+.ver a:hover{background:rgba(31,79,184,.08)}
+.bar-r{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.2rem}
 .sim-lbl{color:var(--ink-2);font-weight:500;margin-right:.15rem}
 .sim-btns{display:inline-flex;border:1px solid var(--rule);border-radius:3px;background:#fff;overflow:hidden}
 .sim-btns button{appearance:none;border:0;border-left:1px solid var(--rule);background:transparent;color:var(--ink-2);font:600 .83rem/1.2 var(--sans);padding:.32rem .68rem;cursor:pointer;transition:background .12s,color .12s}
@@ -533,12 +545,15 @@ SCRIPT = """<script>
       if (mode === 'both') u.searchParams.delete('sim'); else u.searchParams.set('sim', mode);
       history.replaceState(null, '', u.pathname + u.search + u.hash);
     }
+    document.querySelectorAll('[data-keep-query]').forEach(function(a){
+      a.setAttribute('href', a.getAttribute('data-keep-query') + window.location.search);
+    });
   }
   btns.forEach(function(b){
     b.addEventListener('click', function(){ apply(b.getAttribute('data-set-sim'), true); });
   });
   var init = new URLSearchParams(window.location.search).get('sim');
-  if (init) apply(init, false);
+  apply(init || 'both', false);
 })();
 </script>"""
 
@@ -611,6 +626,7 @@ def main():
   </header>
   <div class="bar">
     <nav><a href="#questions">Runnable challenges (10 × {len(active_pdks)} PDKs)</a><a href="#open">Open questions (Q9–Q15)</a><a href="#methods">Methods</a></nav>
+    <div class="bar-r">
     <div class="sim-switch" role="group" aria-label="Simulator view">
       <span class="sim-lbl">Simulator</span>
       <div class="sim-btns">
@@ -618,6 +634,8 @@ def main():
         <button type="button" data-set-sim="ngspice" aria-pressed="false">ngspice</button>
         <button type="button" data-set-sim="zest" aria-pressed="false">Zest</button>
       </div>
+    </div>
+    <div class="ver" role="group" aria-label="Site version"><a href="../" data-keep-query="../">New</a><span>Classic</span></div>
     </div>
   </div>
 
@@ -634,8 +652,14 @@ def main():
 </body>
 </html>
 """
-    (SITE / "index.html").write_text(page)
-    print("wrote", (SITE / "index.html").relative_to(ROOT), len(page), "bytes", f"({len(active_pdks)} PDKs, ngspice + Zest)")
+    new_page = modern.render(
+        sys.modules[__name__], bases_by_pdk, zest_by_pdk, active_pdks,
+        (SITE / "methods.html").read_text(), open_qs,
+    )
+    (SITE / "classic").mkdir(exist_ok=True)
+    for out, text in ((SITE / "index.html", new_page), (SITE / "classic" / "index.html", page)):
+        out.write_text(text)
+        print("wrote", out.relative_to(ROOT), len(text), "bytes", f"({len(active_pdks)} PDKs, ngspice + Zest)")
 
 
 if __name__ == "__main__":
