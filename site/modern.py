@@ -73,7 +73,8 @@ code{font-family:var(--code);font-size:.84em;background:#eef2f0;border-radius:4p
 .hero .wrap{position:relative;z-index:1}
 .eyebrow{display:inline-flex;align-items:center;gap:.5rem;padding:.3rem .8rem;background:#fff;border:1px solid var(--line);border-radius:999px;font-size:.8rem;font-weight:600;color:var(--ink-2);box-shadow:var(--shadow)}
 .eyebrow b{width:.5rem;height:.5rem;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(12,159,110,.18)}
-h1{margin:0;font:700 clamp(1.6rem,3vw,2.5rem)/1.1 var(--sans);letter-spacing:-.028em;background:linear-gradient(115deg,#0b1220 12%,#1d5445 58%,#0c9f6e);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+h1{margin:0;font:500 clamp(2rem,4vw,3.2rem)/1.08 var(--sans);letter-spacing:-.03em;color:var(--ink-2)}
+h1 b{font-weight:800;background:linear-gradient(115deg,#0b1220 5%,#1d5445 50%,#0c9f6e);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
 .lede{margin:.5rem 0 0;max-width:70rem;font-size:1.02rem;color:var(--ink-2)}
 .lede strong{color:var(--ink);font-weight:600}
 .byline{margin-left:.6rem;color:var(--ink-3);font-size:.9rem;white-space:nowrap}
@@ -247,7 +248,7 @@ SCRIPT = """<script>
   }
   btns.forEach(function(b){ b.addEventListener('click', function(){ apply(b.getAttribute('data-set-sim'), true); }); });
   var init = new URLSearchParams(window.location.search).get('sim');
-  if (init) apply(init, false); else keep();
+  keep();
 
   var lb = document.querySelector('dialog.lb');
   if (lb && lb.showModal) {
@@ -283,7 +284,7 @@ SCRIPT = """<script>
 })();
 </script>"""
 
-LOGO = '<svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0b1220"/><path d="M4 16h4l2.4-8 3.6 13 3-9 1.8 4H24" fill="none" stroke="#3ddca0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+LOGO = '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b3b2e"/><stop offset="1" stop-color="#10b981"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#lg)"/><path d="M4.5 20.5h5l3.2-12 4.6 17 3.4-11 2 6h4.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 
 def dual(ng: str, ze: str) -> str:
@@ -465,7 +466,8 @@ def render(b, bases, zest, pdks, methods_html: str, open_html: str) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Analog and Mixed-Signal Circuit Design Grand Challenges</title>
+<title>AMS Grand Challenges</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="description" content="Open-ended fundamental problems in analog and mixed-signal circuit design across three open PDKs (SKY130, IHP SG13G2, GF180MCU) on ngspice and Zest.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -478,20 +480,14 @@ def render(b, bases, zest, pdks, methods_html: str, open_html: str) -> str:
   <a class="brand" href="#top">{LOGO}<span>AMS Grand Challenges</span></a>
   <nav><a href="#questions">Challenges</a><a href="#agreement">Simulators</a><a href="#open">Open questions</a><a href="#methods">Methods</a></nav>
   <span class="grow"></span>
-  <span class="seg-lbl">Simulator</span>
-  <span class="seg" role="group" aria-label="Simulator view">
-    <button type="button" data-set-sim="both" aria-pressed="true">Both</button>
-    <button type="button" data-set-sim="ngspice" aria-pressed="false">ngspice</button>
-    <button type="button" data-set-sim="zest" aria-pressed="false">Zest</button>
-  </span>
   {version_switch("modern", "./", "classic/")}
   <a class="icon-btn" href="{GITHUB}" target="_blank" rel="noopener" aria-label="ETH-EECIS/ams-grand-challenges on GitHub" title="ETH-EECIS/ams-grand-challenges on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="{GH_PATH}"/></svg></a>
 </div></header>
 
 <main id="top">
 <section class="hero"><div class="wrap">
-  <h1>Analog and Mixed-Signal Circuit Design Grand Challenges</h1>
-  <p class="lede">Open-ended, fundamental circuit design problems: the testbench is fixed, <strong>only the black box is designed</strong>. <span class="byline">Q1–Q8 by <strong>Taekwang Jang</strong> (ETH Zurich) · MIT License</span></p>
+  <h1><span>AMS</span> <b>Grand Challenges</b></h1>
+  <p class="lede">Open-ended, fundamental problems in analog and mixed-signal (AMS) circuit design: the testbench is fixed, <strong>only the black box is designed</strong>. <span class="byline">Q1–Q8 by <strong>Taekwang Jang</strong> (ETH Zurich) · MIT License</span></p>
   <div class="stats">
     <div class="stat"><b data-count="{n_q}">{n_q}</b><span>runnable challenges</span></div>
     <div class="stat"><b data-count="{n_p}">{n_p}</b><span>open foundry PDKs</span></div>
@@ -501,7 +497,7 @@ def render(b, bases, zest, pdks, methods_html: str, open_html: str) -> str:
 </div></section>
 
 <section class="blk" id="questions"><div class="wrap">
-  <div class="sec-h"><h2>Runnable challenges</h2><p>Baseline figure of merit on each PDK.</p><span class="legend only-both"><span><i class="dot"></i>ngspice</span><span><i class="dot ze"></i>Zest</span></span></div>
+  <div class="sec-h"><h2>Runnable challenges</h2><p>Baseline figure of merit on each PDK.</p><span class="legend"><span><i class="dot"></i>ngspice</span><span><i class="dot ze"></i>Zest</span></span></div>
   <div class="ov"><table><tr><th></th><th class="c">Circuit</th><th>Goal</th>{ov_hdr}</tr>{"".join(ov)}</table></div>
 </div></section>
 

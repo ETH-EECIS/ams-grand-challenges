@@ -19,6 +19,7 @@ for r in refs:
     (dist / r).parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(site / r, dist / r)
 shutil.copy2(site / "index.html", dist / "index.html")
+shutil.copy2(site / "favicon.svg", dist / "favicon.svg")
 (dist / "classic").mkdir()
 shutil.copy2(site / "classic" / "index.html", dist / "classic" / "index.html")
 print(f"staged index.html, classic/index.html and {len(refs)} drawings")
