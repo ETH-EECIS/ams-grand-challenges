@@ -47,15 +47,15 @@ code{font-family:var(--code);font-size:.84em;background:#eef2f0;border-radius:4p
 
 /* top bar */
 .top{position:sticky;top:0;z-index:30;background:rgba(246,248,247,.82);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:.6rem 1.1rem;height:3.5rem}
-.brand{display:flex;align-items:center;gap:.55rem;font-weight:700;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+.top .wrap{display:flex;align-items:center;gap:.5rem .75rem;height:3.5rem}
+.brand{display:flex;align-items:center;gap:.5rem;font-weight:700;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .brand svg{display:block}
-.top nav{display:flex;gap:.2rem;margin-left:.6rem}
-.top nav a{padding:.35rem .7rem;border-radius:999px;text-decoration:none;color:var(--ink-2);font-weight:500;font-size:.92rem;white-space:nowrap}
+.top nav{display:flex;gap:.1rem;margin-left:.35rem}
+.top nav a{padding:.32rem .55rem;border-radius:999px;text-decoration:none;color:var(--ink-2);font-weight:500;font-size:.87rem;white-space:nowrap}
 .top nav a:hover{background:#e9eeeb;color:var(--ink)}
 .grow{flex:1}
 .seg{display:inline-flex;padding:3px;background:#e9eeeb;border-radius:999px;gap:2px}
-.seg button,.seg a{appearance:none;border:0;background:transparent;color:var(--ink-2);font:600 .8rem/1 var(--sans);padding:.42rem .78rem;border-radius:999px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+.seg button,.seg a{appearance:none;border:0;background:transparent;color:var(--ink-2);font:600 .78rem/1 var(--sans);padding:.4rem .68rem;border-radius:999px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
 .seg button:hover,.seg a:hover{color:var(--ink)}
 .seg [aria-pressed="true"],.seg [aria-current="page"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,18,32,.14)}
 .seg button[data-set-sim="ngspice"][aria-pressed="true"]{color:var(--ng)}
@@ -499,7 +499,7 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str) -> str
   <a class="brand" href="#top">{LOGO}<span>AMS Grand Challenges</span></a>
   <nav><a href="#questions">Challenges</a><a href="#agreement">How it works</a><a href="#details">Details</a><a href="#open">Open questions</a><a href="#methods">Methods</a><a href="#citation">Citation</a></nav>
   <span class="grow"></span>
-  <span class="seg-lbl">Simulator</span>{sim_switch()}
+  {sim_switch()}
   {version_switch("modern", "./", "classic/")}
   <a class="icon-btn" href="{GITHUB}" target="_blank" rel="noopener" aria-label="ETH-EECIS/ams-grand-challenges on GitHub" title="ETH-EECIS/ams-grand-challenges on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="{GH_PATH}"/></svg></a>
 </div></header>
