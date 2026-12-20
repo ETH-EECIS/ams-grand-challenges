@@ -553,7 +553,7 @@ SCRIPT = """<script>
     b.addEventListener('click', function(){ apply(b.getAttribute('data-set-sim'), true); });
   });
   var init = new URLSearchParams(window.location.search).get('sim');
-  apply(init || 'both', false);
+  apply('both', false);
 })();
 </script>"""
 
@@ -628,14 +628,6 @@ def main():
   <div class="bar">
     <nav><a href="#questions">Runnable challenges (10 × {len(active_pdks)} PDKs)</a><a href="#open">Open questions (Q9–Q15)</a><a href="#methods">Methods</a></nav>
     <div class="bar-r">
-    <div class="sim-switch" role="group" aria-label="Simulator view">
-      <span class="sim-lbl">Simulator</span>
-      <div class="sim-btns">
-        <button type="button" data-set-sim="both" aria-pressed="true">ngspice / Zest</button>
-        <button type="button" data-set-sim="ngspice" aria-pressed="false">ngspice</button>
-        <button type="button" data-set-sim="zest" aria-pressed="false">Zest</button>
-      </div>
-    </div>
     <div class="ver" role="group" aria-label="Site version"><a href="../" data-keep-query="../">New</a><span>Classic</span></div>
     </div>
   </div>

@@ -73,8 +73,7 @@ code{font-family:var(--code);font-size:.84em;background:#eef2f0;border-radius:4p
 .hero .wrap{position:relative;z-index:1}
 .eyebrow{display:inline-flex;align-items:center;gap:.5rem;padding:.3rem .8rem;background:#fff;border:1px solid var(--line);border-radius:999px;font-size:.8rem;font-weight:600;color:var(--ink-2);box-shadow:var(--shadow)}
 .eyebrow b{width:.5rem;height:.5rem;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(12,159,110,.18)}
-h1{margin:0;font:500 clamp(2rem,4vw,3.2rem)/1.08 var(--sans);letter-spacing:-.03em;color:var(--ink-2)}
-h1 b{font-weight:800;background:linear-gradient(115deg,#0b1220 5%,#1d5445 50%,#0c9f6e);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+h1{margin:0;font:800 clamp(2rem,4vw,3.2rem)/1.08 var(--sans);letter-spacing:-.03em;width:fit-content;background:linear-gradient(115deg,#0b1220 5%,#1d5445 50%,#0c9f6e);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
 .lede{margin:.5rem 0 0;max-width:70rem;font-size:1.02rem;color:var(--ink-2)}
 .lede strong{color:var(--ink);font-weight:600}
 .byline{margin-left:.6rem;color:var(--ink-3);font-size:.9rem;white-space:nowrap}
@@ -487,7 +486,7 @@ def render(b, bases, zest, pdks, methods_html: str, open_html: str) -> str:
 
 <main id="top">
 <section class="hero"><div class="wrap">
-  <h1><span>AMS</span> <b>Grand Challenges</b></h1>
+  <h1>AMS Grand Challenges</h1>
   <p class="lede">Open-ended, fundamental problems in analog and mixed-signal (AMS) circuit design: the testbench is fixed, <strong>only the black box is designed</strong>. <span class="byline">Q1–Q8 by <strong>Taekwang Jang</strong> (ETH Zurich) · MIT License</span></p>
   <div class="stats">
     <div class="stat"><b data-count="{n_q}">{n_q}</b><span>runnable challenges</span></div>
