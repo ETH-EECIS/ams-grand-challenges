@@ -156,8 +156,8 @@ def test_site():
     assert 'href="https://github.com/ETH-EECIS/ams-grand-challenges"' in html
     assert 'href="https://github.com/ETH-EECIS/ams-grand-challenges/blob/main/sim/dut/amp_cr.sp"' in html
     assert 'class="by"' in html and ">baseline</a>" in html
-    assert "data-set-sim" not in html and "Two simulators, one answer" not in html
-    assert "Every 10× is +1" not in html and "The baseline scores 0" not in html
+    assert 'data-set-sim="both"' in html and "Two simulators, one answer" in html
+    assert "Every 10× is +1" not in html and "The baseline scores 0" not in html and "scale-track" not in html
     assert "Design challenges" not in html and "floating-inverter-amplifier" not in html.lower()
     assert "data-count" not in html and "@keyframes drift" not in html and ".rv{" not in html
     assert "Q1–Q8 by" not in html and 'class="byline"' not in html

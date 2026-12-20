@@ -116,11 +116,9 @@ python3 -W error tests/test_repo.py
 
 ```bibtex
 @misc{zhang2026ams,
-  title        = {AMS Grand Challenges: Open-Ended Analog and Mixed-Signal Circuit Design Benchmarks Across Open Foundry PDKs},
-  author       = {Zhang, Zhishuai and Toomey, Oscar and Jang, Taekwang},
-  year         = {2026},
-  organization = {ETH Zurich},
-  url          = {https://grand-challenges.chip-arena.com},
-  note         = {GitHub: https://github.com/ETH-EECIS/ams-grand-challenges}
+  title  = {AMS Grand Challenges},
+  author = {Zhang, Zhishuai and Toomey, Oscar and Jang, Taekwang},
+  year   = {2026},
+  url    = {https://grand-challenges.chip-arena.com}
 }
 ```
