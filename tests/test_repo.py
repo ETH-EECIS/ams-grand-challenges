@@ -243,9 +243,12 @@ def test_site():
     assert 'href="https://github.com/ETH-EECIS/ams-grand-challenges/blob/main/sim/dut/amp_cr.sp"' in html
     assert 'class="base"' in html and ">Baseline</a>" in html, "unbeaten baselines must be marked"
     assert f">{n_rec} / 30</b><span>baselines beaten" in html, "the header must count the records"
-    marks = re.findall(r'<div class="res rec">.*?</div><div class="cs">(.*?)</div></div>', html)
-    assert len(marks) == 3 * n_rec and all(re.match(r'<a class="who".*?</svg>[^<]+</a>', m) for m in marks), (
-        "overview, detail table and record panel must show the trophy and the name together, first on the second line"
+    assert '<body data-sim="ngspice">' in html, "default simulator view must be ngspice"
+    assert html.count('<div class="podium ') == 30, "overview must render a 3-PDK podium cell for all 10 challenges"
+    gold_hits = re.findall(r'<div class="pr r1 has">.*?<a class="who"[^>]+>[^<]+</a>.*?</div>', html)
+    assert len(gold_hits) == n_rec, f"expected {n_rec} occupied 1st-place podium rows in overview, got {len(gold_hits)}"
+    assert html.count('<div class="pr r2 ') == 30 and html.count('<div class="pr r3 ') == 30 and html.count('<div class="pr rb">') == 30, (
+        "every overview cell must stack Gold (1st), Silver (2nd), Bronze (3rd), and Baseline on separate rows"
     )
     for green in ("#0c9f6e", "#10b981", "#0b3b2e", "#e6f6ef", "#0D6E52"):
         assert green.lower() not in (html + (ROOT / "site/favicon.svg").read_text()).lower(), f"old green {green} on the page"
