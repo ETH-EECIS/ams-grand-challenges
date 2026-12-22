@@ -185,6 +185,8 @@ def test_records():
 
 
 def test_site():
+    import record
+
     html = (ROOT / "site/index.html").read_text()
     refs = sorted(set(re.findall(r'(?:src|href)="(canvas/[^"#?]+)"', html)))
     assert len(refs) == 12, f"expected 12 SVG refs (6 benches x 2), got {len(refs)}"
@@ -193,7 +195,11 @@ def test_site():
     assert "SKY130" in html and "IHP SG13G2" in html and "GF180MCU" in html
     assert 'href="https://github.com/ETH-EECIS/ams-grand-challenges"' in html
     assert 'href="https://github.com/ETH-EECIS/ams-grand-challenges/blob/main/sim/dut/amp_cr.sp"' in html
-    assert 'class="by"' in html and ">baseline</a>" in html
+    assert 'class="base"' in html and ">Baseline</a>" in html, "unbeaten baselines must be marked"
+    n_rec = sum(len(record.load_records(p)) for p in pdk.PDK_ORDER)
+    assert html.count('<td class="cell rec">') == n_rec and html.count('class="hit"') == n_rec, "every record needs its cell"
+    for green in ("#0c9f6e", "#10b981", "#0b3b2e", "#e6f6ef", "#0D6E52"):
+        assert green.lower() not in (html + (ROOT / "site/favicon.svg").read_text()).lower(), f"old green {green} on the page"
     assert 'data-set-sim="both"' in html and "Two simulators, one answer" in html
     assert "Every 10× is +1" not in html and "The baseline scores 0" not in html and "scale-track" not in html
     assert "Design challenges" not in html and "floating-inverter-amplifier" not in html.lower()

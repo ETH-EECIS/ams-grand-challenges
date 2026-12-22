@@ -16,24 +16,50 @@ GITHUB_BLOB = f"{GITHUB}/blob/main"
 FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital@0;1&display=swap"
 GH_PATH = "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
 
+# ETH Zurich corporate colours
+ETH_BLUE, ETH_BRONZE, ETH_RED, ETH_GREY = "#215CAF", "#8E6713", "#B7352D", "#6F6F6F"
+
 # bench family -> (label, accent colour)
 FAMILY = {
-    "amp": ("CT amplifier", "#0c9f6e"),
-    "amp_clk": ("Clocked amplifier", "#0891b2"),
-    "comp": ("Comparator", "#7c3aed"),
-    "pd": ("Phase detector", "#d97706"),
-    "vco": ("VCO", "#e11d48"),
-    "osc": ("Oscillator", "#2563eb"),
+    "amp": ("CT amplifier", ETH_BLUE),
+    "amp_clk": ("Clocked amplifier", ETH_BLUE),
+    "comp": ("Comparator", ETH_BLUE),
+    "pd": ("Phase detector", ETH_BLUE),
+    "vco": ("VCO", ETH_BLUE),
+    "osc": ("Oscillator", ETH_BLUE),
 }
-PDK_COLOR = {"sky130": "#4f46e5", "ihp_sg13g2": "#ea580c", "gf180": "#0d9488"}
+PDK_COLOR = {"sky130": ETH_BLUE, "ihp_sg13g2": ETH_RED, "gf180": ETH_GREY}
+
+# marks of record holders and baselines, shared with the classic page
+HOLDER_CSS = """/* who holds a cell: records are tinted and named, baselines stay quiet */
+.ov td.cell{padding:.5rem .9rem .5rem 1rem;min-width:13.2rem}
+.ov td.cell.rec{background:var(--tint)}
+.cv{display:flex;align-items:baseline;gap:.6rem}
+.num{font:700 1.08rem/1.25 var(--sans);letter-spacing:-.01em;color:var(--ink-2)}
+.num small{font-size:.76rem;font-weight:500;letter-spacing:0;color:var(--ink-3)}
+.rec .num{color:var(--deep)}
+.up{font:700 .8rem/1.2 var(--sans);color:var(--accent)}
+.cs{display:flex;align-items:baseline;gap:.6rem;margin-top:.08rem;font:500 .8rem/1.35 var(--sans);color:var(--ink-3)}
+.z2{color:var(--ze)}
+.cs a.who,a.who{white-space:nowrap;font-weight:700;color:var(--deep);text-decoration:none}
+.who svg{margin-right:.3rem;vertical-align:-.12em}
+.cs a.base,a.base{color:var(--ink-3);font-weight:500;text-decoration:none}
+a.who:hover,a.base:hover{text-decoration:underline;text-underline-offset:2px}
+[data-sim="both"] .n-ze,[data-sim="ngspice"] .n-ze,[data-sim="ngspice"] .z2,[data-sim="zest"] .n-ng,[data-sim="zest"] .z2{display:none}
+.key{display:flex;flex-wrap:wrap;gap:.3rem 1.6rem;margin:0 0 .7rem;font-size:.88rem;color:var(--ink-2)}
+.key span{display:inline-flex;align-items:center;gap:.5rem}
+.key i{width:1.5rem;height:1rem;border-radius:3px;border:1px solid var(--line-2);background:#fff}
+.key i.k-rec{background:var(--tint-2);border-color:#a6bedf}
+.key b{color:var(--ink);font-weight:700}
+"""
 
 CSS = """:root{
-  --bg:#f6f8f7; --card:#fff; --line:#e3e8e5; --line-2:#cfd8d3; --ink:#0b1220; --ink-2:#4b5a55; --ink-3:#7d8a85;
-  --ng:#2563eb; --ze:#0c9f6e; --accent:#0c9f6e;
+  --bg:#fff; --card:#fff; --line:#dfe4ec; --line-2:#c5cedb; --ink:#14191f; --ink-2:#4a5361; --ink-3:#6f7785;
+  --ng:#215CAF; --ze:#8E6713; --accent:#215CAF; --deep:#08407E; --tint:#e9eff7; --tint-2:#d3deef;
   --sans:"Inter","Helvetica Neue",Arial,sans-serif;
   --math:"STIX Two Text","Times New Roman",serif;
   --code:"JetBrains Mono",ui-monospace,Menlo,monospace;
-  --shadow:0 1px 2px rgba(11,18,32,.04),0 8px 28px -12px rgba(11,18,32,.12);
+  --shadow:none;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -43,18 +69,18 @@ a{color:inherit}
 .m{font-family:var(--math);font-size:1.08em;white-space:nowrap}
 .m i,i{font-family:var(--math);font-style:italic}
 sub,sup{font-size:.7em;line-height:0}
-code{font-family:var(--code);font-size:.84em;background:#eef2f0;border-radius:4px;padding:.05em .32em;color:#24332d}
+code{font-family:var(--code);font-size:.84em;background:#eef2f8;border-radius:4px;padding:.05em .32em;color:#1f2a3a}
 
 /* top bar */
-.top{position:sticky;top:0;z-index:30;background:rgba(246,248,247,.82);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.9);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:.5rem .75rem;height:3.5rem}
 .brand{display:flex;align-items:center;gap:.5rem;font-weight:700;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .brand svg{display:block}
 .top nav{display:flex;gap:.1rem;margin-left:.35rem}
 .top nav a{padding:.32rem .55rem;border-radius:999px;text-decoration:none;color:var(--ink-2);font-weight:500;font-size:.87rem;white-space:nowrap}
-.top nav a:hover{background:#e9eeeb;color:var(--ink)}
+.top nav a:hover{background:#e9eef5;color:var(--ink)}
 .grow{flex:1}
-.seg{display:inline-flex;padding:3px;background:#e9eeeb;border-radius:999px;gap:2px}
+.seg{display:inline-flex;padding:3px;background:#e9eef5;border-radius:999px;gap:2px}
 .seg button,.seg a{appearance:none;border:0;background:transparent;color:var(--ink-2);font:600 .78rem/1 var(--sans);padding:.4rem .68rem;border-radius:999px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
 .seg button:hover,.seg a:hover{color:var(--ink)}
 .seg [aria-pressed="true"],.seg [aria-current="page"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,18,32,.14)}
@@ -62,23 +88,24 @@ code{font-family:var(--code);font-size:.84em;background:#eef2f0;border-radius:4p
 .seg button[data-set-sim="zest"][aria-pressed="true"]{color:var(--ze)}
 .seg-lbl{font-size:.78rem;font-weight:500;color:var(--ink-3);white-space:nowrap}
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:2.2rem;height:2.2rem;border-radius:999px;color:var(--ink-2);flex-shrink:0}
-.icon-btn:hover{background:#e9eeeb;color:var(--ink)}
+.icon-btn:hover{background:#e9eef5;color:var(--ink)}
 
-/* hero (completely static on load) */
-.hero{position:relative;padding:1.8rem 0 1.4rem;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;background:
-  radial-gradient(38rem 22rem at 12% 8%,rgba(12,159,110,.14),transparent 70%),
-  radial-gradient(34rem 22rem at 88% 0%,rgba(37,99,235,.11),transparent 70%),
-  radial-gradient(30rem 20rem at 62% 96%,rgba(124,58,237,.08),transparent 70%)}
-.hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(11,18,32,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(11,18,32,.04) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 80% 90% at 50% 0%,#000 30%,transparent 78%);-webkit-mask-image:radial-gradient(ellipse 80% 90% at 50% 0%,#000 30%,transparent 78%)}
-.hero .wrap{position:relative;z-index:1}
-h1{margin:0;font:800 clamp(2rem,4vw,3.2rem)/1.08 var(--sans);letter-spacing:-.03em;width:fit-content;background:linear-gradient(115deg,#0b1220 5%,#1d5445 50%,#0c9f6e);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
-.lede{margin:.5rem 0 0;max-width:64rem;font-size:1.02rem;color:var(--ink-2)}
-.lede strong{color:var(--ink);font-weight:600}
-.stats{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.1rem}
-.stat{background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:12px;padding:.5rem .9rem;box-shadow:var(--shadow);display:flex;align-items:baseline;gap:.5rem}
-.stat b{font:800 1.5rem/1 var(--sans);letter-spacing:-.03em}
-.stat>span{color:var(--ink-2);font-size:.86rem;font-weight:500}
+/* hero: one flat field of ETH blue with the scoreboard */
+.hero{background:var(--accent);color:#fff;padding:1.8rem 0 1.6rem}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2rem 4rem;align-items:center}
+h1{margin:0;font:800 clamp(2.1rem,4.4vw,3.5rem)/1.05 var(--sans);letter-spacing:-.03em}
+.lede{margin:.8rem 0 0;max-width:40rem;font-size:1.08rem;line-height:1.5;color:#e4ecf7}
+.lede strong{color:#fff;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:.8rem 2.2rem;margin-top:1.6rem}
+.stat b{display:block;font:800 1.7rem/1.1 var(--sans);letter-spacing:-.03em}
+.stat>span{font-size:.88rem;color:#d3deef}
+.board{display:grid;grid-template-columns:auto repeat(3,5.4rem);gap:4px 5px;align-items:center;font-size:.8rem}
+.board .h{color:#d3deef;font-weight:500;text-align:center;padding-bottom:.15rem}
+.board .r{color:#fff;font-weight:700;padding-right:.5rem;text-align:right}
+.board a{display:flex;align-items:center;justify-content:center;height:1.16rem;border-radius:3px;background:rgba(255,255,255,.16);text-decoration:none;font:700 .76rem/1 var(--sans)}
+.board a.hit{background:#fff;color:var(--deep)}
+.board a:hover{outline:2px solid #fff;outline-offset:1px}
+.board .cap{grid-column:1/-1;margin-top:.5rem;color:#e4ecf7;font-size:.86rem;white-space:nowrap}
 
 /* sections */
 section.blk{padding:1.6rem 0 0}
@@ -88,28 +115,15 @@ section.blk{padding:1.6rem 0 0}
 .legend{display:inline-flex;gap:1rem;font-size:.82rem;color:var(--ink-2);font-weight:500}
 .dot{display:inline-block;width:.5rem;height:.5rem;border-radius:50%;margin-right:.4rem;vertical-align:.06em;background:var(--ng)}
 .dot.ze{background:var(--ze)}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem 1.2rem;box-shadow:var(--shadow)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;box-shadow:var(--shadow)}
 
-/* author / netlist attribution pill */
-.cell-row{display:inline-flex;align-items:center;gap:.6rem}
-.by{display:inline-flex;align-items:center;padding:.15rem .48rem;border-radius:999px;background:#eef2f0;border:1px solid var(--line);color:var(--ink-2);font:500 .71rem/1.2 var(--code);text-decoration:none;transition:background .14s,border-color .14s,color .14s}
-.by:hover{background:#e1ece6;border-color:#9fcbb9;color:#0b5d41}
-.by.rec{background:#e6f6ef;border-color:#8fd9bd;color:#096a4a;font-weight:600}
-.rc{display:flex;align-items:center;gap:.55rem;white-space:nowrap}
-.rc2{margin:.22rem 0 0 .9rem;line-height:1}
-.gain{padding:.12rem .4rem;border-radius:6px;background:#dff5ea;color:#08734d;font:600 .72rem/1.25 var(--sans);font-variant-numeric:tabular-nums;cursor:default}
-.side{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem}
-.na{color:var(--ink-3);font-weight:400;font-size:.82rem}
-body[data-sim="both"] .na{display:none}
-body[data-sim="ngspice"] .rc2{margin-left:0}
-body[data-sim="zest"] .gain{display:none}
-body[data-sim="zest"] .rc2{margin-left:0}
-.recrow td,.recrow th{border-top:1px solid var(--line)}
-.record{margin-top:.8rem;padding-top:.7rem;border-top:1px solid var(--line)}
-.record h5{display:flex;align-items:center;gap:.5rem;margin:0 0 .3rem;font-size:.86rem}
-.record h5 small{color:var(--ink-2);font-weight:400}
-.record p{margin:0 0 .4rem;font-size:.82rem;color:var(--ink-2)}
-.by.rec:hover{background:#d3f0e3;border-color:#0c9f6e}
+""" + HOLDER_CSS + """.fac tr.recrow th,.fac tr.recrow td{background:var(--tint);border-top:0;padding-top:.45rem;padding-bottom:.45rem}
+.fac tr.recrow td .up,.fac tr.recrow td .who{display:block;margin-top:.12rem}
+.record{margin-top:.8rem;padding:.8rem .9rem;background:var(--tint);border-radius:6px}
+.record h5{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .7rem;margin:0 0 .3rem;font-size:.9rem}
+.record h5 small{color:var(--ink-3);font-weight:400;font-size:.78rem}
+.record p{margin:0 0 .5rem;font-size:.84rem;color:var(--ink-2)}
+.pdk h4 .base{margin-left:auto;font-size:.76rem}
 
 /* how it works & simulator agreement */
 .duo{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:1rem;align-items:stretch}
@@ -117,10 +131,10 @@ body[data-sim="zest"] .rc2{margin-left:0}
 .duo .panel{flex:1}
 .how{display:grid;gap:.82rem}
 .step{display:grid;grid-template-columns:1.95rem minmax(0,1fr);gap:.08rem .72rem}
-.step em{display:inline-flex;align-items:center;justify-content:center;width:1.95rem;height:1.95rem;border-radius:10px;background:#e8f5ef;color:#0b7a55;font:700 .9rem/1 var(--sans);font-style:normal;grid-row:span 2}
+.step em{display:inline-flex;align-items:center;justify-content:center;width:1.95rem;height:1.95rem;border-radius:10px;background:#e9eff7;color:#215CAF;font:700 .9rem/1 var(--sans);font-style:normal;grid-row:span 2}
 .step h3{margin:0;font:700 .97rem/1.3 var(--sans);letter-spacing:-.01em}
 .step p{margin:0;color:var(--ink-2);font-size:.87rem}
-.sp-ex{margin:.9rem 0 0;padding:.6rem .8rem;background:#f4f7f5;border:1px solid var(--line);border-radius:10px;font:400 .77rem/1.48 var(--code);color:#1f2e28;overflow-x:auto}
+.sp-ex{margin:.9rem 0 0;padding:.6rem .8rem;background:#f5f7fa;border:1px solid var(--line);border-radius:10px;font:400 .77rem/1.48 var(--code);color:#1f2a3a;overflow-x:auto}
 .sp-ex .cm{color:var(--ink-3)}
 
 /* agreement chart */
@@ -128,7 +142,7 @@ body[data-sim="zest"] .rc2{margin-left:0}
 .agree-row>span{font-size:.86rem;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .agree-row>span b{color:var(--ink);font-weight:700;margin-right:.45rem}
 .track{position:relative;height:100%;border-bottom:1px dashed var(--line)}
-.track .band{position:absolute;top:0;bottom:-1px;background:rgba(12,159,110,.07)}
+.track .band{position:absolute;top:0;bottom:-1px;background:rgba(33,92,175,.08)}
 .track .zero{position:absolute;top:0;bottom:-1px;width:1.5px;background:var(--line-2)}
 .track .pt{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent);opacity:.92;transition:transform .15s}
 .track .pt:hover{transform:scale(1.5);z-index:2}
@@ -137,12 +151,12 @@ body[data-sim="zest"] .rc2{margin-left:0}
 .axis .tk{position:absolute;top:.35rem;transform:translateX(-50%);font-size:.74rem;color:var(--ink-3)}
 .agree-foot{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;justify-content:space-between;margin-top:.6rem;font-size:.82rem;color:var(--ink-2)}
 .agree-big{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .7rem;margin:0 0 .55rem}
-.agree-big b{font:800 1.4rem/1 var(--sans);letter-spacing:-.03em;color:#0a7d57}
+.agree-big b{font:800 1.4rem/1 var(--sans);letter-spacing:-.03em;color:var(--accent)}
 .agree-big span{font-size:.86rem;color:var(--ink-2)}
 
 /* overview leaderboard */
 .qid{display:inline-flex;align-items:center;justify-content:center;min-width:2.6rem;height:1.6rem;padding:0 .5rem;border-radius:8px;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);font:800 .88rem/1 var(--sans);letter-spacing:-.01em;text-decoration:none}
-.ov{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow-x:auto}
+.ov{background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);overflow-x:auto}
 .ov th,.ov td{text-align:left;padding:.42rem 1rem;border-top:1px solid var(--line);white-space:nowrap;font-size:.9rem;vertical-align:middle}
 .ov tr:first-child th{border-top:0;font-size:.74rem;font-weight:600;color:var(--ink-3);padding-top:.6rem;padding-bottom:.5rem}
 .ov td{font-weight:600}
@@ -153,7 +167,7 @@ body[data-sim="zest"] .rc2{margin-left:0}
 .v-ng,.v-ze{display:block;line-height:1.4}
 
 /* detail cards */
-.q{scroll-margin-top:4.5rem;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin-top:.85rem;overflow:hidden}
+.q{scroll-margin-top:4.5rem;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);margin-top:.85rem;overflow:hidden}
 .q-head{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .8rem;padding:.7rem 1.2rem;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 9%,#fff),#fff 62%);border-bottom:1px solid var(--line)}
 .q-head::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
 .q-head h3{margin:0;font:700 1.12rem/1.25 var(--sans);letter-spacing:-.02em}
@@ -191,14 +205,14 @@ table{border-collapse:collapse;width:100%}
 .meas th,.meas td{padding:.08rem .6rem .08rem 0;font-size:.78rem;text-align:left;white-space:nowrap}
 .meas th{font-weight:400;color:var(--ink-2)}
 .meas td{font-weight:600}
-.meas td.col-ze{color:#0a7d57}
+.meas td.col-ze{color:var(--ze)}
 .meas tr.mh th{font-size:.68rem;font-weight:600;color:var(--ink-3);border-bottom:1px solid var(--line)}
 .gate{margin:.35rem 0 0;font-size:.74rem;line-height:1.4;color:var(--ink-3)}
 .gate b{color:var(--ink-2);margin-right:.4rem}
 
 /* open questions & methods */
 .open{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:.7rem}
-.oq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem;box-shadow:var(--shadow);--c:#64748b}
+.oq{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;box-shadow:var(--shadow);--c:#64748b}
 .oq h3{margin:.45rem 0 .25rem;font:700 .96rem/1.3 var(--sans);letter-spacing:-.01em}
 .oq p{margin:0;color:var(--ink-2);font-size:.85rem}
 .method{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:.4rem 2rem;padding:.8rem 0;border-top:1px solid var(--line)}
@@ -210,9 +224,9 @@ table{border-collapse:collapse;width:100%}
 
 /* compact standard citation */
 .bib-box{position:relative;max-width:46rem}
-.bib-box pre{margin:0;padding:.7rem 4.6rem .7rem .9rem;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);font:400 .78rem/1.5 var(--code);color:#1f2e28;overflow-x:auto}
-.copy-btn{position:absolute;top:.5rem;right:.5rem;appearance:none;border:1px solid var(--line);background:#f6f8f7;color:var(--ink-2);font:600 .73rem/1 var(--sans);padding:.34rem .6rem;border-radius:7px;cursor:pointer;transition:background .14s,border-color .14s,color .14s}
-.copy-btn:hover{background:#e8f5ef;border-color:#8fd9bd;color:#096a4a}
+.bib-box pre{margin:0;padding:.7rem 4.6rem .7rem .9rem;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);font:400 .78rem/1.5 var(--code);color:#1f2a3a;overflow-x:auto}
+.copy-btn{position:absolute;top:.5rem;right:.5rem;appearance:none;border:1px solid var(--line);background:#f5f7fa;color:var(--ink-2);font:600 .73rem/1 var(--sans);padding:.34rem .6rem;border-radius:7px;cursor:pointer;transition:background .14s,border-color .14s,color .14s}
+.copy-btn:hover{background:var(--tint);border-color:#a6bedf;color:var(--accent)}
 
 footer{margin-top:2rem;border-top:1px solid var(--line);padding:1.5rem 0 2.2rem;color:var(--ink-3);font-size:.86rem}
 footer .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;justify-content:space-between}
@@ -229,12 +243,12 @@ dialog.lb{border:0;padding:0;border-radius:18px;width:min(96vw,1400px);height:mi
 dialog.lb::backdrop{background:rgba(11,18,32,.45);backdrop-filter:blur(4px)}
 dialog.lb img{width:100%;height:100%;object-fit:contain;padding:2.6rem 1.2rem 1.2rem}
 dialog.lb header{position:absolute;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:center;padding:.6rem .7rem .6rem 1.2rem;font-weight:600;font-size:.9rem}
-dialog.lb button{appearance:none;border:0;background:#e9eeeb;width:2rem;height:2rem;border-radius:50%;cursor:pointer;font-size:1.1rem;line-height:1;color:var(--ink)}
+dialog.lb button{appearance:none;border:0;background:#e9eef5;width:2rem;height:2rem;border-radius:50%;cursor:pointer;font-size:1.1rem;line-height:1;color:var(--ink)}
 
 @media (max-width:1500px){.q-body{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.pdks{grid-column:1/-1}}
-@media (max-width:1100px){.top nav{display:none}.duo{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1100px){.hero .wrap{gap:1.6rem 2rem}.board{grid-template-columns:auto repeat(3,4.4rem)}.top nav{display:none}.duo{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:1040px){.ov .c{display:none}.ov th,.ov td{padding:.35rem .45rem;font-size:.8rem}.ov th:first-child,.ov td:first-child{padding-left:.6rem}}
-@media (max-width:820px){.wrap{padding:0 1.1rem}.method{grid-template-columns:minmax(0,1fr)}.q-body{grid-template-columns:minmax(0,1fr)}.pdks{grid-template-columns:minmax(0,1fr);gap:.8rem}.agree-row{grid-template-columns:9.6rem minmax(0,1fr)}.seg-lbl{display:none}}
+@media (max-width:820px){.wrap{padding:0 1.1rem}.hero .wrap{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:auto repeat(3,minmax(0,1fr))}.board .cap{white-space:normal}.ov td.cell{min-width:11rem}.method{grid-template-columns:minmax(0,1fr)}.q-body{grid-template-columns:minmax(0,1fr)}.pdks{grid-template-columns:minmax(0,1fr);gap:.8rem}.agree-row{grid-template-columns:9.6rem minmax(0,1fr)}.seg-lbl{display:none}}
 @media (max-width:560px){.brand span{display:none}.figs{grid-template-columns:minmax(0,1fr)}.agree-row>span em{display:none}}
 """
 
@@ -295,7 +309,7 @@ SCRIPT = """<script>
 })();
 </script>"""
 
-LOGO = '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b3b2e"/><stop offset="1" stop-color="#10b981"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#lg)"/><path d="M4.5 20.5h5l3.2-12 4.6 17 3.4-11 2 6h4.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+LOGO = '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#215CAF"/><path d="M4.5 20.5h5l3.2-12 4.6 17 3.4-11 2 6h4.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 
 def dual(ng: str, ze: str) -> str:
@@ -341,25 +355,55 @@ def version_switch(current: str, to_modern: str, to_classic: str) -> str:
     )
 
 
-def author_badge(author: str, rel_path: str) -> str:
-    esc = html_mod.escape(author)
-    cls = "by" if author.strip().lower() == "baseline" else "by rec"
-    url = f"{GITHUB_BLOB}/{rel_path}"
+CUP = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M4 1h8v1.6h2.6v1.9A3.4 3.4 0 0 1 11.500 7.900 4 4 0 0 1 8.900 9.900V12h2.300v2H4.800v-2h2.300V9.900a4 4 0 0 1-2.600-2A3.400 3.400 0 0 1 1.400 4.500V2.600H4Zm0 3.100H2.900v.4c0 .8.400 1.400 1.100 1.700Zm8 0v2.100c.700-.300 1.100-.900 1.100-1.700v-.4Z"/></svg>'
+
+
+def holder(author: str, rel_path: str, text: str | None = None) -> str:
+    """Link to a netlist: the name of a record holder, or a quiet `Baseline`."""
+    base = author.strip().lower() == "baseline"
+    label = text or ("Baseline" if base else author)
     title = html_mod.escape(f"SPICE netlist by {author} ({rel_path})")
-    return f'<a class="{cls}" href="{url}" target="_blank" rel="noopener" title="{title}">{esc}</a>'
+    mark = "" if base else CUP
+    return (
+        f'<a class="{"base" if base else "who"}" href="{GITHUB_BLOB}/{rel_path}" target="_blank" rel="noopener" '
+        f'title="{title}">{mark}{html_mod.escape(label)}</a>'
+    )
+
+
+def better(metric: str, base: float, now: float) -> str:
+    """How much better a record is than the baseline, whichever direction is better."""
+    if "dB" in metric:
+        return f"{abs(now - base):.1f} dB better"
+    return f"{abs(100 * (now / base - 1)):.0f}% better"
+
+
+def number(text: str) -> str:
+    """Split `2.50 MHz/µW` into a large figure and a small unit."""
+    n, _, unit = text.partition(" ")
+    return f"{n} <small>{unit}</small>" if unit else n
+
+
+def board_cell(metric, fmt, base, base_ze, rec, link) -> str:
+    """One question on one PDK in the overview: best value, by how much, and who holds it."""
+    now, now_ze = (rec["metrics"], rec.get("zest")) if rec else (base, base_ze)
+    ng, ze = fmt(now[metric]), fmt(now_ze[metric]) if now_ze else "–"
+    up = ""
+    if rec:
+        tip = html_mod.escape(re.sub("<[^>]+>", "", fmt(base[metric])))
+        up = f'<span class="up n-ng" title="baseline {tip}">{better(metric, base[metric], now[metric])}</span>'
+        if now_ze and base_ze:
+            up += f'<span class="up n-ze">{better(metric, base_ze[metric], now_ze[metric])}</span>'
+    return (
+        f'<td class="cell{" rec" if rec else ""}"><div class="cv"><span class="num n-ng">{number(ng)}</span>'
+        f'<span class="num n-ze">{number(ze)}</span>{up}</div>'
+        f'<div class="cs">{link}<span class="z2">Zest {ze.partition(" ")[0]}</span></div></td>'
+    )
 
 
 def current_record(records, p, qid):
     """Current record of a question on a PDK, or None while the baseline is still the best."""
     r = records.get(p, {}).get(qid)
     return r[-1] if r else None
-
-
-def gain_pill(metric: str, base: float, now: float) -> str:
-    """Improvement of a record over the baseline: dB for dB figures of merit, percent otherwise."""
-    d = now - base if "dB" in metric else 100 * (now / base - 1)
-    text = f"{abs(d):.1f} dB" if "dB" in metric else f"{abs(d):.0f}%"
-    return f'<span class="gain">{"↑" if d > 0 else "↓"} {text}</span>'
 
 
 def delta_db(metric: str, ng: float, ze: float) -> float:
@@ -413,7 +457,7 @@ def agreement(b, bases, zest, pdks) -> str:
 </div>"""
 
 
-def record_html(rec, measured, p, qid) -> str:
+def record_html(rec, measured, p, qid, metric, base) -> str:
     """Measurements of the current record, below the baseline's."""
     if not rec:
         return ""
@@ -423,7 +467,7 @@ def record_html(rec, measured, p, qid) -> str:
         for lab, fn in measured
     )
     return (
-        f'<div class="record"><h5>Record {author_badge(rec["author"], f"sim/records/{p}/{qid}.sp")}<small>{rec["date"]}</small></h5>'
+        f'<div class="record"><h5>{holder(rec["author"], f"sim/records/{p}/{qid}.sp")}<span class="up">{better(metric, base[metric], rec["metrics"][metric])}</span><small>{rec["date"]}</small></h5>'
         f'<p>{html_mod.escape(rec["topology"])}</p>'
         f'<div class="mwrap"><table class="meas"><tr class="mh"><th></th><th>ngspice</th><th>Zest</th></tr>{rows}</table></div></div>'
     )
@@ -450,15 +494,19 @@ def question(b, q, bases, zest, meta, pdks, records) -> str:
             f'<th><span class="m">{sym}</span>{f"<small>{desc}</small>" if desc else ""}</th>{cells}</tr>'
         )
     att_cells = "".join(
-        f"<td>{author_badge(*meta[(p, qid)])}</td>" if (p, qid) in meta else "<td>–</td>"
+        f"<td>{holder(*meta[(p, qid)])}</td>" if (p, qid) in meta else "<td>–</td>"
         for p in pdks
     )
-    rows.append(f'<tr class="att"><td class="op"></td><th>Author &amp; netlist</th>{att_cells}</tr>')
+    rows.append(f'<tr class="att"><td class="op"></td><th>Netlist</th>{att_cells}</tr>')
     recs = {p: current_record(records, p, qid) for p in pdks}
     if any(recs.values()):
         metric, fmt = q[7]
         rec_cells = "".join(
-            f'<td>{dual(fmt(recs[p]["metrics"][metric]), fmt(recs[p]["zest"][metric]) if recs[p].get("zest") else "–")}{author_badge(recs[p]["author"], f"sim/records/{p}/{qid}.sp")}</td>' if recs[p] else "<td>–</td>"
+            f'<td>{dual(fmt(recs[p]["metrics"][metric]), fmt(recs[p]["zest"][metric]) if recs[p].get("zest") else "–")}'
+            f'<span class="up">{better(metric, bases[p][qid][metric], recs[p]["metrics"][metric])}</span>'
+            f'{holder(recs[p]["author"], f"sim/records/{p}/{qid}.sp")}</td>'
+            if recs[p]
+            else "<td>–</td>"
             for p in pdks
         )
         rows.append(f'<tr class="recrow"><td class="op"></td><th>Record<small>best verified circuit</small></th>{rec_cells}</tr>')
@@ -475,11 +523,11 @@ def question(b, q, bases, zest, meta, pdks, records) -> str:
             for lab, fn in measured
         )
         name, _, rest = P[p].label.partition(" (")
-        badge = author_badge(*meta[(p, qid)]) if (p, qid) in meta else ""
+        badge = holder(*meta[(p, qid)], text="Baseline netlist") if (p, qid) in meta else ""
         cards.append(
             f'<div class="pdk" style="--p:{PDK_COLOR.get(p, "#64748b")}"><h4><i></i>{name}<small>{rest.rstrip(")")}</small>{badge}</h4>'
             f'<div class="mwrap"><table class="meas"><tr class="mh"><th></th><th>ngspice</th><th>Zest</th></tr>{mrows}</table></div>'
-            f'<p class="gate"><b>Gates</b>{b.gate_text(gates, P[p])}</p>{record_html(recs[p], measured, p, qid)}</div>'
+            f'<p class="gate"><b>Gates</b>{b.gate_text(gates, P[p])}</p>{record_html(recs[p], measured, p, qid, q[7][0], r_ng)}</div>'
         )
     return f"""<article class="q" id="{qid.lower()}" style="--c:{color}">
   <div class="q-head">
@@ -511,32 +559,36 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
         fam, color = FAMILY[bench]
         cells = []
         for p in pdks:
-            d_html = dual(
-                fmt(bases[p][qid][metric]) if qid in bases[p] else "–",
-                fmt(zest[p][qid][metric]) if qid in zest.get(p, {}) else "–",
-            )
-            badge = author_badge(*meta[(p, qid)]) if (p, qid) in meta else ""
             rec = current_record(records, p, qid)
-            if rec:
-                r_badge = author_badge(rec["author"], f"sim/records/{p}/{qid}.sp")
-                base = bases[p][qid][metric]
-                tip = html_mod.escape(re.sub("<[^>]+>", "", fmt(base)))
-                pill = gain_pill(metric, base, rec["metrics"][metric]).replace('class="gain"', f'class="gain" title="baseline {tip}"')
-                ze = rec.get("zest")
-                if ze:
-                    vals = dual(fmt(rec["metrics"][metric]), fmt(ze[metric]))
-                    cells.append(f'<td><div class="cell-row"><div>{vals}</div><div class="side">{pill}{r_badge}</div></div></td>')
-                else:
-                    cells.append(
-                        f'<td><div class="rc"><span class="v-ng"><i class="dot"></i>{fmt(rec["metrics"][metric])}</span>'
-                        f'<span class="v-ze na">no Zest run yet</span>{pill}</div><div class="rc2">{r_badge}</div></td>'
-                    )
-                continue
-            cells.append(f'<td><div class="cell-row"><div>{d_html}</div>{badge}</div></td>')
+            link = holder(rec["author"], f"sim/records/{p}/{qid}.sp") if rec else holder(*meta[(p, qid)])
+            cells.append(board_cell(metric, fmt, bases[p][qid], zest.get(p, {}).get(qid), rec, link))
         ov.append(
             f'<tr data-href="#{qid.lower()}" style="--c:{color}"><td><a class="qid" href="#{qid.lower()}">{qid}</a></td>'
             f'<td class="c">{fam}</td><td class="g">{b.GOAL[qid]}</td>{"".join(cells)}</tr>'
         )
+    board = ['<span></span>'] + [f'<span class="h">{P[p].short_label.partition(" ")[0]}</span>' for p in pdks]
+    for q in b.QUESTIONS:
+        qid, metric = q[0], q[7][0]
+        board.append(f'<span class="r">{qid}</span>')
+        for p in pdks:
+            rec = current_record(records, p, qid)
+            who = f'record by {rec["author"]}' if rec else "baseline not beaten yet"
+            text = ""
+            if rec:
+                short = lambda b, r: better(metric, b[metric], r[metric]).removesuffix(" better")
+                text = f'<span class="n-ng">{short(bases[p][qid], rec["metrics"])}</span>'
+                if rec.get("zest") and qid in zest.get(p, {}):
+                    text += f'<span class="n-ze">{short(zest[p][qid], rec["zest"])}</span>'
+            board.append(
+                f'<a class="{"hit" if rec else ""}" href="#{qid.lower()}" title="{qid} on {P[p].short_label}: {html_mod.escape(who)}" '
+                f'aria-label="{qid} on {P[p].short_label}: {html_mod.escape(who)}">{text}</a>'
+            )
+    holders: dict[str, int] = {}
+    for p in pdks:
+        for e in records.get(p, {}).values():
+            holders[e[-1]["author"]] = holders.get(e[-1]["author"], 0) + 1
+    held = ", ".join(f"{html_mod.escape(a)} holds {n}" for a, n in sorted(holders.items(), key=lambda x: -x[1]))
+    board_html = "".join(board) + f'<span class="cap"><b>{n_rec} of {n_q * n_p} baselines beaten.</b> {held}.</span>'
     ov_hdr = "".join(f"<th>{P[p].short_label}</th>" for p in pdks)
 
     opens = "".join(
@@ -575,18 +627,22 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
 
 <main id="top">
 <section class="hero"><div class="wrap">
+  <div>
   <h1>AMS Grand Challenges</h1>
   <p class="lede">Open-ended, fundamental problems in analog and mixed-signal (AMS) circuit design: the testbench is fixed, <strong>only the black box is designed</strong>.</p>
   <div class="stats">
     <div class="stat"><b>{n_q}</b><span>runnable challenges</span></div>
     <div class="stat"><b>{n_p}</b><span>open foundry PDKs</span></div>
-    <div class="stat"><b>{n_q * n_p + n_rec}</b><span>attributed netlists in repo</span></div>
-    <div class="stat"><b>{n_ze} / {n_q * n_p}</b><span>cross-checked on ngspice &amp; Zest</span></div>
+    <div class="stat"><b>{n_q * n_p + n_rec}</b><span>netlists in the repo</span></div>
+    <div class="stat"><b>{n_ze} / {n_q * n_p}</b><span>checked on ngspice &amp; Zest</span></div>
   </div>
+  </div>
+  <div class="board">{board_html}</div>
 </div></section>
 
 <section class="blk" id="questions"><div class="wrap">
-  <div class="sec-h"><h2>Runnable challenges</h2><p>Best verified figure of merit on each PDK, with attributed SPICE netlists.</p><span class="legend"><span><i class="dot"></i>ngspice</span><span><i class="dot ze"></i>Zest</span></span></div>
+  <div class="sec-h"><h2>Runnable challenges</h2><p>Best verified figure of merit on each PDK. Every name links to its SPICE netlist.</p></div>
+  <div class="key"><span><i class="k-rec"></i><span><b>Record</b> beats the baseline, with the name of its designer</span></span><span><i></i><span><b>Baseline</b> reference circuit, not beaten yet</span></span><span class="only-both"><span>Large figure: ngspice, <span class="z2">small figure: Zest</span></span></span></div>
   <div class="ov"><table><tr><th></th><th class="c">Circuit</th><th>Goal</th>{ov_hdr}</tr>{"".join(ov)}</table></div>
 </div></section>
 

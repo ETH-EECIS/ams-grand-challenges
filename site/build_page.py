@@ -452,7 +452,8 @@ def question_html(qtuple, bases_by_pdk, zest_by_pdk, meta, active_pdks):
 
 FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital@0;1&display=swap"
 CSS = """:root{
-  --paper:#F6F7F2; --rule:#D3D9CB; --ink:#1B2420; --ink-2:#56625B; --pen:#1F4FB8; --zest:#0D6E52;
+  --paper:#fff; --rule:#D5DCE6; --ink:#14191F; --ink-2:#4A5361; --pen:#215CAF; --zest:#8E6713;
+  --ze:#8E6713; --accent:#215CAF; --deep:#08407E; --tint:#e9eff7; --tint-2:#d3deef; --ink-3:#6F7785; --line-2:#c5cedb; --sans:"Inter","Helvetica Neue",Arial,sans-serif;
   --sans:"Inter","Helvetica Neue",Arial,sans-serif;
   --math:"STIX Two Text","Times New Roman",serif;
   --code:"JetBrains Mono",ui-monospace,Menlo,monospace;
@@ -463,25 +464,25 @@ body{margin:0;background:var(--paper);color:var(--ink);font:400 .95rem/1.55 var(
 h1{font:700 clamp(1.8rem,3vw,2.4rem)/1.12 var(--sans);margin:0;letter-spacing:-.022em}
 .hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem 1.5rem}
 .gh-badge{display:inline-flex;align-items:center;gap:.5rem;flex-shrink:0;padding:.42rem .78rem;background:#fff;border:1px solid var(--rule);border-radius:4px;color:var(--ink);text-decoration:none;font:500 .84rem/1.2 var(--sans);transition:border-color .14s,color .14s,box-shadow .14s}
-.gh-badge:hover{border-color:var(--pen);color:var(--pen);box-shadow:0 1px 4px rgba(31,79,184,.08)}
+.gh-badge:hover{border-color:var(--pen);color:var(--pen);box-shadow:0 1px 4px rgba(33,92,175,.08)}
 .gh-badge svg{display:block;flex-shrink:0}
 .gh-txt b{font-weight:700}
 .gh-txt span{color:var(--ink-2);font-family:var(--code);font-size:.93em}
 .gh-badge:hover .gh-txt span{color:var(--pen)}
 .lede{margin:.6rem 0 0;color:var(--ink-2);font-size:1.06em;max-width:72rem}
 .byline{margin:.35rem 0 0;color:var(--ink-2);font-size:.92em}
-.bar{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.5rem;margin:-.4rem -2rem 0;padding:.55rem 2rem;background:rgba(246,247,242,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.bar{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.5rem;margin:-.4rem -2rem 0;padding:.55rem 2rem;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
 nav{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;font-weight:600}
 .ver{display:inline-flex;border:1px solid var(--rule);border-radius:3px;background:#fff;overflow:hidden;font:600 .83rem/1.2 var(--sans)}
 .ver a,.ver span{padding:.32rem .68rem;text-decoration:none;color:var(--pen)}
 .ver span{background:var(--ink);color:#fff}
-.ver a:hover{background:rgba(31,79,184,.08)}
+.ver a:hover{background:rgba(33,92,175,.08)}
 .bar-r{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.2rem}
 .sim-lbl{color:var(--ink-2);font-weight:500;margin-right:.15rem}
 .sim-btns{display:inline-flex;border:1px solid var(--rule);border-radius:3px;background:#fff;overflow:hidden}
 .sim-btns button{appearance:none;border:0;border-left:1px solid var(--rule);background:transparent;color:var(--ink-2);font:600 .83rem/1.2 var(--sans);padding:.32rem .68rem;cursor:pointer;transition:background .12s,color .12s}
 .sim-btns button:first-child{border-left:0}
-.sim-btns button:hover{color:var(--ink);background:rgba(27,36,32,.04)}
+.sim-btns button:hover{color:var(--ink);background:rgba(20,25,31,.04)}
 .sim-btns button[aria-pressed="true"]{background:var(--pen);color:#fff}
 .sim-btns button[data-set-sim="zest"][aria-pressed="true"]{background:var(--zest);color:#fff}
 .v-ng,.v-ze{display:block;line-height:1.38}
@@ -610,14 +611,9 @@ def main():
         metric, fmt = qtuple[7]
         cells = []
         for p in active_pdks:
-            ng_s = fmt(bases_by_pdk[p][qid][metric]) if qid in bases_by_pdk[p] else "–"
-            ze_s = fmt(zest_by_pdk[p][qid][metric]) if (p in zest_by_pdk and qid in zest_by_pdk[p]) else "–"
             rec = modern.current_record(records, p, qid)
-            rec_row = ""
-            if rec:
-                rec_badge = classic_badge(rec["author"], f"sim/records/{p}/{qid}.sp")
-                rec_row = f'<div style="margin-bottom:.35rem">{dual_val(fmt(rec["metrics"][metric]), fmt(rec["zest"][metric]) if rec.get("zest") else "–")}{rec_badge}</div>'
-            cells.append(f'<td>{rec_row}<div class="cell-row"><div>{dual_val(ng_s, ze_s)}</div>{classic_badge(*meta[(p, qid)])}</div></td>')
+            link = modern.holder(rec["author"], f"sim/records/{p}/{qid}.sp") if rec else modern.holder(*meta[(p, qid)])
+            cells.append(modern.board_cell(metric, fmt, bases_by_pdk[p][qid], zest_by_pdk.get(p, {}).get(qid), rec, link))
         ov_rows.append(
             f'<tr><th><a href="#{qid.lower()}">{qid}</a></th><td>{CIRCUIT[qid]}</td>'
             f'<td>{GOAL[qid]}</td>{"".join(cells)}</tr>'
@@ -645,7 +641,8 @@ def main():
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
 <style>
-{CSS}</style>
+{CSS}{modern.HOLDER_CSS}.ov tr:first-child th:nth-child(n+4){{padding-left:1rem}}
+</style>
 </head>
 <body>
 <main class="page" data-sim="both">
