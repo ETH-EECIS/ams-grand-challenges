@@ -219,8 +219,8 @@
   "question": "Q4",
   "pdk": "gf180",
   "metric": "v2E_V2J",
-  "value": 5.4156138730905723e-20,
-  "baseline": 5.4156138730905723e-20,
+  "value": 5.681035348734533e-20,
+  "baseline": 5.681035348734533e-20,
   "gates": [
    {
     "metric": "resolved_pvt",
@@ -233,28 +233,28 @@
     "metric": "reset_max_pvt_V",
     "op": "<=",
     "limit": 0.05,
-    "value": 0.00024883999999980854,
+    "value": 0.00024698000000023234,
     "pass": true
    },
    {
     "metric": "offset_3sigma_V",
     "op": "<=",
     "limit": 0.05,
-    "value": 0.019316347835673424,
+    "value": 0.019276744078864306,
     "pass": true
    },
    {
     "metric": "kick_V",
     "op": "<=",
     "limit": 0.15,
-    "value": 0.12625942999999995,
+    "value": 0.1218656199999999,
     "pass": true
    },
    {
     "metric": "delay_s",
     "op": "<=",
     "limit": 6e-10,
-    "value": 4.3103093900868686e-10,
+    "value": 4.1968801482199505e-10,
     "pass": true
    }
   ],

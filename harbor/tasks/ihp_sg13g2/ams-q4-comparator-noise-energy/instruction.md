@@ -10,7 +10,7 @@ This task scores one PDK. A public record needs more: the same topology must pas
 
 - **Metric**: v_n,rms^2 * E, the input-referred noise (rms) squared times worst-cycle total energy per decision, in V^2*J. Lower is better.
 - **Score**: `log10(baseline / (v_n,rms^2 * E))` (baseline = `0.0`, every 10x improvement = `+1.0`, floor = `-1.0`).
-- **Baseline (IHP SG13G2 · 1.2 V)**: `v2E_V2J` = `9.505e-21`; reference measurements: `delay_s` = `4.389e-10`, `E_J` = `9.898e-14`, `vn_in_rms_V` = `0.0003099`, `offset_3sigma_V` = `0.01642`, `kick_V` = `0.09282`.
+- **Baseline (IHP SG13G2 · 1.2 V)**: `v2E_V2J` = `9.481e-21`; reference measurements: `delay_s` = `4.383e-10`, `E_J` = `9.569e-14`, `vn_in_rms_V` = `0.0003148`, `offset_3sigma_V` = `0.0149`, `kick_V` = `0.09253`.
 
 ## Fixed testbench
 
