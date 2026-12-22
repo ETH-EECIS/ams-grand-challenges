@@ -243,16 +243,22 @@ def test_site():
     assert 'href="https://github.com/ETH-EECIS/ams-grand-challenges/blob/main/sim/dut/amp_cr.sp"' in html
     assert 'class="base"' in html and ">Baseline</a>" in html, "unbeaten baselines must be marked"
     assert f">{n_rec} / 30</b><span>baselines beaten" in html, "the header must count the records"
-    assert '<body data-sim="ngspice">' in html, "default simulator view must be ngspice"
     assert html.count('<div class="podium ') == 30, "overview must render a 3-PDK podium cell for all 10 challenges"
-    gold_hits = re.findall(r'<div class="pr r1 has">.*?<a class="who"[^>]+>[^<]+</a>.*?</div>', html)
-    assert len(gold_hits) == n_rec, f"expected {n_rec} occupied 1st-place podium rows in overview, got {len(gold_hits)}"
-    assert html.count('<div class="pr r2 ') == 30 and html.count('<div class="pr r3 ') == 30 and html.count('<div class="pr rb">') == 30, (
-        "every overview cell must stack Gold (1st), Silver (2nd), Bronze (3rd), and Baseline on separate rows"
-    )
+    gold_recs = re.findall(r'<div class="pr r1 is-rec">.*?<a class="who"[^>]+>[^<]+</a>.*?</div>', html)
+    assert len(gold_recs) == n_rec, f"expected {n_rec} 1st-place record rows in overview, got {len(gold_recs)}"
+    assert (
+        html.count('<div class="pr r1 ') == 30
+        and html.count('<div class="pr r2 ') == 30
+        and html.count('<div class="pr r3 ') == 30
+        and '<div class="pr rb">' not in html
+        and '<span class="dec">' in html
+        and '<svg class="cup"' in html
+    ), "every overview cell must stack Gold (1), Silver (2), and Bronze (3) trophies with decimal-aligned numbers"
+    base_in_top3 = sum(len(record.load_records(p).get(q, [])) < 3 for p in pdk.PDK_ORDER for q in score.BASELINES)
+    assert html.count(' is-base">') == base_in_top3, "Baseline must appear in top 3 iff fewer than 3 records beat it"
     for green in ("#0c9f6e", "#10b981", "#0b3b2e", "#e6f6ef", "#0D6E52"):
         assert green.lower() not in (html + (ROOT / "site/favicon.svg").read_text()).lower(), f"old green {green} on the page"
-    assert 'data-set-sim="both"' in html and "Two simulators, one answer" in html
+    assert "data-set-sim=" not in html and "Two simulators, one answer" in html
     assert "Every 10× is +1" not in html and "The baseline scores 0" not in html and "scale-track" not in html
     assert "Design challenges" not in html and "floating-inverter-amplifier" not in html.lower()
     assert "data-count" not in html and "@keyframes drift" not in html and ".rv{" not in html
