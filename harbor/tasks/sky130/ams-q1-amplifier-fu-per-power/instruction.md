@@ -10,7 +10,7 @@ This task scores one PDK. A public record needs more: the same topology must pas
 
 - **Metric**: f_u / P, the unity-gain frequency divided by total power (bias and input included), in Hz/W. Higher is better.
 - **Score**: `log10(f_u/P / baseline)` (baseline = `0.0`, every 10x improvement = `+1.0`, floor = `-1.0`).
-- **Baseline (SKY130 · 1.8 V)**: `fu_per_P_Hz_per_W` = `1.483e+12`; reference measurements: `P_W` = `1.667e-05`, `A0_dB` = `44.51`, `fu_Hz` = `2.473e+07`, `PM_deg` = `69.9`, `vn_rms_V` = `7.799e-05`.
+- **Baseline (SKY130 · 1.8 V)**: `fu_per_P_Hz_per_W` = `3.589e+11`; reference measurements: `P_W` = `4.927e-05`, `A0_dB` = `54.54`, `fu_Hz` = `1.768e+07`, `PM_deg` = `66.33`, `vn_rms_V` = `9.301e-05`.
 
 ## Fixed testbench
 

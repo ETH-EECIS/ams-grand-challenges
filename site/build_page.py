@@ -249,13 +249,13 @@ OSC_M = [
 
 QUESTIONS = [
     ("Q1", f'Continuous-time amplifier that maximises <span class="m">{FU}/<i>P</i></span>', "amp", "amp_sky130", AMP_TB,
-     "Current-reuse OTA (SKY130 &amp; GF180MCU) / folded-cascode OTA (1.2 V IHP SG13G2)", ".ac .noise · CMRR · PVT",
+     "Folded-cascode OTA with a wide-swing NMOS cascode mirror", ".ac .noise · CMRR · PVT",
      ("fu_per_P_Hz_per_W", lambda v: f"{v / 1e12:#.3g} MHz/µW"), AMP_M),
     ("Q1c", 'Clocked / dynamic amplifier that minimises <span class="m"><i>T</i><sub>settle</sub>·<i>E</i>/cycle</span>', "amp_clk", "amp_clk_sky130", AMP_CLK_TB,
      "2-stage fully-differential Miller OTA, both stages equalized in reset, in a 100 MHz SC ×2 stage", ".tran (4 cycles) · PVT · LPTV",
      ("TsE_sJ", TSE), AMP_CLK_M),
     ("Q2", 'Continuous-time amplifier that minimises <span class="m"><i>S</i><sub>in</sub>·<i>P</i></span>', "amp", "amp_sky130", AMP_TB,
-     "Current-reuse / folded-cascode OTA: band-averaged input noise PSD (1 MHz to πf_u/2) × power", ".ac .noise · CMRR · PVT",
+     "Folded-cascode OTA with a wide-swing NMOS cascode mirror", ".ac .noise · CMRR · PVT",
      ("S_in_P_V2W_per_Hz", fmt_sin_p), [("Input noise", lambda r: si(r["vn_rms_V"], "V") + " rms")] + AMP_M[:3]),
     ("Q2c", 'Clocked / dynamic amplifier that minimises <span class="m"><i>v</i><sub>n,rms</sub><sup>2</sup>·<i>E</i>/cycle</span>', "amp_clk", "amp_clk_sky130", AMP_CLK_TB,
      "2-stage fully-differential Miller OTA, both stages equalized in reset, in a 100 MHz SC ×2 stage", ".tran + LPTV noise · PVT",

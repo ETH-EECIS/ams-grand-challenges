@@ -673,7 +673,7 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
     <div class="step"><em>2</em><h3>Push the physical figure of merit directly</h3><p>Circuits that pass every PVT, mismatch Monte Carlo and functional gate compete directly on the physical metric itself, with both <code>ngspice</code> and <code>Zest</code> shown as reference.</p></div>
     <div class="step"><em>3</em><h3>Every netlist records who built it</h3><p>Every verified circuit in the repository carries its author name (<code>baseline</code> for the initial reference designs, or the AI agent / human designer setting a new record) and links to its netlist.</p></div>
   </div>
-  <pre class="sp-ex">* Challenge Q1 / Q2: current-reuse OTA
+  <pre class="sp-ex">* Challenge Q1 / Q2: folded-cascode OTA
 * Author: baseline   <span class="cm">; or AI agent / human designer name</span>
 .subckt DUT VSS INP INN OUT IB ... .ends DUT</pre>
   </div></div>

@@ -1,12 +1,21 @@
 *# alter v1 dc=5
 .subckt DUT VSS INP INN OUT IB
-XMB IB IB VSS VSS nfet_03v3 w=2u l=1u m=1
-XMN3 pd IB VSS VSS nfet_03v3 w=0.4u l=1u m=1
-XMPD pd pd vdd vdd pfet_03v3 w=1u l=1u m=1
-XMPT tp pd vdd vdd pfet_03v3 w=40u l=1u m=2
-XMP1 x INP tp vdd pfet_03v3 w=80u l=2u m=1
-XMP2 OUT INN tp vdd pfet_03v3 w=80u l=2u m=1
-XMN1 x INP tn VSS nfet_03v3 w=80u l=2u m=1
-XMN2 OUT INN tn VSS nfet_03v3 w=80u l=2u m=1
-XMNT tn x VSS VSS nfet_03v3 w=1.5u l=2u m=1
+XMB IB IB VSS VSS nfet_03v3 w=2u l=1u nf=1 m=1
+XMT t IB VSS VSS nfet_03v3 w=2u l=1u nf=1 m=22
+XMN1 p1 INP t VSS nfet_03v3 w=90u l=0.3u nf=18 m=2
+XMN2 p2 INN t VSS nfet_03v3 w=90u l=0.3u nf=18 m=2
+XMNB1 pb IB VSS VSS nfet_03v3 w=2u l=1u nf=1 m=1
+XMPB1 pb pb vdd vdd pfet_03v3 w=1u l=4u nf=1 m=1
+XMP1 p1 pb vdd vdd pfet_03v3 w=1u l=4u nf=1 m=12
+XMP2 p2 pb vdd vdd pfet_03v3 w=1u l=4u nf=1 m=12
+XMNB2 pbc IB VSS VSS nfet_03v3 w=2u l=1u nf=1 m=1
+XMPB2 pbc pbc vdd vdd pfet_03v3 w=0.4u l=2u nf=1 m=1
+XMPC1 n1 pbc p1 vdd pfet_03v3 w=12u l=0.3u nf=4 m=1
+XMPC2 OUT pbc p2 vdd pfet_03v3 w=12u l=0.3u nf=4 m=1
+XMNCB nbc nbc VSS VSS nfet_03v3 w=3u l=2u nf=1 m=1
+XMPNB nbc pb vdd vdd pfet_03v3 w=1u l=4u nf=1 m=1
+XMN3 n1 nbc s1 VSS nfet_03v3 w=2u l=0.28u nf=1 m=1
+XMN4 OUT nbc s2 VSS nfet_03v3 w=2u l=0.28u nf=1 m=1
+XMN5 s1 n1 VSS VSS nfet_03v3 w=3u l=0.5u nf=1 m=1
+XMN6 s2 n1 VSS VSS nfet_03v3 w=3u l=0.5u nf=1 m=1
 .ends DUT

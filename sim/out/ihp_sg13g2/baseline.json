@@ -20,10 +20,10 @@
   "fu_min_pvt_Hz": 12783264.697680656,
   "PM_min_pvt_deg": 74.72782407900232,
   "cl_peaking_max_pvt_dB": -0.005379884160650231,
-  "runtime_s": 0.4,
+  "runtime_s": 1.0,
   "dut": "dut/ihp_sg13g2/amp_cr.sp",
-  "pdk": "ihp_sg13g2",
-  "author": "baseline"
+  "author": "baseline",
+  "pdk": "ihp_sg13g2"
  },
  "Q1c": {
   "T_settle_s": 1.1853632000000003e-09,
@@ -91,10 +91,10 @@
   "fu_min_pvt_Hz": 12783264.697680656,
   "PM_min_pvt_deg": 74.72782407900232,
   "cl_peaking_max_pvt_dB": -0.005379884160650231,
-  "runtime_s": 0.4,
+  "runtime_s": 1.0,
   "dut": "dut/ihp_sg13g2/amp_cr.sp",
-  "pdk": "ihp_sg13g2",
-  "author": "baseline"
+  "author": "baseline",
+  "pdk": "ihp_sg13g2"
  },
  "Q2c": {
   "T_settle_s": 1.1853632000000003e-09,

@@ -10,7 +10,7 @@ This task scores one PDK. A public record needs more: the same topology must pas
 
 - **Metric**: S_in * P = (v_n,rms^2 / (pi * f_u / 2 - 1 MHz)) * P, the band-averaged input-referred noise PSD times total power (invariant to f_u and C_L, proportional to PEF = NEF^2 * VDD), in V^2*W/Hz. Lower is better.
 - **Score**: `log10(baseline / (S_in * P))` (baseline = `0.0`, every 10x improvement = `+1.0`, floor = `-1.0`).
-- **Baseline (SKY130 · 1.8 V)**: `S_in_P_V2W_per_Hz` = `2.68e-21`; reference measurements: `P_W` = `1.667e-05`, `A0_dB` = `44.51`, `fu_Hz` = `2.473e+07`, `PM_deg` = `69.9`, `vn_rms_V` = `7.799e-05`.
+- **Baseline (SKY130 · 1.8 V)**: `S_in_P_V2W_per_Hz` = `1.592e-20`; reference measurements: `P_W` = `4.927e-05`, `A0_dB` = `54.54`, `fu_Hz` = `1.768e+07`, `PM_deg` = `66.33`, `vn_rms_V` = `9.301e-05`.
 
 ## Fixed testbench
 

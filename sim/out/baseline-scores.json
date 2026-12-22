@@ -3,42 +3,42 @@
   "question": "Q1",
   "pdk": "sky130",
   "metric": "fu_per_P_Hz_per_W",
-  "value": 1483329824693.481,
-  "baseline": 1483329824693.481,
+  "value": 358851528528.1214,
+  "baseline": 358851528528.1214,
   "gates": [
    {
     "metric": "A0_min_pvt_dB",
     "op": ">=",
     "limit": 40,
-    "value": 41.38816594124162,
+    "value": 51.16667474910162,
     "pass": true
    },
    {
     "metric": "PM_min_pvt_deg",
     "op": ">=",
     "limit": 60,
-    "value": 67.06736880755527,
+    "value": 64.73984942948438,
     "pass": true
    },
    {
     "metric": "fu_min_pvt_Hz",
     "op": ">=",
     "limit": 5000000.0,
-    "value": 15503846.256120559,
+    "value": 14110178.59227855,
     "pass": true
    },
    {
     "metric": "cl_peaking_max_pvt_dB",
     "op": "<=",
     "limit": 3.0,
-    "value": 2.7373767696459557,
+    "value": -0.012128969500234576,
     "pass": true
    },
    {
     "metric": "CMRR_dB",
     "op": ">=",
     "limit": 30,
-    "value": 65.07089988369633,
+    "value": 62.30982468756335,
     "pass": true
    },
    {
@@ -88,42 +88,42 @@
   "question": "Q2",
   "pdk": "sky130",
   "metric": "S_in_P_V2W_per_Hz",
-  "value": 2.6796865251091827e-21,
-  "baseline": 2.6796865251091827e-21,
+  "value": 1.5919084893436228e-20,
+  "baseline": 1.5919084893436228e-20,
   "gates": [
    {
     "metric": "A0_min_pvt_dB",
     "op": ">=",
     "limit": 40,
-    "value": 41.38816594124162,
+    "value": 51.16667474910162,
     "pass": true
    },
    {
     "metric": "PM_min_pvt_deg",
     "op": ">=",
     "limit": 60,
-    "value": 67.06736880755527,
+    "value": 64.73984942948438,
     "pass": true
    },
    {
     "metric": "fu_min_pvt_Hz",
     "op": ">=",
     "limit": 5000000.0,
-    "value": 15503846.256120559,
+    "value": 14110178.59227855,
     "pass": true
    },
    {
     "metric": "cl_peaking_max_pvt_dB",
     "op": "<=",
     "limit": 3.0,
-    "value": 2.7373767696459557,
+    "value": -0.012128969500234576,
     "pass": true
    },
    {
     "metric": "CMRR_dB",
     "op": ">=",
     "limit": 30,
-    "value": 65.07089988369633,
+    "value": 62.30982468756335,
     "pass": true
    },
    {
