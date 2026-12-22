@@ -159,6 +159,35 @@ def test_data_dependent_inputs():
     print("PASS: clocked benches use inputs that flip and hold between cycles.")
 
 
+def test_one_topology():
+    """A challenge is answered by one topology on all three PDKs: baselines and records differ in sizing only."""
+    import record
+
+    def same(what, texts):
+        assert topo.same(texts), f"{what}: the three PDKs do not share one topology"
+
+    for q in score.BASELINES:
+        same(f"{q} baseline", [(ROOT / score.dut_repo_path(q, p)).read_text() for p in pdk.PDK_ORDER])
+    held = [set(record.load_records(p)) for p in pdk.PDK_ORDER]
+    assert held[0] == held[1] == held[2], f"a record must hold on all three PDKs: {held}"
+    for q in sorted(held[0]):
+        same(f"{q} record", [(ROOT / "sim/records" / p / f"{q}.sp").read_text() for p in pdk.PDK_ORDER])
+
+    for f in [ROOT / score.dut_repo_path(q, p) for q in score.BASELINES for p in pdk.PDK_ORDER] + list((ROOT / "sim/records").glob("*/*.sp")):
+        assert not topo.unround_sizes(f.read_text()), f"{f}: {topo.unround_sizes(f.read_text())}"
+    assert topo.unround_sizes("XM1 a b c d nfet_03v3 w=9.21u l=0.455u m=1") and topo.unround_sizes("XM1 a b c d sg13_lv_nmos w=90u l=1u ng=2 m=1")
+
+    # one more cascode, another load or another switch is another topology; sizing and split resistors are not
+    amp = (ROOT / "sim/dut/amp_cr.sp").read_text()
+    assert not topo.same([amp, amp.replace("XMT t IB", "XMT t vdd")])
+    ihp = "\n".join([".subckt DUT VSS OUT", "XM1 OUT a VSS VSS sg13_lv_nmos w=1u l=1u", "XR1 vdd m VSS rhigh w=1u l=9u",
+                     "XR2 m OUT VSS rppd w=1u l=9u", "XV1 a OUT a a sg13_lv_pmos w=9u l=1u", ".ends DUT"])
+    gf = "\n".join([".subckt DUT VSS OUT", "XM1 OUT a VSS VSS nfet_03v3 w=2u l=1u m=3", "XR1 vdd OUT VSS ppolyf_u r_width=1u r_length=9u",
+                    "XV1 OUT a cap_nmos_03v3 c_width=9u c_length=1u", ".ends DUT"])
+    assert topo.same([ihp, gf]) and not topo.same([ihp, gf.replace("XR1 vdd OUT", "XR1 vdd a")])
+    print(f"PASS: {len(score.BASELINES)} baselines and {len(held[0])} records use one topology on all three PDKs, in round sizes.")
+
+
 def test_records():
     import record
 
@@ -241,6 +270,7 @@ if __name__ == "__main__":
     test_task_toml_policy()
     test_topo_and_score()
     test_data_dependent_inputs()
+    test_one_topology()
     test_records()
     test_record_drawings()
     test_site()

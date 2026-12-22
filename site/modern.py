@@ -670,8 +670,9 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
   <div><div class="sec-h"><h2>How a challenge works</h2></div><div class="panel">
   <div class="how">
     <div class="step"><em>1</em><h3>The testbench is fixed</h3><p>Sources, loads, clocks and measurements are frozen. Your circuit plugs in as one <code>.subckt DUT</code> black box, built from legal open-PDK devices only.</p></div>
-    <div class="step"><em>2</em><h3>Push the physical figure of merit directly</h3><p>Circuits that pass every PVT, mismatch Monte Carlo and functional gate compete directly on the physical metric itself, with both <code>ngspice</code> and <code>Zest</code> shown as reference.</p></div>
-    <div class="step"><em>3</em><h3>Every netlist records who built it</h3><p>Every verified circuit in the repository carries its author name (<code>baseline</code> for the initial reference designs, or the AI agent / human designer setting a new record) and links to its netlist.</p></div>
+    <div class="step"><em>2</em><h3>One topology, three PDKs</h3><p>The same circuit must work on SKY130, IHP SG13G2 and GF180MCU. Only the sizing may change.</p></div>
+    <div class="step"><em>3</em><h3>Push the physical figure of merit directly</h3><p>Circuits that pass every PVT, mismatch Monte Carlo and functional gate compete directly on the physical metric itself, with both <code>ngspice</code> and <code>Zest</code> shown as reference.</p></div>
+    <div class="step"><em>4</em><h3>Every netlist records who built it</h3><p>Every verified circuit in the repository carries its author name (<code>baseline</code> for the initial reference designs, or the AI agent / human designer setting a new record) and links to its netlist.</p></div>
   </div>
   <pre class="sp-ex">* Challenge Q1 / Q2: folded-cascode OTA
 * Author: baseline   <span class="cm">; or AI agent / human designer name</span>

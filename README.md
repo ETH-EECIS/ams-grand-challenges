@@ -19,6 +19,9 @@ engine**, and **Harbor 1.3** agent tasks (30 tasks = 10 challenges × 3 PDKs).
 Unlike pass/fail engineering specification benchmarks, every Grand Challenge here is an **open-ended
 fundamental problem** where no known circuit topology is optimal:
 
+- **One topology, three PDKs.** An answer is a circuit topology that works on SKY130, IHP SG13G2 and
+  GF180MCU alike. The three netlists are the same circuit; only the sizing differs. This holds for the
+  baselines and for every record, and `harbor/common/topo.py` checks it.
 - Each runnable challenge fixes a black-box testbench around `.subckt DUT VSS <ports>`.
 - Clocked amplifiers and comparators see an input whose sign flips or holds from cycle to cycle, so a
   circuit that remembers its previous sample or decision fails.
@@ -83,12 +86,15 @@ cd .. && python3 harbor/build_tasks.py && python3 site/build_page.py
 ### 1b. Submit a new record
 
 ```bash
-cd sim && python3 record.py --pdk sky130 Q1 my_dut.sp "Topology in one line"
+# my_circuit/ holds sky130.sp, ihp_sg13g2.sp and gf180.sp: one topology, sized for each PDK
+python3 harbor/common/topo.py --same my_circuit/*.sp
+cd sim && python3 record.py --pdk sky130 Q1 ../my_circuit "Topology in one line"   # then ihp_sg13g2, gf180
 cd .. && python3 site/build_page.py && python3 tests/test_repo.py
 ```
 
-`record.py` admits a netlist only if it is legal, passes every gate and beats both the baseline and the
-current record. It copies the netlist (with its `* Author: <name>` header) to `sim/records/<pdk>/<Q>.sp`
+`record.py` admits a netlist only if all three PDKs have the circuit, the three are one topology, and the
+netlist is legal, passes every gate and beats both the baseline and the current record. Run it once per PDK,
+each in its own image; the tests accept a record only when it holds on all three. It copies the netlist (with its `* Author: <name>` header) to `sim/records/<pdk>/<Q>.sp`
 and appends the measurement to `sim/out/<pdk>/records.json`, which keeps every past record. The baseline
 netlists stay as they are.
 

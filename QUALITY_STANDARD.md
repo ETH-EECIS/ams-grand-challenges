@@ -11,10 +11,14 @@ reusing its open-source simulator images, legality rules, and Harbor 1.3 packagi
    circuit architecture for a canonical physical trade-off (bandwidth/power, settling×energy,
    noise×power, noise²×energy, delay×energy, jitter²×power, VCO FoM, $1/f^3$ flicker FoM,
    worst-corner temperature drift).
-2. **Continuous improvement over the best-known baseline.** Each PDK's reference baseline scores
+2. **One topology on every PDK.** A better answer is a topology that holds across technologies, not a
+   circuit tuned to one of them. The baseline and the record of a question each use one topology on all
+   three PDKs, and only sizing may differ. Fingers, parallel copies, threshold flavours, resistors made of
+   several segments, and the varactor a PDK offers do not count as topology (`harbor/common/topo.py`).
+3. **Continuous improvement over the best-known baseline.** Each PDK's reference baseline scores
    `0.0`, every factor of 10 improvement earns `+1.0` ($\log_{10}$ ratio, or $\Delta\mathrm{dB}/10$),
    and any illegal netlist, failed simulation, or failed functional gate scores `-1.0` (floor).
-3. **Public deterministic ruler.** Unlike hidden-spec pass/fail tasks, a Grand Challenge exposes
+4. **Public deterministic ruler.** Unlike hidden-spec pass/fail tasks, a Grand Challenge exposes
    its exact deterministic testbench and scoring code so humans and agents compete on one shared
    physical benchmark across multiple foundry technologies.
 
