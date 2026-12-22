@@ -10,7 +10,7 @@ This task scores one PDK. A public record needs more: the same topology must pas
 
 - **Metric**: T_settle * E, the worst +-2 % settling time across dual amplitudes times worst single-cycle total energy, in s*J. Lower is better.
 - **Score**: `log10(baseline / (T_settle * E))` (baseline = `0.0`, every 10x improvement = `+1.0`, floor = `-1.0`).
-- **Baseline (GF180MCU · 3.3 V)**: `TsE_sJ` = `4.728e-20`; reference measurements: `T_settle_s` = `7.088e-10`, `E_J` = `6.67e-11`, `vn_in_rms_V` = `0.0002956`, `err_rel` = `0.004773`, `cm_err_V` = `0.05374`.
+- **Baseline (GF180MCU · 3.3 V)**: `TsE_sJ` = `6.998e-20`; reference measurements: `T_settle_s` = `1.02e-09`, `E_J` = `6.861e-11`, `vn_in_rms_V` = `0.0002884`, `err_rel` = `0.003445`, `cm_err_V` = `0.04879`.
 
 ## Fixed testbench
 

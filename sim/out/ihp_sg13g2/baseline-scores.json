@@ -56,8 +56,8 @@
   "question": "Q1c",
   "pdk": "ihp_sg13g2",
   "metric": "TsE_sJ",
-  "value": 6.962169042268066e-21,
-  "baseline": 6.962169042268066e-21,
+  "value": 6.404830859844797e-21,
+  "baseline": 6.404830859844797e-21,
   "gates": [
    {
     "metric": "settled_pvt",
@@ -70,14 +70,14 @@
     "metric": "cm_err_max_pvt_V",
     "op": "<=",
     "limit": 0.12,
-    "value": 0.11755439809156998,
+    "value": 0.11470015908015996,
     "pass": true
    },
    {
     "metric": "vn_in_rms_V",
     "op": "<=",
     "limit": 0.001,
-    "value": 0.0004103702503596016,
+    "value": 0.00040459404415324566,
     "pass": true
    }
   ],
@@ -141,8 +141,8 @@
   "question": "Q2c",
   "pdk": "ihp_sg13g2",
   "metric": "v2E_V2J",
-  "value": 9.891106133559144e-19,
-  "baseline": 9.891106133559144e-19,
+  "value": 8.842506122296474e-19,
+  "baseline": 8.842506122296474e-19,
   "gates": [
    {
     "metric": "settled_pvt",
@@ -155,14 +155,14 @@
     "metric": "cm_err_max_pvt_V",
     "op": "<=",
     "limit": 0.12,
-    "value": 0.11755439809156998,
+    "value": 0.11470015908015996,
     "pass": true
    },
    {
     "metric": "T_settle_s",
     "op": "<=",
     "limit": 4.5e-09,
-    "value": 1.1853632000000003e-09,
+    "value": 1.1856903000000004e-09,
     "pass": true
    }
   ],

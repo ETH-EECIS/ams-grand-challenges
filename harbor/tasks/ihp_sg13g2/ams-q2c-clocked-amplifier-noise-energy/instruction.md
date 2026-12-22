@@ -10,7 +10,7 @@ This task scores one PDK. A public record needs more: the same topology must pas
 
 - **Metric**: v_n,rms^2 * E, the LPTV input-referred sampled noise (rms) squared times worst single-cycle total energy, in V^2*J. Lower is better.
 - **Score**: `log10(baseline / (v_n,rms^2 * E))` (baseline = `0.0`, every 10x improvement = `+1.0`, floor = `-1.0`).
-- **Baseline (IHP SG13G2 · 1.2 V)**: `v2E_V2J` = `9.891e-19`; reference measurements: `T_settle_s` = `1.185e-09`, `E_J` = `5.873e-12`, `vn_in_rms_V` = `0.0004104`, `err_rel` = `0.01372`, `cm_err_V` = `0.08399`.
+- **Baseline (IHP SG13G2 · 1.2 V)**: `v2E_V2J` = `8.843e-19`; reference measurements: `T_settle_s` = `1.186e-09`, `E_J` = `5.402e-12`, `vn_in_rms_V` = `0.0004046`, `err_rel` = `0.01373`, `cm_err_V` = `0.07265`.
 
 ## Fixed testbench
 
