@@ -34,8 +34,8 @@ PDK_COLOR = {"sky130": ETH_BLUE, "ihp_sg13g2": ETH_RED, "gf180": ETH_GREY}
 # marks of record holders and baselines, shared with the classic page
 HOLDER_CSS = """/* who holds a cell: a record has a blue figure, the baseline it beat and a name; baselines stay quiet */
 .ov td.cell{padding:.5rem .9rem .5rem 1rem;min-width:13.2rem}
-.cv{display:flex;align-items:baseline;gap:.6rem}
-.num{font:700 1.08rem/1.25 var(--sans);letter-spacing:-.01em;color:var(--ink-2)}
+.cv{display:flex;flex-direction:column;align-items:flex-start;gap:.12rem}
+.num{font:700 1.08rem/1.25 var(--sans);letter-spacing:-.01em;color:var(--ink-2);white-space:nowrap}
 .num small{font-size:.76rem;font-weight:500;letter-spacing:0;color:var(--ink-3)}
 .rec .num{color:var(--accent)}
 .was{font:500 .8rem/1.2 var(--sans);color:var(--ink-3);white-space:nowrap}
@@ -402,7 +402,8 @@ def result(metric, fmt, base, base_ze, rec, link) -> str:
     small = f'<span class="z2">Zest {ze.partition(" ")[0]}</span>'
     return (
         f'<div class="res{" rec" if rec else ""}"><div class="cv"><span class="num n-ng">{number(ng)}</span>'
-        f'<span class="num n-ze">{number(ze)}</span>{was}</div><div class="cs">{link}{small}</div></div>'
+        f'<span class="num n-ze">{number(ze)}</span></div><div class="cs">{link}{small}</div>'
+        f'{f"<div class=\"cv\">{was}</div>" if was else ""}</div>'
     )
 
 
