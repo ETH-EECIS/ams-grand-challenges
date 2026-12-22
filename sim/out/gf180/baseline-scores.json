@@ -265,42 +265,42 @@
   "question": "Q5",
   "pdk": "gf180",
   "metric": "t2P_s2W",
-  "value": 1.113771252664863e-27,
-  "baseline": 1.113771252664863e-27,
+  "value": 1.013275542754477e-27,
+  "baseline": 1.013275542754477e-27,
   "gates": [
    {
     "metric": "absK_A",
     "op": ">=",
     "limit": 5e-05,
-    "value": 5.7209792170299796e-05,
+    "value": 5.646777253070932e-05,
     "pass": true
    },
    {
     "metric": "linearity_err",
     "op": "<=",
     "limit": 0.25,
-    "value": 0.00023133542004348547,
+    "value": 0.000462531035303865,
     "pass": true
    },
    {
     "metric": "lock_err",
     "op": "<=",
     "limit": 0.1,
-    "value": 7.77132162920407e-09,
+    "value": 5.596201916503758e-09,
     "pass": true
    },
    {
     "metric": "P_W",
     "op": "<=",
     "limit": 0.0001,
-    "value": 8.370120733088825e-05,
+    "value": 8.381435210492086e-05,
     "pass": true
    },
    {
     "metric": "kick_V",
     "op": "<=",
     "limit": 0.05,
-    "value": 0.035295100000000135,
+    "value": 0.04167689000000019,
     "pass": true
    },
    {
@@ -314,7 +314,7 @@
     "metric": "absK_min_pvt_A",
     "op": ">=",
     "limit": 2.5e-05,
-    "value": 3.2577655069303235e-05,
+    "value": 3.23515250665859e-05,
     "pass": true
    }
   ],

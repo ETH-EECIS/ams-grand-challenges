@@ -10,7 +10,7 @@ This task scores one PDK. A public record needs more: the same topology must pas
 
 - **Metric**: t_rms^2 * P, the timing noise squared times total power (also reported as FoM = 10 log10(t_rms^2 * P / 1 mW) in dB). Lower is better.
 - **Score**: `log10(baseline / (t_rms^2 * P))` (baseline = `0.0`, every 10x improvement = `+1.0`, floor = `-1.0`).
-- **Baseline (SKY130 · 1.8 V)**: `t2P_s2W` = `5.629e-28`; reference measurements: `t_rms_s` = `3.933e-12`, `P_W` = `3.639e-05`, `absK_A` = `7.264e-05`, `kick_V` = `0.04485`.
+- **Baseline (SKY130 · 1.8 V)**: `t2P_s2W` = `5.592e-28`; reference measurements: `t_rms_s` = `3.921e-12`, `P_W` = `3.638e-05`, `absK_A` = `7.292e-05`, `kick_V` = `0.045`.
 
 ## Fixed testbench
 
