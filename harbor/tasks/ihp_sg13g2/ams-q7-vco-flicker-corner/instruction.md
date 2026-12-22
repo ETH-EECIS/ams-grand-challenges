@@ -10,7 +10,7 @@ This task scores one PDK. A public record needs more: the same topology must pas
 
 - **Metric**: the worst flicker-only phase-noise FoM = L_flicker(1 MHz) - 20 log10(f_osc / 1 MHz) + 10 log10(P / 1 mW) across process skew corners (tt, sf, fs) at 27 C, in dB. Lower is better.
 - **Score**: `(baseline - FoM_flicker_worst) / 10` (baseline = `0.0`, every 10x improvement = `+1.0`, floor = `-1.0`).
-- **Baseline (IHP SG13G2 · 1.2 V)**: `FoM_flicker_worst_dB` = `-191.1`; reference measurements: `f0_Hz` = `2.115e+09`, `P_W` = `0.002176`, `L_1MHz_dBc` = `-122.2`, `FoM_white_dB` = `-186.3`, `FoM_flicker_worst_dB` = `-191.1`, `corner_1f3_Hz` = `2.362e+05`, `swing_V` = `1.141`.
+- **Baseline (IHP SG13G2 · 1.2 V)**: `FoM_flicker_worst_dB` = `-191.1`; reference measurements: `f0_Hz` = `2.114e+09`, `P_W` = `0.002176`, `L_1MHz_dBc` = `-122.2`, `FoM_white_dB` = `-186.3`, `FoM_flicker_worst_dB` = `-191.1`, `corner_1f3_Hz` = `2.36e+05`, `swing_V` = `1.141`.
 
 ## Fixed testbench
 

@@ -325,21 +325,21 @@
   "question": "Q6",
   "pdk": "ihp_sg13g2",
   "metric": "FoM_dB",
-  "value": -185.3436453070666,
-  "baseline": -185.3436453070666,
+  "value": -185.3465432595762,
+  "baseline": -185.3465432595762,
   "gates": [
    {
     "metric": "f0_Hz",
     "op": ">=",
     "limit": 1900000000.0,
-    "value": 2114639757.1977115,
+    "value": 2114266435.8147156,
     "pass": true
    },
    {
     "metric": "f0_Hz",
     "op": "<=",
     "limit": 2300000000.0,
-    "value": 2114639757.1977115,
+    "value": 2114266435.8147156,
     "pass": true
    },
    {
@@ -353,14 +353,14 @@
     "metric": "tuning_span",
     "op": ">=",
     "limit": 0.01,
-    "value": 0.013139605129211236,
+    "value": 0.013138291073113869,
     "pass": true
    },
    {
     "metric": "swing_V",
     "op": ">=",
     "limit": 0.8,
-    "value": 1.1413849382999999,
+    "value": 1.1413061869999999,
     "pass": true
    },
    {
@@ -378,21 +378,21 @@
   "question": "Q7",
   "pdk": "ihp_sg13g2",
   "metric": "FoM_flicker_worst_dB",
-  "value": -191.1351443997451,
-  "baseline": -191.1351443997451,
+  "value": -191.1390586314162,
+  "baseline": -191.1390586314162,
   "gates": [
    {
     "metric": "f0_Hz",
     "op": ">=",
     "limit": 1900000000.0,
-    "value": 2114639757.1977115,
+    "value": 2114266435.8147156,
     "pass": true
    },
    {
     "metric": "f0_Hz",
     "op": "<=",
     "limit": 2300000000.0,
-    "value": 2114639757.1977115,
+    "value": 2114266435.8147156,
     "pass": true
    },
    {
@@ -406,14 +406,14 @@
     "metric": "tuning_span",
     "op": ">=",
     "limit": 0.01,
-    "value": 0.013139605129211236,
+    "value": 0.013138291073113869,
     "pass": true
    },
    {
     "metric": "swing_V",
     "op": ">=",
     "limit": 0.8,
-    "value": 1.1413849382999999,
+    "value": 1.1413061869999999,
     "pass": true
    },
    {
@@ -427,7 +427,7 @@
     "metric": "FoM_white_dB",
     "op": "<=",
     "limit": -182.0,
-    "value": -186.26455414783482,
+    "value": -186.26669042772454,
     "pass": true
    }
   ],

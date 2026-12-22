@@ -325,21 +325,21 @@
   "question": "Q6",
   "pdk": "gf180",
   "metric": "FoM_dB",
-  "value": -186.348274136874,
-  "baseline": -186.348274136874,
+  "value": -187.1917621679013,
+  "baseline": -187.1917621679013,
   "gates": [
    {
     "metric": "f0_Hz",
     "op": ">=",
     "limit": 1900000000.0,
-    "value": 2081457330.851212,
+    "value": 2081395462.565544,
     "pass": true
    },
    {
     "metric": "f0_Hz",
     "op": "<=",
     "limit": 2300000000.0,
-    "value": 2081457330.851212,
+    "value": 2081395462.565544,
     "pass": true
    },
    {
@@ -353,14 +353,14 @@
     "metric": "tuning_span",
     "op": ">=",
     "limit": 0.01,
-    "value": 0.01681132106580096,
+    "value": 0.01692399471379704,
     "pass": true
    },
    {
     "metric": "swing_V",
     "op": ">=",
     "limit": 2.0,
-    "value": 2.480587774,
+    "value": 2.4907964719999995,
     "pass": true
    },
    {
@@ -378,21 +378,21 @@
   "question": "Q7",
   "pdk": "gf180",
   "metric": "FoM_flicker_worst_dB",
-  "value": -192.3038714067177,
-  "baseline": -192.3038714067177,
+  "value": -192.37919456112945,
+  "baseline": -192.37919456112945,
   "gates": [
    {
     "metric": "f0_Hz",
     "op": ">=",
     "limit": 1900000000.0,
-    "value": 2081457330.851212,
+    "value": 2081395462.565544,
     "pass": true
    },
    {
     "metric": "f0_Hz",
     "op": "<=",
     "limit": 2300000000.0,
-    "value": 2081457330.851212,
+    "value": 2081395462.565544,
     "pass": true
    },
    {
@@ -406,14 +406,14 @@
     "metric": "tuning_span",
     "op": ">=",
     "limit": 0.01,
-    "value": 0.01681132106580096,
+    "value": 0.01692399471379704,
     "pass": true
    },
    {
     "metric": "swing_V",
     "op": ">=",
     "limit": 2.0,
-    "value": 2.480587774,
+    "value": 2.4907964719999995,
     "pass": true
    },
    {
@@ -427,7 +427,7 @@
     "metric": "FoM_white_dB",
     "op": "<=",
     "limit": -180.0,
-    "value": -187.54950202802382,
+    "value": -188.56055241207804,
     "pass": true
    }
   ],

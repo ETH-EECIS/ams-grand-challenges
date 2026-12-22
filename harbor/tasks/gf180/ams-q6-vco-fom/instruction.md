@@ -10,7 +10,7 @@ This task scores one PDK. A public record needs more: the same topology must pas
 
 - **Metric**: the VCO FoM = L(1 MHz) - 20 log10(f_osc / 1 MHz) + 10 log10(P / 1 mW), phase noise with flicker, in dB. Lower is better.
 - **Score**: `(baseline - FoM) / 10` (baseline = `0.0`, every 10x improvement = `+1.0`, floor = `-1.0`).
-- **Baseline (GF180MCU · 3.3 V)**: `FoM_dB` = `-186.3`; reference measurements: `f0_Hz` = `2.081e+09`, `P_W` = `0.0117`, `L_1MHz_dBc` = `-130.7`, `FoM_white_dB` = `-187.5`, `FoM_flicker_worst_dB` = `-192.5`, `corner_1f3_Hz` = `3.186e+05`, `swing_V` = `2.481`.
+- **Baseline (GF180MCU · 3.3 V)**: `FoM_dB` = `-187.2`; reference measurements: `f0_Hz` = `2.081e+09`, `P_W` = `0.0118`, `L_1MHz_dBc` = `-131.5`, `FoM_white_dB` = `-188.6`, `FoM_flicker_worst_dB` = `-192.9`, `corner_1f3_Hz` = `3.705e+05`, `swing_V` = `2.491`.
 
 ## Fixed testbench
 
