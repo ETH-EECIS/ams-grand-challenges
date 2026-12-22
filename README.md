@@ -57,6 +57,7 @@ noise equation, and the analytical ADC $\mathrm{FoM}_S$ vs. $f_s$ Pareto frontie
 - `toolchains.toml` — pinned public `ngspice` simulator images for `sky130`, `ihp_sg13g2`, and `gf180`, plus Harbor `0.25.0`.
 - `tools/netlist_checker/` — shared Analog Arena SKY130 legality & geometry checker (`check_circuit.py`).
 - `sim/` — multi-PDK registry (`pdk.py`), ngspice runner (`ngs.py`), LPTV noise engine (`lptv.py`), physics validation (`validate.py`), fixed testbenches (`bench.py`), scorer (`score.py`), per-PDK baselines (`dut/`, `dut/ihp_sg13g2/`, `dut/gf180/`), and measured reference results (`out/{sky130,ihp_sg13g2,gf180}/`).
+- `sim/record.py`, `sim/records/` — rolling records: admission script and the current best netlist per PDK and question.
 - `harbor/` — Harbor 1.3 task generator (`build_tasks.py`), grader (`common/grade.py`), multi-PDK checker (`common/check.py`), WL topology comparator (`common/topo.py`), and generated tasks (`tasks/{sky130,ihp_sg13g2,gf180}/`).
 - `site/` — 3-PDK comparison page generator (`build_page.py`, `open_questions.html`, `methods.html`, SVGs).
 - `deploy/` — Cloudflare Workers deployment config.
@@ -75,6 +76,18 @@ python3 score.py --pdk ihp_sg13g2 baseline  # inside circuit-bench-ihp-sg13g2-ng
 python3 score.py --pdk gf180 baseline       # inside circuit-bench-gf180-ngspice
 cd .. && python3 harbor/build_tasks.py && python3 site/build_page.py
 ```
+
+### 1b. Submit a new record
+
+```bash
+cd sim && python3 record.py --pdk sky130 Q1 my_dut.sp "Topology in one line"
+cd .. && python3 site/build_page.py && python3 tests/test_repo.py
+```
+
+`record.py` admits a netlist only if it is legal, passes every gate and beats both the baseline and the
+current record. It copies the netlist (with its `* Author: <name>` header) to `sim/records/<pdk>/<Q>.sp`
+and appends the measurement to `sim/out/<pdk>/records.json`, which keeps every past record. The baseline
+netlists stay as they are.
 
 ### 2. Validate the LPTV noise engine on any PDK
 

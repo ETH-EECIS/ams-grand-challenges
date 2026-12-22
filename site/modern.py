@@ -95,6 +95,12 @@ section.blk{padding:1.6rem 0 0}
 .by{display:inline-flex;align-items:center;padding:.15rem .48rem;border-radius:999px;background:#eef2f0;border:1px solid var(--line);color:var(--ink-2);font:500 .71rem/1.2 var(--code);text-decoration:none;transition:background .14s,border-color .14s,color .14s}
 .by:hover{background:#e1ece6;border-color:#9fcbb9;color:#0b5d41}
 .by.rec{background:#e6f6ef;border-color:#8fd9bd;color:#096a4a;font-weight:600}
+.was{display:flex;align-items:center;gap:.4rem;margin-top:.3rem;color:var(--ink-2);font-size:.76rem}
+.recrow td,.recrow th{border-top:1px solid var(--line)}
+.record{margin-top:.8rem;padding-top:.7rem;border-top:1px solid var(--line)}
+.record h5{display:flex;align-items:center;gap:.5rem;margin:0 0 .3rem;font-size:.86rem}
+.record h5 small{color:var(--ink-2);font-weight:400}
+.record p{margin:0 0 .4rem;font-size:.82rem;color:var(--ink-2)}
 .by.rec:hover{background:#d3f0e3;border-color:#0c9f6e}
 
 /* how it works & simulator agreement */
@@ -335,6 +341,12 @@ def author_badge(author: str, rel_path: str) -> str:
     return f'<a class="{cls}" href="{url}" target="_blank" rel="noopener" title="{title}">{esc}</a>'
 
 
+def current_record(records, p, qid):
+    """Current record of a question on a PDK, or None while the baseline is still the best."""
+    r = records.get(p, {}).get(qid)
+    return r[-1] if r else None
+
+
 def delta_db(metric: str, ng: float, ze: float) -> float:
     """Zest minus ngspice headline result in dB (10 log10 of the ratio for linear figures)."""
     return ze - ng if "dB" in metric else 10 * math.log10(ze / ng)
@@ -386,7 +398,19 @@ def agreement(b, bases, zest, pdks) -> str:
 </div>"""
 
 
-def question(b, q, bases, zest, meta, pdks) -> str:
+def record_html(rec, measured, p, qid) -> str:
+    """Measurements of the current record, below the baseline's."""
+    if not rec:
+        return ""
+    rows = "".join(f"<tr><th>{lab}</th><td>{fn(rec['metrics'])}</td></tr>" for lab, fn in measured)
+    return (
+        f'<div class="record"><h5>Record {author_badge(rec["author"], f"sim/records/{p}/{qid}.sp")}<small>{rec["date"]}</small></h5>'
+        f'<p>{html_mod.escape(rec["topology"])}</p>'
+        f'<div class="mwrap"><table class="meas"><tr class="mh"><th></th><th>{rec["simulator"]}</th></tr>{rows}</table></div></div>'
+    )
+
+
+def question(b, q, bases, zest, meta, pdks, records) -> str:
     qid, title, bench, folder, tb, dut, an, _, measured = q
     _, color = FAMILY[bench]
     P = b.pdk_mod.PDKS
@@ -411,6 +435,14 @@ def question(b, q, bases, zest, meta, pdks) -> str:
         for p in pdks
     )
     rows.append(f'<tr class="att"><td class="op"></td><th>Author &amp; netlist</th>{att_cells}</tr>')
+    recs = {p: current_record(records, p, qid) for p in pdks}
+    if any(recs.values()):
+        metric, fmt = q[7]
+        rec_cells = "".join(
+            f'<td>{fmt(recs[p]["metrics"][metric])}<br>{author_badge(recs[p]["author"], f"sim/records/{p}/{qid}.sp")}</td>' if recs[p] else "<td>–</td>"
+            for p in pdks
+        )
+        rows.append(f'<tr class="recrow"><td class="op"></td><th>Record<small>best verified circuit, ngspice</small></th>{rec_cells}</tr>')
 
     cards = []
     for p in pdks:
@@ -428,7 +460,7 @@ def question(b, q, bases, zest, meta, pdks) -> str:
         cards.append(
             f'<div class="pdk" style="--p:{PDK_COLOR.get(p, "#64748b")}"><h4><i></i>{name}<small>{rest.rstrip(")")}</small>{badge}</h4>'
             f'<div class="mwrap"><table class="meas"><tr class="mh"><th></th><th>ngspice</th><th>Zest</th></tr>{mrows}</table></div>'
-            f'<p class="gate"><b>Gates</b>{b.gate_text(gates, P[p])}</p></div>'
+            f'<p class="gate"><b>Gates</b>{b.gate_text(gates, P[p])}</p>{record_html(recs[p], measured, p, qid)}</div>'
         )
     return f"""<article class="q" id="{qid.lower()}" style="--c:{color}">
   <div class="q-head">
@@ -446,10 +478,12 @@ def question(b, q, bases, zest, meta, pdks) -> str:
 </article>"""
 
 
-def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str) -> str:
+def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, records: dict) -> str:
     P = b.pdk_mod.PDKS
     n_q, n_p = len(b.QUESTIONS), len(pdks)
     n_ze = sum(q[0] in zest.get(p, {}) for q in b.QUESTIONS for p in pdks)
+
+    n_rec = sum(bool(r) for p in pdks for r in records.get(p, {}).values())
 
     ov = []
     for q in b.QUESTIONS:
@@ -463,6 +497,15 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str) -> str
                 fmt(zest[p][qid][metric]) if qid in zest.get(p, {}) else "–",
             )
             badge = author_badge(*meta[(p, qid)]) if (p, qid) in meta else ""
+            rec = current_record(records, p, qid)
+            if rec:
+                r_html = dual(fmt(rec["metrics"][metric]), "–")
+                r_badge = author_badge(rec["author"], f"sim/records/{p}/{qid}.sp")
+                cells.append(
+                    f'<td><div>{r_html}</div><div class="was">{r_badge}</div>'
+                    f'<div class="was">{badge}<span>{fmt(bases[p][qid][metric])}</span></div></td>'
+                )
+                continue
             cells.append(f'<td><div class="cell-row"><div>{d_html}</div>{badge}</div></td>')
         ov.append(
             f'<tr data-href="#{qid.lower()}" style="--c:{color}"><td><a class="qid" href="#{qid.lower()}">{qid}</a></td>'
@@ -478,7 +521,7 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str) -> str
         f'<div class="method"><h3>{t.rstrip(".")}</h3><p>{body.strip()}</p></div>'
         for t, body in re.findall(r"<p[^>]*><strong>(.*?)</strong>(.*?)</p>", methods_html, re.S)
     )
-    details = "".join(question(b, q, bases, zest, meta, pdks) for q in b.QUESTIONS)
+    details = "".join(question(b, q, bases, zest, meta, pdks, records) for q in b.QUESTIONS)
 
     return f"""<!doctype html>
 <html lang="en">
@@ -511,7 +554,7 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str) -> str
   <div class="stats">
     <div class="stat"><b>{n_q}</b><span>runnable challenges</span></div>
     <div class="stat"><b>{n_p}</b><span>open foundry PDKs</span></div>
-    <div class="stat"><b>{n_q * n_p}</b><span>attributed netlists in repo</span></div>
+    <div class="stat"><b>{n_q * n_p + n_rec}</b><span>attributed netlists in repo</span></div>
     <div class="stat"><b>{n_ze} / {n_q * n_p}</b><span>cross-checked on ngspice &amp; Zest</span></div>
   </div>
 </div></section>

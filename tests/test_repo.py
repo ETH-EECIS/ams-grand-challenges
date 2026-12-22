@@ -9,6 +9,7 @@ Verifies:
   5. topo.py is invariant to resizing and detects real topology changes.
   6. Anti-gaming gates & scorers work for all 3 PDKs.
   7. site/index.html links only existing SVGs.
+  8. Every record is legal, attributed, passes its gates, beats the baseline and is shown on the site.
 """
 
 from __future__ import annotations
@@ -146,6 +147,29 @@ def test_topo_and_score():
     print("PASS: topo.py invariance & all 3-PDK x 10 baseline scores and anti-gaming gates verified.")
 
 
+def test_records():
+    import record
+
+    html = (ROOT / "site/index.html").read_text()
+    n = 0
+    for pdk_name in pdk.PDK_ORDER:
+        base = json.loads((ROOT / "sim/out" / pdk_name / "baseline.json").read_text())
+        for q, entries in record.load_records(pdk_name).items():
+            best = 0.0
+            for e in entries:
+                s = score.score(q, e["metrics"], base[q], pdk_name=pdk_name)
+                assert s["pass"] is True, f"{pdk_name}/{q}: record fails gates: {[g for g in s['gates'] if not g['pass']]}"
+                assert abs(s["score"] - e["score"]) < 1e-12 and s["score"] > best, f"{pdk_name}/{q}: record does not improve"
+                assert e["author"] != "baseline" and e["topology"], f"{pdk_name}/{q}: record needs an author and a topology"
+                best = s["score"]
+                n += 1
+            path = ROOT / "sim/records" / pdk_name / f"{q}.sp"
+            check.check_file(path, q, pdk=pdk_name)
+            assert score.dut_author(path.read_text()) == entries[-1]["author"], f"{path}: author differs from records.json"
+            assert f"blob/main/sim/records/{pdk_name}/{q}.sp" in html, f"{pdk_name}/{q}: record not on the site"
+    print(f"PASS: {n} records are legal, attributed, pass every gate and improve on the baseline.")
+
+
 def test_site():
     html = (ROOT / "site/index.html").read_text()
     refs = sorted(set(re.findall(r'(?:src|href)="(canvas/[^"#?]+)"', html)))
@@ -176,5 +200,6 @@ if __name__ == "__main__":
     test_baselines_and_mutants()
     test_task_toml_policy()
     test_topo_and_score()
+    test_records()
     test_site()
     print("ALL CHECKS PASSED.")

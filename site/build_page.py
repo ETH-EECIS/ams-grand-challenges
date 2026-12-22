@@ -20,6 +20,7 @@ SIM = ROOT / "sim"
 sys.path.insert(0, str(SIM))
 
 import pdk as pdk_mod  # noqa: E402
+import record as record_mod  # noqa: E402
 import score as score_mod  # noqa: E402
 
 sys.path.insert(0, str(SITE))
@@ -573,6 +574,7 @@ SCRIPT = """<script>
 
 
 def main():
+    records = {p: record_mod.load_records(p) for p in pdk_mod.PDK_ORDER}
     bases_by_pdk: dict[str, dict] = {}
     zest_by_pdk: dict[str, dict] = {}
     meta: dict[tuple[str, str], tuple[str, str]] = {}
@@ -604,7 +606,12 @@ def main():
         for p in active_pdks:
             ng_s = fmt(bases_by_pdk[p][qid][metric]) if qid in bases_by_pdk[p] else "–"
             ze_s = fmt(zest_by_pdk[p][qid][metric]) if (p in zest_by_pdk and qid in zest_by_pdk[p]) else "–"
-            cells.append(f'<td><div class="cell-row"><div>{dual_val(ng_s, ze_s)}</div>{classic_badge(*meta[(p, qid)])}</div></td>')
+            rec = modern.current_record(records, p, qid)
+            rec_row = ""
+            if rec:
+                rec_badge = classic_badge(rec["author"], f"sim/records/{p}/{qid}.sp")
+                rec_row = f'<div style="margin-bottom:.35rem"><b>{fmt(rec["metrics"][metric])}</b> <small>ngspice</small><br>{rec_badge}</div>'
+            cells.append(f'<td>{rec_row}<div class="cell-row"><div>{dual_val(ng_s, ze_s)}</div>{classic_badge(*meta[(p, qid)])}</div></td>')
         ov_rows.append(
             f'<tr><th><a href="#{qid.lower()}">{qid}</a></th><td>{CIRCUIT[qid]}</td>'
             f'<td>{GOAL[qid]}</td>{"".join(cells)}</tr>'
@@ -685,6 +692,7 @@ def main():
         active_pdks,
         (SITE / "methods.html").read_text(),
         open_qs,
+        records,
     )
     (SITE / "classic").mkdir(exist_ok=True)
     for out, text in ((SITE / "index.html", new_page), (SITE / "classic" / "index.html", page)):

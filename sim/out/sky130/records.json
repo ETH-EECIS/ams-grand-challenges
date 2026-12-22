@@ -1,0 +1,163 @@
+{
+ "Q1": [
+  {
+   "author": "Claude Opus 5.6",
+   "topology": "Three-stage amplifier with the dominant pole at OUT: two low-gain wideband stages with resistive local common-mode feedback drive a push-pull output; IB itself is the input-pair tail",
+   "date": "2026-12-22",
+   "simulator": "ngspice",
+   "value": 2414164469358.143,
+   "score": 0.21152912488232312,
+   "metrics": {
+    "P_W": 5.632596e-06,
+    "abs_iin_A": 9.298118e-19,
+    "A0_dB": 51.03755159362784,
+    "Acm_dB": -48.38162831363083,
+    "CMRR_dB": 99.41917990725867,
+    "fu_Hz": 13598013.1334488,
+    "PM_deg": 70.22487655386692,
+    "cl_peaking_dB": -0.02434041933570667,
+    "noise_band_Hz": [
+     1000000.0,
+     21359709.08173014
+    ],
+    "vn_rms_V": 0.0004659868786515766,
+    "v2P_V2W": 1.2230831363844345e-12,
+    "S_in_P_V2W_per_Hz": 6.007370397458051e-20,
+    "fu_per_P_Hz_per_W": 2414164469358.143,
+    "A0_min_pvt_dB": 47.30991518133871,
+    "fu_min_pvt_Hz": 8366014.99691881,
+    "PM_min_pvt_deg": 61.49584935153186,
+    "cl_peaking_max_pvt_dB": 0.057947165393530564,
+    "runtime_s": 2.8,
+    "dut": "records/sky130/Q1.sp",
+    "author": "Claude Opus 5.6",
+    "pdk": "sky130"
+   }
+  }
+ ],
+ "Q2": [
+  {
+   "author": "Claude Opus 5.6",
+   "topology": "Current-reuse OTA (baseline topology) resized: wider NMOS pair and more bias current to dilute the fixed 1 \u00b5A into IB",
+   "date": "2026-12-22",
+   "simulator": "ngspice",
+   "value": 2.1672990852471348e-21,
+   "score": 0.09216514470732687,
+   "metrics": {
+    "P_W": 2.106871e-05,
+    "abs_iin_A": 9.298118e-19,
+    "A0_dB": 44.58977591145745,
+    "Acm_dB": -21.341970883132756,
+    "CMRR_dB": 65.93174679459021,
+    "fu_Hz": 29601086.02899295,
+    "PM_deg": 65.71524435022023,
+    "cl_peaking_dB": 1.4405632204844518,
+    "noise_band_Hz": [
+     1000000.0,
+     46497277.20348186
+    ],
+    "vn_rms_V": 6.841213666958415e-05,
+    "v2P_V2W": 9.860620726434155e-14,
+    "S_in_P_V2W_per_Hz": 2.1672990852471348e-21,
+    "fu_per_P_Hz_per_W": 1404978569119.4644,
+    "A0_min_pvt_dB": 41.72321521423019,
+    "fu_min_pvt_Hz": 19280503.175684676,
+    "PM_min_pvt_deg": 61.552598860128526,
+    "cl_peaking_max_pvt_dB": 1.612710233894201,
+    "runtime_s": 1.9,
+    "dut": "records/sky130/Q2.sp",
+    "author": "Claude Opus 5.6",
+    "pdk": "sky130"
+   }
+  }
+ ],
+ "Q3": [
+  {
+   "author": "Claude Opus 5.6",
+   "topology": "StrongARM latch (baseline topology) with low-threshold NMOS input pair, latch and tail, resized for delay \u00d7 energy",
+   "date": "2026-12-22",
+   "simulator": "ngspice",
+   "value": 1.461279508704753e-23,
+   "score": 0.15241523754164304,
+   "metrics": {
+    "delay_s": 2.2260432877466313e-10,
+    "E_J": 6.564470317124742e-14,
+    "TdE_sJ": 1.461279508704753e-23,
+    "resolved": true,
+    "reset_V": 8.750000000112958e-07,
+    "kick_V": 0.09236544599999996,
+    "resolved_pvt": true,
+    "reset_max_pvt_V": 1.6260000000101366e-05,
+    "delay_max_pvt_s": 2.9256874922345646e-10,
+    "offset_mean_V": 0.0014703369140624998,
+    "offset_sigma_V": 0.009595558647520907,
+    "offset_3sigma_V": 0.03025701285662522,
+    "offset_samples": 100,
+    "vn_in_rms_V": 0.000674606932437457,
+    "vn_white_V": 0.0006732022231009684,
+    "vn_flicker_V": 4.3511838671672736e-05,
+    "t_decision_s": 1.9345124999999997e-10,
+    "gain_at_td": 501.4406317575054,
+    "share": {
+     "XM7": 1.2024558100924737e-13,
+     "XM1A": 0.4317195904332329,
+     "XM3A": 0.026761051036077586,
+     "XM5A": 0.0018961082215622556,
+     "XMS1A": 0.03486618103803572,
+     "XMS3A": 0.004738087415963486,
+     "XM1B": 0.4317200321778422,
+     "XM3B": 0.02676100617245901,
+     "XM5B": 0.0018960874282238085,
+     "XMS1B": 0.034903634174331656,
+     "XMS3B": 0.004738221902151087
+    },
+    "v2E_V2J": 2.987454423996101e-20,
+    "runtime_s": 601.4,
+    "dut": "records/sky130/Q3.sp",
+    "author": "Claude Opus 5.6",
+    "pdk": "sky130"
+   }
+  }
+ ],
+ "Q5": [
+  {
+   "author": "Claude Opus 5.6",
+   "topology": "Sampling phase detector with a gated differential readout: a weak-inversion PMOS pair compares the held voltage with OUT and is off while REF tracks",
+   "date": "2026-12-22",
+   "simulator": "ngspice",
+   "value": 1.4061200643701732e-28,
+   "score": 0.6023878537518502,
+   "metrics": {
+    "lock_phase_deg": 19.182943583526743,
+    "q_residual_C": 1.443720217282665e-23,
+    "lock_err": 7.132244913555876e-09,
+    "K_C_per_s": -0.00020242157059675042,
+    "absK_A": 0.00020242157059675042,
+    "linearity_err": 0.0005939556120225246,
+    "P_W": 4.6687390134329995e-05,
+    "kick_V": 0.04546546099999993,
+    "t_white_rms_s": 1.5850934368515902e-12,
+    "t_flicker_rms_s": 7.065803332452643e-13,
+    "t_rms_s": 1.7354471962232024e-12,
+    "t2P_s2W": 1.4061200643701732e-28,
+    "FoM_dB": -248.51977594631134,
+    "share": {
+     "XMS": 0.5910080482525616,
+     "XMB": 0.016854540781433575,
+     "XMT": 0.008006535393056714,
+     "XMG": 6.428074731536388e-05,
+     "XM1": 0.06480741409849962,
+     "XM2": 0.06314328116836794,
+     "XM3": 0.09590406187429129,
+     "XM4": 0.16021183768447406
+    },
+    "lock_pvt": true,
+    "absK_min_pvt_A": 0.00013991885747210533,
+    "runtime_s": 818.4,
+    "dut": "records/sky130/Q5.sp",
+    "author": "Claude Opus 5.6",
+    "pdk": "sky130"
+   }
+  }
+ ]
+}
