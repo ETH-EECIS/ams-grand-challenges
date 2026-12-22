@@ -95,7 +95,14 @@ section.blk{padding:1.6rem 0 0}
 .by{display:inline-flex;align-items:center;padding:.15rem .48rem;border-radius:999px;background:#eef2f0;border:1px solid var(--line);color:var(--ink-2);font:500 .71rem/1.2 var(--code);text-decoration:none;transition:background .14s,border-color .14s,color .14s}
 .by:hover{background:#e1ece6;border-color:#9fcbb9;color:#0b5d41}
 .by.rec{background:#e6f6ef;border-color:#8fd9bd;color:#096a4a;font-weight:600}
-.was{display:flex;align-items:center;gap:.4rem;margin-top:.3rem;color:var(--ink-2);font-size:.76rem}
+.rc{display:flex;align-items:center;gap:.55rem;white-space:nowrap}
+.rc2{margin:.22rem 0 0 .9rem;line-height:1}
+.gain{padding:.12rem .4rem;border-radius:6px;background:#dff5ea;color:#08734d;font:600 .72rem/1.25 var(--sans);font-variant-numeric:tabular-nums;cursor:default}
+.na{color:var(--ink-3);font-weight:400;font-size:.82rem}
+body[data-sim="both"] .na{display:none}
+body[data-sim="ngspice"] .rc2{margin-left:0}
+body[data-sim="zest"] .gain{display:none}
+body[data-sim="zest"] .rc2{margin-left:0}
 .recrow td,.recrow th{border-top:1px solid var(--line)}
 .record{margin-top:.8rem;padding-top:.7rem;border-top:1px solid var(--line)}
 .record h5{display:flex;align-items:center;gap:.5rem;margin:0 0 .3rem;font-size:.86rem}
@@ -347,6 +354,13 @@ def current_record(records, p, qid):
     return r[-1] if r else None
 
 
+def gain_pill(metric: str, base: float, now: float) -> str:
+    """Improvement of a record over the baseline: dB for dB figures of merit, percent otherwise."""
+    d = now - base if "dB" in metric else 100 * (now / base - 1)
+    text = f"{abs(d):.1f} dB" if "dB" in metric else f"{abs(d):.0f}%"
+    return f'<span class="gain">{"↑" if d > 0 else "↓"} {text}</span>'
+
+
 def delta_db(metric: str, ng: float, ze: float) -> float:
     """Zest minus ngspice headline result in dB (10 log10 of the ratio for linear figures)."""
     return ze - ng if "dB" in metric else 10 * math.log10(ze / ng)
@@ -499,11 +513,12 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
             badge = author_badge(*meta[(p, qid)]) if (p, qid) in meta else ""
             rec = current_record(records, p, qid)
             if rec:
-                r_html = dual(fmt(rec["metrics"][metric]), "–")
                 r_badge = author_badge(rec["author"], f"sim/records/{p}/{qid}.sp")
+                old = fmt(bases[p][qid][metric])
                 cells.append(
-                    f'<td><div>{r_html}</div><div class="was">{r_badge}</div>'
-                    f'<div class="was">{badge}<span>{fmt(bases[p][qid][metric])}</span></div></td>'
+                    f'<td><div class="rc"><span class="v-ng"><i class="dot"></i>{fmt(rec["metrics"][metric])}</span>'
+                    f'<span class="v-ze na">no Zest run yet</span>{gain_pill(metric, bases[p][qid][metric], rec["metrics"][metric])}</div>'
+                    f'<div class="rc2">{r_badge}</div></td>'.replace('class="gain"', f'class="gain" title="baseline {html_mod.escape(re.sub("<[^>]+>", "", old))}"')
                 )
                 continue
             cells.append(f'<td><div class="cell-row"><div>{d_html}</div>{badge}</div></td>')
