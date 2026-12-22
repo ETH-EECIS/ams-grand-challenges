@@ -31,25 +31,24 @@ FAMILY = {
 PDK_COLOR = {"sky130": ETH_BLUE, "ihp_sg13g2": ETH_RED, "gf180": ETH_GREY}
 
 # marks of record holders and baselines, shared with the classic page
-HOLDER_CSS = """/* who holds a cell: records are tinted and named, baselines stay quiet */
+HOLDER_CSS = """/* who holds a cell: a record has a blue figure, the baseline it beat and a name; baselines stay quiet */
 .ov td.cell{padding:.5rem .9rem .5rem 1rem;min-width:13.2rem}
-.ov td.cell.rec{background:var(--tint)}
 .cv{display:flex;align-items:baseline;gap:.6rem}
 .num{font:700 1.08rem/1.25 var(--sans);letter-spacing:-.01em;color:var(--ink-2)}
 .num small{font-size:.76rem;font-weight:500;letter-spacing:0;color:var(--ink-3)}
-.rec .num{color:var(--deep)}
-.up{font:700 .8rem/1.2 var(--sans);color:var(--accent)}
+.rec .num{color:var(--accent)}
+.was{font:500 .8rem/1.2 var(--sans);color:var(--ink-3);white-space:nowrap}
 .cs{display:flex;align-items:baseline;gap:.6rem;margin-top:.08rem;font:500 .8rem/1.35 var(--sans);color:var(--ink-3)}
 .z2{color:var(--ze)}
-.cs a.who,a.who{white-space:nowrap;font-weight:700;color:var(--deep);text-decoration:none}
-.who svg{margin-right:.3rem;vertical-align:-.12em}
+.cs a.who,a.who{white-space:nowrap;font-weight:600;color:var(--ink);text-decoration:none}
+.who svg{margin-right:.3rem;vertical-align:-.12em;color:var(--accent)}
 .cs a.base,a.base{color:var(--ink-3);font-weight:500;text-decoration:none}
 a.who:hover,a.base:hover{text-decoration:underline;text-underline-offset:2px}
 [data-sim="both"] .n-ze,[data-sim="ngspice"] .n-ze,[data-sim="ngspice"] .z2,[data-sim="zest"] .n-ng,[data-sim="zest"] .z2{display:none}
 .key{display:flex;flex-wrap:wrap;gap:.3rem 1.6rem;margin:0 0 .7rem;font-size:.88rem;color:var(--ink-2)}
 .key span{display:inline-flex;align-items:center;gap:.5rem}
-.key i{width:1.5rem;height:1rem;border-radius:3px;border:1px solid var(--line-2);background:#fff}
-.key i.k-rec{background:var(--tint-2);border-color:#a6bedf}
+.key svg{color:var(--accent)}
+.key .now{font-weight:700;color:var(--accent)}
 .key b{color:var(--ink);font-weight:700}
 """
 
@@ -90,22 +89,25 @@ code{font-family:var(--code);font-size:.84em;background:#eef2f8;border-radius:4p
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:2.2rem;height:2.2rem;border-radius:999px;color:var(--ink-2);flex-shrink:0}
 .icon-btn:hover{background:#e9eef5;color:var(--ink)}
 
-/* hero: one flat field of ETH blue with the scoreboard */
-.hero{background:var(--accent);color:#fff;padding:1.8rem 0 1.6rem}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2rem 4rem;align-items:center}
-h1{margin:0;font:800 clamp(2.1rem,4.4vw,3.5rem)/1.05 var(--sans);letter-spacing:-.03em}
-.lede{margin:.8rem 0 0;max-width:40rem;font-size:1.08rem;line-height:1.5;color:#e4ecf7}
-.lede strong{color:#fff;font-weight:600}
-.stats{display:flex;flex-wrap:wrap;gap:.8rem 2.2rem;margin-top:1.6rem}
-.stat b{display:block;font:800 1.7rem/1.1 var(--sans);letter-spacing:-.03em}
-.stat>span{font-size:.88rem;color:#d3deef}
-.board{display:grid;grid-template-columns:auto repeat(3,5.4rem);gap:4px 5px;align-items:center;font-size:.8rem}
-.board .h{color:#d3deef;font-weight:500;text-align:center;padding-bottom:.15rem}
-.board .r{color:#fff;font-weight:700;padding-right:.5rem;text-align:right}
-.board a{display:flex;align-items:center;justify-content:center;height:1.16rem;border-radius:3px;background:rgba(255,255,255,.16);text-decoration:none;font:700 .76rem/1 var(--sans)}
-.board a.hit{background:#fff;color:var(--deep)}
-.board a:hover{outline:2px solid #fff;outline-offset:1px}
-.board .cap{grid-column:1/-1;margin-top:.5rem;color:#e4ecf7;font-size:.86rem;white-space:nowrap}
+/* hero: white, with the list of current records */
+.hero{padding:2.2rem 0 1.4rem}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.8rem 4rem;align-items:start}
+h1{margin:0;font:800 clamp(2.1rem,4.2vw,3.3rem)/1.05 var(--sans);letter-spacing:-.03em;color:var(--ink)}
+.lede{margin:.8rem 0 0;max-width:40rem;font-size:1.06rem;line-height:1.5;color:var(--ink-2)}
+.lede strong{color:var(--ink);font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:.8rem 2.2rem;margin-top:1.5rem}
+.stat b{display:block;font:700 1.5rem/1.15 var(--sans);letter-spacing:-.02em}
+.stat>span{font-size:.86rem;color:var(--ink-3)}
+.recs h2{margin:0 0 .35rem;font:700 1rem/1.3 var(--sans)}
+.recs h2 span{font-weight:400;color:var(--ink-3);margin-left:.4rem;font-size:.88rem}
+.recs table{width:auto}
+.recs td{padding:.36rem 1.3rem .36rem 0;border-top:1px solid var(--line);font-size:.88rem;white-space:nowrap}
+.recs td:last-child{padding-right:0}
+.recs .q-id{font-weight:700;color:inherit;text-decoration:none}
+.recs .q-id:hover{text-decoration:underline}
+.recs small{font-size:.86em;color:var(--ink-3);font-weight:400}
+.recs .now{font-weight:700;color:var(--accent)}
+.recs .old{color:var(--ink-3)}
 
 /* sections */
 section.blk{padding:1.6rem 0 0}
@@ -117,9 +119,9 @@ section.blk{padding:1.6rem 0 0}
 .dot.ze{background:var(--ze)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;box-shadow:var(--shadow)}
 
-""" + HOLDER_CSS + """.fac tr.recrow th,.fac tr.recrow td{background:var(--tint);border-top:0;padding-top:.45rem;padding-bottom:.45rem}
-.fac tr.recrow td .up,.fac tr.recrow td .who{display:block;margin-top:.12rem}
-.record{margin-top:.8rem;padding:.8rem .9rem;background:var(--tint);border-radius:6px}
+""" + HOLDER_CSS + """.fac tr.recrow th,.fac tr.recrow td{border-top:1px solid var(--line-2);padding-top:.45rem;padding-bottom:.45rem}
+.fac tr.recrow td .was,.fac tr.recrow td .who{display:block;margin-top:.12rem}
+.record{margin-top:.9rem;padding-top:.7rem;border-top:1px solid var(--line-2)}
 .record h5{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .7rem;margin:0 0 .3rem;font-size:.9rem}
 .record h5 small{color:var(--ink-3);font-weight:400;font-size:.78rem}
 .record p{margin:0 0 .5rem;font-size:.84rem;color:var(--ink-2)}
@@ -131,7 +133,7 @@ section.blk{padding:1.6rem 0 0}
 .duo .panel{flex:1}
 .how{display:grid;gap:.82rem}
 .step{display:grid;grid-template-columns:1.95rem minmax(0,1fr);gap:.08rem .72rem}
-.step em{display:inline-flex;align-items:center;justify-content:center;width:1.95rem;height:1.95rem;border-radius:10px;background:#e9eff7;color:#215CAF;font:700 .9rem/1 var(--sans);font-style:normal;grid-row:span 2}
+.step em{display:inline-flex;align-items:center;justify-content:center;width:1.95rem;height:1.95rem;border-radius:10px;background:#f1f3f6;color:var(--ink);font:700 .9rem/1 var(--sans);font-style:normal;grid-row:span 2}
 .step h3{margin:0;font:700 .97rem/1.3 var(--sans);letter-spacing:-.01em}
 .step p{margin:0;color:var(--ink-2);font-size:.87rem}
 .sp-ex{margin:.9rem 0 0;padding:.6rem .8rem;background:#f5f7fa;border:1px solid var(--line);border-radius:10px;font:400 .77rem/1.48 var(--code);color:#1f2a3a;overflow-x:auto}
@@ -142,7 +144,7 @@ section.blk{padding:1.6rem 0 0}
 .agree-row>span{font-size:.86rem;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .agree-row>span b{color:var(--ink);font-weight:700;margin-right:.45rem}
 .track{position:relative;height:100%;border-bottom:1px dashed var(--line)}
-.track .band{position:absolute;top:0;bottom:-1px;background:rgba(33,92,175,.08)}
+.track .band{position:absolute;top:0;bottom:-1px;background:rgba(20,25,31,.045)}
 .track .zero{position:absolute;top:0;bottom:-1px;width:1.5px;background:var(--line-2)}
 .track .pt{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent);opacity:.92;transition:transform .15s}
 .track .pt:hover{transform:scale(1.5);z-index:2}
@@ -155,7 +157,7 @@ section.blk{padding:1.6rem 0 0}
 .agree-big span{font-size:.86rem;color:var(--ink-2)}
 
 /* overview leaderboard */
-.qid{display:inline-flex;align-items:center;justify-content:center;min-width:2.6rem;height:1.6rem;padding:0 .5rem;border-radius:8px;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);font:800 .88rem/1 var(--sans);letter-spacing:-.01em;text-decoration:none}
+.qid{display:inline-flex;align-items:center;justify-content:center;min-width:2.6rem;height:1.6rem;padding:0 .5rem;border-radius:8px;background:#f1f3f6;color:var(--ink);font:800 .88rem/1 var(--sans);letter-spacing:-.01em;text-decoration:none}
 .ov{background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);overflow-x:auto}
 .ov th,.ov td{text-align:left;padding:.42rem 1rem;border-top:1px solid var(--line);white-space:nowrap;font-size:.9rem;vertical-align:middle}
 .ov tr:first-child th{border-top:0;font-size:.74rem;font-weight:600;color:var(--ink-3);padding-top:.6rem;padding-bottom:.5rem}
@@ -163,13 +165,12 @@ section.blk{padding:1.6rem 0 0}
 .ov td.c{font-weight:500;color:var(--ink-2)}
 .ov td.g{font-weight:500}
 .ov tr[data-href]{cursor:pointer;transition:background .12s}
-.ov tr[data-href]:hover{background:color-mix(in srgb,var(--c) 7%,#fff)}
+.ov tr[data-href]:hover{background:#f7f8fa}
 .v-ng,.v-ze{display:block;line-height:1.4}
 
 /* detail cards */
 .q{scroll-margin-top:4.5rem;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);margin-top:.85rem;overflow:hidden}
-.q-head{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .8rem;padding:.7rem 1.2rem;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 9%,#fff),#fff 62%);border-bottom:1px solid var(--line)}
-.q-head::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.q-head{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .8rem;padding:.7rem 1.2rem;border-bottom:1px solid var(--line)}
 .q-head h3{margin:0;font:700 1.12rem/1.25 var(--sans);letter-spacing:-.02em}
 .q-head p{margin:0;flex-basis:100%;color:var(--ink-2);font-size:.86rem}
 .q-head p b{color:var(--ink);font-weight:600;margin-right:.35rem}
@@ -190,7 +191,7 @@ table{border-collapse:collapse;width:100%}
 .fac th{font-weight:500}
 .fac th small{display:block;font:400 .74rem/1.25 var(--sans);color:var(--ink-3);margin-top:.1rem}
 .fac td.op{width:1.5rem;padding-right:.3rem;color:var(--ink-3);font-family:var(--math);font-size:1.1rem;text-align:center}
-.fac tr.tot th,.fac tr.tot td{border-top:0;background:color-mix(in srgb,var(--c) 8%,#fff);font-weight:700;font-size:.88rem}
+.fac tr.tot th,.fac tr.tot td{border-top:1px solid var(--line-2);font-weight:700;font-size:.88rem}
 .fac tr.tot td.op{border-radius:10px 0 0 10px;color:var(--c)}
 .fac tr.tot td:last-child{border-radius:0 10px 10px 0}
 .fac tr.tot+tr.tot th,.fac tr.tot+tr.tot td{background:transparent;border-top:1px solid var(--line)}
@@ -246,10 +247,10 @@ dialog.lb header{position:absolute;inset:0 0 auto 0;display:flex;justify-content
 dialog.lb button{appearance:none;border:0;background:#e9eef5;width:2rem;height:2rem;border-radius:50%;cursor:pointer;font-size:1.1rem;line-height:1;color:var(--ink)}
 
 @media (max-width:1500px){.q-body{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.pdks{grid-column:1/-1}}
-@media (max-width:1100px){.hero .wrap{gap:1.6rem 2rem}.board{grid-template-columns:auto repeat(3,4.4rem)}.top nav{display:none}.duo{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1100px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.top nav{display:none}.duo{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:1040px){.ov .c{display:none}.ov th,.ov td{padding:.35rem .45rem;font-size:.8rem}.ov th:first-child,.ov td:first-child{padding-left:.6rem}}
-@media (max-width:820px){.wrap{padding:0 1.1rem}.hero .wrap{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:auto repeat(3,minmax(0,1fr))}.board .cap{white-space:normal}.ov td.cell{min-width:11rem}.method{grid-template-columns:minmax(0,1fr)}.q-body{grid-template-columns:minmax(0,1fr)}.pdks{grid-template-columns:minmax(0,1fr);gap:.8rem}.agree-row{grid-template-columns:9.6rem minmax(0,1fr)}.seg-lbl{display:none}}
-@media (max-width:560px){.brand span{display:none}.figs{grid-template-columns:minmax(0,1fr)}.agree-row>span em{display:none}}
+@media (max-width:820px){.wrap{padding:0 1.1rem}.ov td.cell{min-width:11rem}.method{grid-template-columns:minmax(0,1fr)}.q-body{grid-template-columns:minmax(0,1fr)}.pdks{grid-template-columns:minmax(0,1fr);gap:.8rem}.agree-row{grid-template-columns:9.6rem minmax(0,1fr)}.seg-lbl{display:none}}
+@media (max-width:560px){.brand span,.top .seg[aria-label="Site version"]{display:none}.recs table{width:100%}.recs td{padding-right:.5rem;font-size:.82rem}.recs td:nth-child(3){white-space:normal}.figs{grid-template-columns:minmax(0,1fr)}.agree-row>span em{display:none}}
 """
 
 SCRIPT = """<script>
@@ -370,13 +371,6 @@ def holder(author: str, rel_path: str, text: str | None = None) -> str:
     )
 
 
-def better(metric: str, base: float, now: float) -> str:
-    """How much better a record is than the baseline, whichever direction is better."""
-    if "dB" in metric:
-        return f"{abs(now - base):.1f} dB better"
-    return f"{abs(100 * (now / base - 1)):.0f}% better"
-
-
 def number(text: str) -> str:
     """Split `2.50 MHz/µW` into a large figure and a small unit."""
     n, _, unit = text.partition(" ")
@@ -384,18 +378,17 @@ def number(text: str) -> str:
 
 
 def board_cell(metric, fmt, base, base_ze, rec, link) -> str:
-    """One question on one PDK in the overview: best value, by how much, and who holds it."""
+    """One question on one PDK in the overview: best value, the baseline it beat, and who holds it."""
     now, now_ze = (rec["metrics"], rec.get("zest")) if rec else (base, base_ze)
     ng, ze = fmt(now[metric]), fmt(now_ze[metric]) if now_ze else "–"
-    up = ""
+    was = ""
     if rec:
-        tip = html_mod.escape(re.sub("<[^>]+>", "", fmt(base[metric])))
-        up = f'<span class="up n-ng" title="baseline {tip}">{better(metric, base[metric], now[metric])}</span>'
+        was = f'<span class="was n-ng">baseline {fmt(base[metric]).partition(" ")[0]}</span>'
         if now_ze and base_ze:
-            up += f'<span class="up n-ze">{better(metric, base_ze[metric], now_ze[metric])}</span>'
+            was += f'<span class="was n-ze">baseline {fmt(base_ze[metric]).partition(" ")[0]}</span>'
     return (
         f'<td class="cell{" rec" if rec else ""}"><div class="cv"><span class="num n-ng">{number(ng)}</span>'
-        f'<span class="num n-ze">{number(ze)}</span>{up}</div>'
+        f'<span class="num n-ze">{number(ze)}</span>{was}</div>'
         f'<div class="cs">{link}<span class="z2">Zest {ze.partition(" ")[0]}</span></div></td>'
     )
 
@@ -457,7 +450,7 @@ def agreement(b, bases, zest, pdks) -> str:
 </div>"""
 
 
-def record_html(rec, measured, p, qid, metric, base) -> str:
+def record_html(rec, measured, p, qid) -> str:
     """Measurements of the current record, below the baseline's."""
     if not rec:
         return ""
@@ -467,7 +460,7 @@ def record_html(rec, measured, p, qid, metric, base) -> str:
         for lab, fn in measured
     )
     return (
-        f'<div class="record"><h5>{holder(rec["author"], f"sim/records/{p}/{qid}.sp")}<span class="up">{better(metric, base[metric], rec["metrics"][metric])}</span><small>{rec["date"]}</small></h5>'
+        f'<div class="record"><h5>{holder(rec["author"], f"sim/records/{p}/{qid}.sp")}<small>{rec["date"]}</small></h5>'
         f'<p>{html_mod.escape(rec["topology"])}</p>'
         f'<div class="mwrap"><table class="meas"><tr class="mh"><th></th><th>ngspice</th><th>Zest</th></tr>{rows}</table></div></div>'
     )
@@ -503,7 +496,7 @@ def question(b, q, bases, zest, meta, pdks, records) -> str:
         metric, fmt = q[7]
         rec_cells = "".join(
             f'<td>{dual(fmt(recs[p]["metrics"][metric]), fmt(recs[p]["zest"][metric]) if recs[p].get("zest") else "–")}'
-            f'<span class="up">{better(metric, bases[p][qid][metric], recs[p]["metrics"][metric])}</span>'
+            f'<span class="was">baseline {fmt(bases[p][qid][metric]).partition(" ")[0]}</span>'
             f'{holder(recs[p]["author"], f"sim/records/{p}/{qid}.sp")}</td>'
             if recs[p]
             else "<td>–</td>"
@@ -527,7 +520,7 @@ def question(b, q, bases, zest, meta, pdks, records) -> str:
         cards.append(
             f'<div class="pdk" style="--p:{PDK_COLOR.get(p, "#64748b")}"><h4><i></i>{name}<small>{rest.rstrip(")")}</small>{badge}</h4>'
             f'<div class="mwrap"><table class="meas"><tr class="mh"><th></th><th>ngspice</th><th>Zest</th></tr>{mrows}</table></div>'
-            f'<p class="gate"><b>Gates</b>{b.gate_text(gates, P[p])}</p>{record_html(recs[p], measured, p, qid, q[7][0], r_ng)}</div>'
+            f'<p class="gate"><b>Gates</b>{b.gate_text(gates, P[p])}</p>{record_html(recs[p], measured, p, qid)}</div>'
         )
     return f"""<article class="q" id="{qid.lower()}" style="--c:{color}">
   <div class="q-head">
@@ -566,29 +559,26 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
             f'<tr data-href="#{qid.lower()}" style="--c:{color}"><td><a class="qid" href="#{qid.lower()}">{qid}</a></td>'
             f'<td class="c">{fam}</td><td class="g">{b.GOAL[qid]}</td>{"".join(cells)}</tr>'
         )
-    board = ['<span></span>'] + [f'<span class="h">{P[p].short_label.partition(" ")[0]}</span>' for p in pdks]
+    recs = []
     for q in b.QUESTIONS:
-        qid, metric = q[0], q[7][0]
-        board.append(f'<span class="r">{qid}</span>')
+        qid, (metric, fmt) = q[0], q[7]
         for p in pdks:
             rec = current_record(records, p, qid)
-            who = f'record by {rec["author"]}' if rec else "baseline not beaten yet"
-            text = ""
-            if rec:
-                short = lambda b, r: better(metric, b[metric], r[metric]).removesuffix(" better")
-                text = f'<span class="n-ng">{short(bases[p][qid], rec["metrics"])}</span>'
-                if rec.get("zest") and qid in zest.get(p, {}):
-                    text += f'<span class="n-ze">{short(zest[p][qid], rec["zest"])}</span>'
-            board.append(
-                f'<a class="{"hit" if rec else ""}" href="#{qid.lower()}" title="{qid} on {P[p].short_label}: {html_mod.escape(who)}" '
-                f'aria-label="{qid} on {P[p].short_label}: {html_mod.escape(who)}">{text}</a>'
+            if not rec:
+                continue
+            base, base_ze, ze = bases[p][qid], zest.get(p, {}).get(qid), rec.get("zest")
+            pick = lambda x, y: f'<span class="n-ng">{x}</span><span class="n-ze">{y}</span>'
+            now = pick(number(fmt(rec["metrics"][metric])), number(fmt(ze[metric])) if ze else "–")
+            old = pick(fmt(base[metric]).partition(" ")[0], fmt(base_ze[metric]).partition(" ")[0] if base_ze else "–")
+            recs.append(
+                f'<tr class="rl"><td><a class="q-id" href="#{qid.lower()}">{qid}</a> <small>{P[p].short_label.partition(" ")[0]}</small></td>'
+                f'<td class="now">{now}</td><td class="old">baseline {old}</td>'
+                f'<td>{holder(rec["author"], f"sim/records/{p}/{qid}.sp")}</td></tr>'
             )
-    holders: dict[str, int] = {}
-    for p in pdks:
-        for e in records.get(p, {}).values():
-            holders[e[-1]["author"]] = holders.get(e[-1]["author"], 0) + 1
-    held = ", ".join(f"{html_mod.escape(a)} holds {n}" for a, n in sorted(holders.items(), key=lambda x: -x[1]))
-    board_html = "".join(board) + f'<span class="cap"><b>{n_rec} of {n_q * n_p} baselines beaten.</b> {held}.</span>'
+    recs_html = (
+        f'<div class="recs"><h2>Current records<span>{n_rec} of {n_q * n_p} baselines beaten</span></h2>'
+        f'<table>{"".join(recs)}</table></div>' if recs else ""
+    )
     ov_hdr = "".join(f"<th>{P[p].short_label}</th>" for p in pdks)
 
     opens = "".join(
@@ -637,12 +627,12 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
     <div class="stat"><b>{n_ze} / {n_q * n_p}</b><span>checked on ngspice &amp; Zest</span></div>
   </div>
   </div>
-  <div class="board">{board_html}</div>
+  {recs_html}
 </div></section>
 
 <section class="blk" id="questions"><div class="wrap">
   <div class="sec-h"><h2>Runnable challenges</h2><p>Best verified figure of merit on each PDK. Every name links to its SPICE netlist.</p></div>
-  <div class="key"><span><i class="k-rec"></i><span><b>Record</b> beats the baseline, with the name of its designer</span></span><span><i></i><span><b>Baseline</b> reference circuit, not beaten yet</span></span><span class="only-both"><span>Large figure: ngspice, <span class="z2">small figure: Zest</span></span></span></div>
+  <div class="key"><span>{CUP}<span><b>Record</b> beats the baseline; the name is its designer</span></span><span><span><b>Baseline</b> reference circuit, not beaten yet</span></span><span class="only-both"><span>Large figure: ngspice, <span class="z2">small figure: Zest</span></span></span></div>
   <div class="ov"><table><tr><th></th><th class="c">Circuit</th><th>Goal</th>{ov_hdr}</tr>{"".join(ov)}</table></div>
 </div></section>
 
