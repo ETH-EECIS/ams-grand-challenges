@@ -89,23 +89,15 @@ code{font-family:var(--code);font-size:.84em;background:#eef2f8;border-radius:4p
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:2.2rem;height:2.2rem;border-radius:999px;color:var(--ink-2);flex-shrink:0}
 .icon-btn:hover{background:#e9eef5;color:var(--ink)}
 
-/* hero: white, with the list of current records */
+/* hero: white; the table right below carries the records */
 .hero{padding:2.2rem 0 1.4rem}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.8rem 4rem;align-items:start}
 h1{margin:0;font:800 clamp(2.1rem,4.2vw,3.3rem)/1.05 var(--sans);letter-spacing:-.03em;color:var(--ink)}
 .lede{margin:.8rem 0 0;max-width:40rem;font-size:1.06rem;line-height:1.5;color:var(--ink-2)}
 .lede strong{color:var(--ink);font-weight:600}
 .stats{display:flex;flex-wrap:wrap;gap:.8rem 2.2rem;margin-top:1.5rem}
 .stat b{display:block;font:700 1.5rem/1.15 var(--sans);letter-spacing:-.02em}
 .stat>span{font-size:.86rem;color:var(--ink-3)}
-.recs h2{margin:0 0 .35rem;font:700 1rem/1.3 var(--sans)}
-.recs h2 span{font-weight:400;color:var(--ink-3);margin-left:.4rem;font-size:.88rem}
-.recs table{width:auto}
-.recs td{vertical-align:top;padding:.36rem 2rem .36rem 0;border-top:1px solid var(--line);font-size:.88rem;white-space:nowrap}
-.recs td:last-child{padding-right:0}
-.recs .q-id{font-size:1rem;font-weight:700;color:inherit;text-decoration:none}
-.recs .q-id:hover{text-decoration:underline}
-.recs td>small{font-size:.86em;color:var(--ink-3);font-weight:400}
+.stat .hl{color:var(--accent)}
 
 /* sections */
 section.blk{padding:1.6rem 0 0}
@@ -243,10 +235,10 @@ dialog.lb header{position:absolute;inset:0 0 auto 0;display:flex;justify-content
 dialog.lb button{appearance:none;border:0;background:#e9eef5;width:2rem;height:2rem;border-radius:50%;cursor:pointer;font-size:1.1rem;line-height:1;color:var(--ink)}
 
 @media (max-width:1500px){.q-body{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.pdks{grid-column:1/-1}}
-@media (max-width:1100px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.top nav{display:none}.duo{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1100px){.top nav{display:none}.duo{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:1040px){.ov .c{display:none}.ov th,.ov td{padding:.35rem .45rem;font-size:.8rem}.ov th:first-child,.ov td:first-child{padding-left:.6rem}}
 @media (max-width:820px){.wrap{padding:0 1.1rem}.ov td.cell{min-width:11rem}.method{grid-template-columns:minmax(0,1fr)}.q-body{grid-template-columns:minmax(0,1fr)}.pdks{grid-template-columns:minmax(0,1fr);gap:.8rem}.agree-row{grid-template-columns:9.6rem minmax(0,1fr)}.seg-lbl{display:none}}
-@media (max-width:560px){.brand span,.top .seg[aria-label="Site version"]{display:none}.recs table{width:100%}.recs td{padding-right:1rem}.figs{grid-template-columns:minmax(0,1fr)}.agree-row>span em{display:none}}
+@media (max-width:560px){.brand span,.top .seg[aria-label="Site version"]{display:none}.figs{grid-template-columns:minmax(0,1fr)}.agree-row>span em{display:none}}
 """
 
 SCRIPT = """<script>
@@ -373,7 +365,7 @@ def number(text: str) -> str:
     return f"{n} <small>{unit}</small>" if unit else n
 
 
-def result(metric, fmt, base, base_ze, rec, link, show_zest=True) -> str:
+def result(metric, fmt, base, base_ze, rec, link) -> str:
     """A result and its holder, laid out the same way everywhere on the site.
 
     First line: the value, and for a record the baseline it beat. Second line, always flush left under the
@@ -385,7 +377,7 @@ def result(metric, fmt, base, base_ze, rec, link, show_zest=True) -> str:
         was = f'<span class="was n-ng">baseline {fmt(base[metric]).partition(" ")[0]}</span>'
         if now_ze and base_ze:
             was += f'<span class="was n-ze">baseline {fmt(base_ze[metric]).partition(" ")[0]}</span>'
-    small = f'<span class="z2">Zest {ze.partition(" ")[0]}</span>' if show_zest else ""
+    small = f'<span class="z2">Zest {ze.partition(" ")[0]}</span>'
     return (
         f'<div class="res{" rec" if rec else ""}"><div class="cv"><span class="num n-ng">{number(ng)}</span>'
         f'<span class="num n-ze">{number(ze)}</span>{was}</div><div class="cs">{link}{small}</div></div>'
@@ -563,22 +555,6 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
             f'<tr data-href="#{qid.lower()}" style="--c:{color}"><td><a class="qid" href="#{qid.lower()}">{qid}</a></td>'
             f'<td class="c">{fam}</td><td class="g">{b.GOAL[qid]}</td>{"".join(cells)}</tr>'
         )
-    recs = []
-    for q in b.QUESTIONS:
-        qid, (metric, fmt) = q[0], q[7]
-        for p in pdks:
-            rec = current_record(records, p, qid)
-            if not rec:
-                continue
-            link = holder(rec["author"], f"sim/records/{p}/{qid}.sp")
-            recs.append(
-                f'<tr class="rl"><td><a class="q-id" href="#{qid.lower()}">{qid}</a> <small>{P[p].short_label.partition(" ")[0]}</small></td>'
-                f"<td>{result(metric, fmt, bases[p][qid], zest.get(p, {}).get(qid), rec, link, show_zest=False)}</td></tr>"
-            )
-    recs_html = (
-        f'<div class="recs"><h2>Current records<span>{n_rec} of {n_q * n_p} baselines beaten</span></h2>'
-        f'<table>{"".join(recs)}</table></div>' if recs else ""
-    )
     ov_hdr = "".join(f"<th>{P[p].short_label}</th>" for p in pdks)
 
     opens = "".join(
@@ -623,11 +599,10 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
   <div class="stats">
     <div class="stat"><b>{n_q}</b><span>runnable challenges</span></div>
     <div class="stat"><b>{n_p}</b><span>open foundry PDKs</span></div>
-    <div class="stat"><b>{n_q * n_p + n_rec}</b><span>netlists in the repo</span></div>
+    <div class="stat"><b class="hl">{n_rec} / {n_q * n_p}</b><span>baselines beaten</span></div>
     <div class="stat"><b>{n_ze} / {n_q * n_p}</b><span>checked on ngspice &amp; Zest</span></div>
   </div>
   </div>
-  {recs_html}
 </div></section>
 
 <section class="blk" id="questions"><div class="wrap">
