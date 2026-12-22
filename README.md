@@ -92,6 +92,11 @@ current record. It copies the netlist (with its `* Author: <name>` header) to `s
 and appends the measurement to `sim/out/<pdk>/records.json`, which keeps every past record. The baseline
 netlists stay as they are.
 
+Every record is published with its schematic and the size of every device.
+[`site/record_drawing.py`](site/record_drawing.py) lays the circuit out from its netlist and writes
+`site/canvas/records/<pdk>/<Q>.svg`; it accepts a drawing only if its connections match the netlist. The page
+build and the tests stop if a record has no drawing or a drawing shows other sizes than its netlist.
+
 ### 1c. Cross-check on Zest
 
 `sim/zest.py` runs the same testbenches and gates on Zest with native PSS and PNoise. Point `ZEST_BIN`,

@@ -10,6 +10,7 @@ from __future__ import annotations
 import html as html_mod
 import math
 import re
+from pathlib import Path
 
 GITHUB = "https://github.com/ETH-EECIS/ams-grand-challenges"
 GITHUB_BLOB = f"{GITHUB}/blob/main"
@@ -164,12 +165,32 @@ section.blk{padding:1.6rem 0 0}
 .q-head p b{color:var(--ink);font-weight:600;margin-right:.35rem}
 .chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-left:auto}
 .chip{font:500 .74rem/1 var(--code);padding:.36rem .55rem;border-radius:7px;background:#fff;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
-.q-body{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.05fr) minmax(0,1.45fr);gap:1.2rem;padding:.9rem 1.2rem 1rem}
+.q-body{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:1.2rem;padding:.9rem 1.2rem 1rem}
 .figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;align-content:start}
 .pane{position:relative;display:block;aspect-ratio:3/2;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:zoom-in;transition:border-color .15s,box-shadow .15s}
 .pane:hover{border-color:var(--c);box-shadow:0 10px 26px -14px color-mix(in srgb,var(--c) 60%,transparent)}
 .pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:1.5rem .4rem .4rem}
 .pane span{position:absolute;top:.4rem;left:.55rem;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+.rf{grid-column:1/-1;min-width:0;border-top:1px solid var(--line);padding-top:.8rem}
+.rf>input{position:absolute;opacity:0;pointer-events:none}
+.rf-h{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .9rem}
+.rf-h h4{margin:0;font:700 .92rem/1.2 var(--sans)}
+.rf-h small{color:var(--ink-3);font-size:.76rem}
+.rf-h label{padding:.42rem .8rem;border-radius:999px;font:600 .78rem/1 var(--sans);color:var(--ink-2);cursor:pointer}
+.rf-p{display:none}
+.rf-p p .who{margin-right:.7rem}
+.rf-p p{margin:.6rem 0 .5rem;font-size:.84rem;color:var(--ink-2)}
+.rf>input:nth-of-type(1):checked~.rf-p:nth-of-type(2){display:block}
+.rf>input:nth-of-type(1):checked~.rf-h label:nth-of-type(1){background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,18,32,.16)}
+.rf>input:nth-of-type(1):focus-visible~.rf-h label:nth-of-type(1){outline:2px solid var(--accent)}
+.rf>input:nth-of-type(2):checked~.rf-p:nth-of-type(3){display:block}
+.rf>input:nth-of-type(2):checked~.rf-h label:nth-of-type(2){background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,18,32,.16)}
+.rf>input:nth-of-type(2):focus-visible~.rf-h label:nth-of-type(2){outline:2px solid var(--accent)}
+.rf>input:nth-of-type(3):checked~.rf-p:nth-of-type(4){display:block}
+.rf>input:nth-of-type(3):checked~.rf-h label:nth-of-type(3){background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,18,32,.16)}
+.rf>input:nth-of-type(3):focus-visible~.rf-h label:nth-of-type(3){outline:2px solid var(--accent)}
+.pane.wide{aspect-ratio:auto;overflow-x:auto;text-align:center}
+.pane.wide img{position:static;width:min(100%,calc(var(--w)*.92));height:auto;padding:0}
 .tblwrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%}
 .fac th,.fac td{text-align:left;padding:.28rem .7rem .28rem 0;border-top:1px solid var(--line);vertical-align:top;font-size:.84rem}
@@ -185,7 +206,7 @@ table{border-collapse:collapse;width:100%}
 .fac tr.tot+tr.tot th,.fac tr.tot+tr.tot td{background:transparent;border-top:1px solid var(--line)}
 .fac tr.att th,.fac tr.att td{vertical-align:middle}
 .fac tr.att th{font-size:.78rem;color:var(--ink-3);font-weight:500}
-.pdks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 1.2rem}
+.pdks{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 1.2rem}
 .pdk{min-width:0}
 .mwrap{overflow-x:auto}
 .pdk h4{margin:0 0 .3rem;font:700 .8rem/1.2 var(--sans);display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
@@ -234,10 +255,11 @@ dialog.lb img{width:100%;height:100%;object-fit:contain;padding:2.6rem 1.2rem 1.
 dialog.lb header{position:absolute;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:center;padding:.6rem .7rem .6rem 1.2rem;font-weight:600;font-size:.9rem}
 dialog.lb button{appearance:none;border:0;background:#e9eef5;width:2rem;height:2rem;border-radius:50%;cursor:pointer;font-size:1.1rem;line-height:1;color:var(--ink)}
 
-@media (max-width:1500px){.q-body{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.pdks{grid-column:1/-1}}
+@media (max-width:1500px){.q-body{grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr)}.figs{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1100px){.q-body{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1100px){.top nav{display:none}.duo{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:1040px){.ov .c{display:none}.ov th,.ov td{padding:.35rem .45rem;font-size:.8rem}.ov th:first-child,.ov td:first-child{padding-left:.6rem}}
-@media (max-width:820px){.wrap{padding:0 1.1rem}.ov td.cell{min-width:11rem}.method{grid-template-columns:minmax(0,1fr)}.q-body{grid-template-columns:minmax(0,1fr)}.pdks{grid-template-columns:minmax(0,1fr);gap:.8rem}.agree-row{grid-template-columns:9.6rem minmax(0,1fr)}.seg-lbl{display:none}}
+@media (max-width:820px){.wrap{padding:0 1.1rem}.ov td.cell{min-width:11rem}.method{grid-template-columns:minmax(0,1fr)}.q-body{grid-template-columns:minmax(0,1fr)}.pdks{grid-template-columns:minmax(0,1fr);gap:.8rem}.pane.wide img{width:calc(var(--w)*.8);max-width:none}.agree-row{grid-template-columns:9.6rem minmax(0,1fr)}.seg-lbl{display:none}}
 @media (max-width:560px){.brand span,.top .seg[aria-label="Site version"]{display:none}.figs{grid-template-columns:minmax(0,1fr)}.agree-row>span em{display:none}}
 """
 
@@ -457,8 +479,40 @@ def record_html(rec, measured, p, qid, headline, base, base_ze) -> str:
     )
     return (
         f'<div class="record">{result(*headline, base, base_ze, rec, holder(rec["author"], f"sim/records/{p}/{qid}.sp"))}'
-        f'<p>{html_mod.escape(rec["topology"])} <small>({rec["date"]})</small></p>'
         f'<div class="mwrap"><table class="meas"><tr class="mh"><th></th><th>ngspice</th><th>Zest</th></tr>{rows}</table></div></div>'
+    )
+
+
+SIZE_NOTE = "W/L in µm, ×n = parallel devices, capacitors W×L in µm. Exact values are in the netlist."
+
+
+def drawing(p, qid):
+    """Path below site/ and width of a record's drawing, whose sizes come from its netlist (record_drawing.py)."""
+    path = f"canvas/records/{p}/{qid}.svg"
+    head = (Path(__file__).parent / path).read_text()[:400]
+    return path, round(float(re.search(r'viewBox="\S+ \S+ (\S+)', head)[1]))
+
+
+def record_figure(qid, recs, pdks, P) -> str:
+    """The record circuits of a question, drawn with every device size; one tab per PDK."""
+    have = [p for p in pdks if recs[p]]
+    if not have:
+        return ""
+    ids = {p: f"rf-{qid.lower()}-{p}" for p in have}
+    inputs = "".join(f'<input type="radio" name="rf-{qid.lower()}" id="{ids[p]}"{" checked" if i == 0 else ""}>' for i, p in enumerate(have))
+    tabs = "".join(f'<label for="{ids[p]}">{P[p].short_label}</label>' for p in have)
+    panels = []
+    for p in have:
+        path, w = drawing(p, qid)
+        name = html_mod.escape(f"{qid} record circuit, {P[p].short_label}")
+        panels.append(
+            f'<div class="rf-p"><p>{holder(recs[p]["author"], f"sim/records/{p}/{qid}.sp")}<span>{html_mod.escape(recs[p]["topology"])} <small>({recs[p]["date"]})</small></span></p>'
+            f'<a class="pane wide" href="{path}" target="_blank" rel="noopener" data-cap="{name}. {SIZE_NOTE}">'
+            f'<img src="{path}" alt="{name}, with device sizes" style="--w:{w}px" loading="lazy"></a></div>'
+        )
+    return (
+        f'<div class="rf">{inputs}<div class="rf-h"><h4>Record circuit</h4><div class="seg">{tabs}</div><small>{SIZE_NOTE}</small></div>'
+        f'{"".join(panels)}</div>'
     )
 
 
@@ -529,6 +583,7 @@ def question(b, q, bases, zest, meta, pdks, records) -> str:
       <a class="pane" href="canvas/{folder}/cell-DUT.svg" target="_blank" rel="noopener" data-cap="{qid} baseline circuit" title="Baseline: {dut}"><img src="canvas/{folder}/cell-DUT.svg" alt="Baseline: {dut}" loading="lazy"><span>Baseline circuit</span></a>
     </div>
     <div class="tblwrap"><table class="fac"><tr><td></td><th>Figure of merit</th>{hdr}</tr>{"".join(rows)}</table></div>
+    {record_figure(qid, recs, pdks, P)}
     <div class="pdks">{"".join(cards)}</div>
   </div>
 </article>"""

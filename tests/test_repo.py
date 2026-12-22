@@ -23,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "harbor/common"))
 sys.path.insert(0, str(ROOT / "sim"))
+sys.path.insert(0, str(ROOT / "site"))
 
 import check  # noqa: E402
 import pdk  # noqa: E402
@@ -184,19 +185,34 @@ def test_records():
     print(f"PASS: {n} records are legal, attributed, pass every gate and improve on the baseline.")
 
 
+def test_record_drawings():
+    """Every record is drawn on the site, and the sizes on the drawing are those of its netlist."""
+    import record
+    import record_drawing
+
+    n = record_drawing.check()
+    assert n == sum(len(record.load_records(p)) for p in pdk.PDK_ORDER), "every record needs a drawing"
+    for page, prefix in (("index.html", ""), ("classic/index.html", "../")):
+        html = (ROOT / "site" / page).read_text()
+        for p in pdk.PDK_ORDER:
+            for q in record.load_records(p):
+                assert f'src="{prefix}canvas/records/{p}/{q}.svg"' in html, f"{page}: {p}/{q} drawing not shown"
+    print(f"PASS: {n} record circuits are drawn with the device sizes of their netlists.")
+
+
 def test_site():
     import record
 
     html = (ROOT / "site/index.html").read_text()
     refs = sorted(set(re.findall(r'(?:src|href)="(canvas/[^"#?]+)"', html)))
-    assert len(refs) == 12, f"expected 12 SVG refs (6 benches x 2), got {len(refs)}"
+    n_rec = sum(len(record.load_records(p)) for p in pdk.PDK_ORDER)
+    assert len(refs) == 12 + n_rec, f"expected 12 SVG refs (6 benches x 2) and {n_rec} record circuits, got {len(refs)}"
     for r in refs:
         assert (ROOT / "site" / r).is_file(), f"missing linked SVG: site/{r}"
     assert "SKY130" in html and "IHP SG13G2" in html and "GF180MCU" in html
     assert 'href="https://github.com/ETH-EECIS/ams-grand-challenges"' in html
     assert 'href="https://github.com/ETH-EECIS/ams-grand-challenges/blob/main/sim/dut/amp_cr.sp"' in html
     assert 'class="base"' in html and ">Baseline</a>" in html, "unbeaten baselines must be marked"
-    n_rec = sum(len(record.load_records(p)) for p in pdk.PDK_ORDER)
     assert f">{n_rec} / 30</b><span>baselines beaten" in html, "the header must count the records"
     marks = re.findall(r'<div class="res rec">.*?</div><div class="cs">(.*?)</div></div>', html)
     assert len(marks) == 3 * n_rec and all(re.match(r'<a class="who".*?</svg>[^<]+</a>', m) for m in marks), (
@@ -226,5 +242,6 @@ if __name__ == "__main__":
     test_topo_and_score()
     test_data_dependent_inputs()
     test_records()
+    test_record_drawings()
     test_site()
     print("ALL CHECKS PASSED.")

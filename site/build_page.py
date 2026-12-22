@@ -21,6 +21,7 @@ sys.path.insert(0, str(SIM))
 
 import pdk as pdk_mod  # noqa: E402
 import record as record_mod  # noqa: E402
+import record_drawing  # noqa: E402
 import score as score_mod  # noqa: E402
 
 sys.path.insert(0, str(SITE))
@@ -443,11 +444,24 @@ def question_html(qtuple, bases_by_pdk, zest_by_pdk, meta, active_pdks):
       <div class="impl">
         <h4>Reference topology &amp; testbench<span>{" · ".join(pdk_mod.PDKS[p].short_label for p in active_pdks)}</span></h4>
         <figure class="fig"><a class="pane" href="{CANVAS}/{folder}/answer.svg" target="_blank" rel="noopener" title="Testbench: {tb}"><img src="{CANVAS}/{folder}/answer.svg" alt="Testbench: {tb}"><span class="tag">Testbench</span><span class="an">{an_html}</span></a><a class="pane" href="{CANVAS}/{folder}/cell-DUT.svg" target="_blank" rel="noopener" title="Baseline: {dut}"><img src="{CANVAS}/{folder}/cell-DUT.svg" alt="Baseline: {dut}"><span class="tag">Baseline</span></a></figure>
+        {classic_records(qid, active_pdks)}
         {"".join(pdk_details)}
       </div>
     </div>
   </section>
 """
+
+
+def classic_records(qid, active_pdks) -> str:
+    """The record circuits of a question, drawn with every device size."""
+    panes = "".join(
+        f'<a class="pane" href="{CANVAS}/records/{p}/{qid}.svg" target="_blank" rel="noopener" title="{modern.SIZE_NOTE}">'
+        f'<img src="{CANVAS}/records/{p}/{qid}.svg" alt="{qid} record circuit, {pdk_mod.PDKS[p].short_label}" loading="lazy">'
+        f'<span class="tag">Record · {pdk_mod.PDKS[p].short_label}</span></a>'
+        for p in active_pdks
+        if record_mod.load_records(p).get(qid)
+    )
+    return f'<figure class="fig recs">{panes}</figure>' if panes else ""
 
 
 FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital@0;1&display=swap"
@@ -529,6 +543,7 @@ table{border-collapse:collapse}
 .impl h4{margin:0 0 .35rem;font:600 1em/1.2 var(--sans);color:var(--pen)}
 .impl h4 span{font-weight:400;font-size:.88em;color:var(--ink-2);margin-left:.5em}
 .fig{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.fig.recs{grid-template-columns:repeat(3,minmax(0,1fr));margin:.5rem 0}
 .pane{position:relative;display:block;aspect-ratio:3/2;background:#fff;border:1px solid var(--rule);border-radius:2px}
 .pane:hover{border-color:var(--pen)}
 .pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:1.5rem .5rem .65rem}
@@ -582,6 +597,7 @@ SCRIPT = """<script>
 
 def main():
     records = {p: record_mod.load_records(p) for p in pdk_mod.PDK_ORDER}
+    record_drawing.check()  # no record goes online without a drawing of its current netlist
     bases_by_pdk: dict[str, dict] = {}
     zest_by_pdk: dict[str, dict] = {}
     meta: dict[tuple[str, str], tuple[str, str]] = {}
