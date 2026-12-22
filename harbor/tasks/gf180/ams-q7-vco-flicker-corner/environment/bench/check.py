@@ -362,16 +362,18 @@ def _check_gf180(path: Path, q: str) -> int:
         if model in GF180_MOS:
             if len(nodes) != 4:
                 raise Bad(f"{name}: {model} expects 4 nodes (d g s b), got {len(nodes)}")
-            extra = set(params) - {"w", "l", "m"}
+            extra = set(params) - {"w", "l", "nf", "m"}
             if extra:
                 raise Bad(
-                    f"{name}: {model} takes w, l, m only (not {', '.join(sorted(extra))}; "
+                    f"{name}: {model} takes w, l, nf, m only (not {', '.join(sorted(extra))}; "
                     "diffusion parasitics and par=m are set by the bench)"
                 )
             if "w" not in params or "l" not in params:
                 raise Bad(f"{name}: {model} requires w and l")
             _in_range(params["w"], 0.22e-6, 100e-6, f"{name} w")
             _in_range(params["l"], 0.28e-6, 50e-6, f"{name} l")
+            nf = _whole(params.get("nf", 1.0), f"{name} nf", 1, 100)
+            _in_range(params["w"] / nf, 0.22e-6, 100e-6, f"{name} finger width w/nf")
             _whole(params.get("m", 1.0), f"{name} m", 1, 100)
         elif model in GF180_RES:
             if len(nodes) != 3:

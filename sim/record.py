@@ -1,8 +1,13 @@
 """Admit a new record: check, measure and score a DUT, and keep it if it beats the best result so far.
 
-    python3 record.py [--pdk sky130|ihp_sg13g2|gf180] Q1 my_dut.sp "Topology in one line"
+    python3 record.py [--pdk sky130|ihp_sg13g2|gf180] Q1 my_circuit "Topology in one line"
 
-The netlist must carry `* Author: <name>` in its header. It is admitted only if it is legal
+A record is one topology that works on all three PDKs, so `my_circuit` is a folder with sky130.sp,
+ihp_sg13g2.sp and gf180.sp: the same circuit, sized for each PDK (harbor/common/topo.py decides). Run the
+command once per PDK, in that PDK's image; the tests accept the records only when all three are in.
+
+Sizes are those of a real layout: fingers of at most 10 um with round widths, then nf (ng on IHP) and m.
+Every netlist must carry `* Author: <name>` in its header. It is admitted only if it is legal
 (harbor/common/check.py), passes every gate, and improves on both the baseline and the current
 record. It is then copied to sim/records/<pdk>/<Q>.sp and its full measurement is appended to
 sim/out/<pdk>/records.json, which keeps every past record. Baselines are never changed.
@@ -30,22 +35,31 @@ def load_records(pdk_name: str) -> dict[str, list[dict]]:
 def main(argv):
     import check
     import score
-    from pdk import active_pdk_name, set_pdk
+    import topo
+    from pdk import PDK_ORDER, active_pdk_name, set_pdk
 
     if "--pdk" in argv:
         i = argv.index("--pdk")
         set_pdk(argv[i + 1])
         del argv[i : i + 2]
-    q, dut, topology = argv
+    q, folder, topology = argv
     p = active_pdk_name()
-    text = Path(dut).read_text()
-    author = score.dut_author(text)
-    if author == "baseline":
-        raise SystemExit("not admitted: the netlist needs a `* Author: <name>` header line")
-    try:
-        check.check_file(Path(dut), q, pdk=p)
-    except check.Bad as e:
-        raise SystemExit(f"not admitted: netlist not allowed: {e}")
+    duts = {k: Path(folder) / f"{k}.sp" for k in PDK_ORDER}
+    for k, f in duts.items():
+        if not f.is_file():
+            raise SystemExit(f"not admitted: {f} is missing; a record needs the circuit on all three PDKs")
+        if score.dut_author(f.read_text()) == "baseline":
+            raise SystemExit(f"not admitted: {f} needs a `* Author: <name>` header line")
+        try:
+            check.check_file(f, q, pdk=k)
+        except check.Bad as e:
+            raise SystemExit(f"not admitted: {f} not allowed: {e}")
+        if odd := topo.unround_sizes(f.read_text()):
+            raise SystemExit(f"not admitted: {f}: use whole-number finger widths ({'; '.join(odd[:4])})")
+    if not topo.same([f.read_text() for f in duts.values()]):
+        raise SystemExit("not admitted: the three netlists are not the same topology; only sizing may differ")
+    dut = duts[p]
+    author = score.dut_author(dut.read_text())
 
     spec = score.questions_for_pdk(p)[q]
     base = json.loads((SIM / "out" / p / "baseline.json").read_text())[q]
