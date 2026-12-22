@@ -45,21 +45,55 @@ def g3(x):
 
 
 class Dev:
+    """A device of a record netlist: kind, nodes, size as shown on the drawing."""
+
     def __init__(s, line):
-        t = line.split(); par = {k.lower(): v for k, v in (x.split("=") for x in t if "=" in x)}; pos = [x for x in t if "=" not in x]
-        s.name = pos[0] if pos[0][0] == "L" else pos[0][1:]; s.par = par
-        if pos[0][0] == "L": s.kind, s.nodes, s.size, s.value = "ind", pos[1:3], f"{g3(num(pos[3]) * 1e9)} nH", pos[3]; return
-        s.model, s.nodes = pos[-1], pos[1:-1]; low = s.model.lower(); u = 1 if "sky130" in low else 1e6
-        w = num(par.get("w") or par.get("r_width") or par.get("c_width")) * u; l = num(par.get("l") or par.get("r_length") or par.get("c_length")) * u; m = int(float(par.get("m", 1)))
-        mul = f" ×{m}" if m > 1 else ""
+        t = line.split()
+        par = {k.lower(): v for k, v in (x.split("=") for x in t if "=" in x)}
+        pos = [x for x in t if "=" not in x]
+        s.name = pos[0] if pos[0][0] == "L" else pos[0][1:]
+        if pos[0][0] == "L":
+            s.kind, s.nodes, s.size, s.value = "ind", pos[1:3], f"{g3(num(pos[3]) * 1e9)} nH", pos[3]
+            return
+        s.model, s.nodes = pos[-1], pos[1:-1]
+        low = s.model.lower()
+        u = 1 if "sky130" in low else 1e6
+        size = lambda *k: next(num(par[x]) for x in k if x in par) * u
+        s.w, s.l, s.m = size("w", "r_width", "c_width"), size("l", "r_length", "c_length"), int(float(par.get("m", 1)))
         if "fet" in low or "mos" in low and "cap_" not in low:
-            s.kind = "nmos" if ("nfet" in low or "nmos" in low) else "pmos"; s.size = f"{g3(w)}/{g3(l)}{mul}"; s.w, s.l, s.m = w, l, m
-        elif "res" in low or low.startswith(("rhigh", "rppd", "rsil", "ppoly", "npoly")): s.kind = "res"; s.size = f"{g3(w)}/{g3(l)}{mul}"; s.value = f"{l/w*2:.4g}k"
-        else: s.kind = "cap"; s.size = f"{g3(w)}×{g3(l)}{mul}"; s.value = f"{w*l*m*2:.5g}f"
+            s.kind = "nmos" if ("nfet" in low or "nmos" in low) else "pmos"
+            s.nf = int(float(par.get("nf", par.get("ng", 1))))
+            s.size = f"{g3(s.w / s.nf)}/{g3(s.l)}" + (f" nf={s.nf}" if s.nf > 1 else "") + (f" m={s.m}" if s.m > 1 else "")
+        elif low.split("__")[-1].startswith(("res", "rhigh", "rppd", "rsil", "ppoly", "npoly")):
+            s.kind, s.n = "res", 1
+            s.resize()
+        else:
+            s.kind, s.value = "cap", f"{s.w * s.l * s.m * 2:.5g}f"
+            s.size = f"{g3(s.w)}×{g3(s.l)}" + (f" m={s.m}" if s.m > 1 else "")
+
+    def resize(s):
+        s.size, s.value = f"{g3(s.w)}/{g3(s.l)}" + (f" ×{s.n}" if s.n > 1 else ""), f"{s.l * s.n / s.w * 2:.4g}k"
+
     def ref(s):
         n = ["VDD" if x == "vdd" else x for x in s.nodes]
-        if s.kind in ("nmos", "pmos"): return f"X{s.name} {' '.join(n)} {'nch' if s.kind=='nmos' else 'pch'} l={s.l:.4g}u w={s.w:.4g}u nf=1 m=1"
-        return f"{s.name if s.name[0] in 'RCL' else 'C'+s.name} {n[0]} {n[1]} {s.value}"
+        if s.kind in ("nmos", "pmos"):
+            return f"X{s.name} {' '.join(n)} {'nch' if s.kind == 'nmos' else 'pch'} l={s.l:.4g}u w={s.w:.4g}u nf=1 m=1"
+        return f"{s.name if s.name[0] in 'RCL' else 'C' + s.name} {n[0]} {n[1]} {s.value}"
+
+
+def join_series(devs):
+    """Equal resistors in series (R1, R2, ... of one resistor R) as the one resistor that is drawn."""
+    uses, out = [n for x in devs for n in x.nodes], []
+    for d in devs:
+        last = out[-1] if out else None
+        if d.kind == "res" and last is not None and last.kind == "res" and (d.w, d.l) == (last.w, last.l) and d.name.rstrip("0123456789") == last.name.rstrip("0123456789") and last.nodes[1] == d.nodes[0]:
+            assert uses.count(d.nodes[0]) == 2, f"{d.nodes[0]}: a tap inside a resistor string"
+            last.nodes[1], last.n, last.name = d.nodes[1], last.n + 1, d.name.rstrip("0123456789")
+            last.resize()
+        else:
+            out.append(d)
+    return out
+
 
 def P(i, p): return {"kind": "pin", "instance": i, "pin": p}
 def I(i, p): return {"kind": "pin", "instance": {"kind": "instance", "id": i}, "pin": p}
@@ -114,40 +148,63 @@ def q3(s):
     s.w(("CLK", "P"), ("M7", "G")); s.w(("INP", "P"), ("M1A", "G")); s.w(("INN", "P"), ("M1B", "G")); s.w(("OUTN", "P"), ("M5A", "D"), (200, 190)); s.w(("OUTP", "P"), ("M5B", "D"), (440, 190))
     for n, x, y in (("MS1A", 0, 140), ("MS1B", 640, 140), ("MS3A", 10, 270), ("MS3B", 630, 270)): s.w((n, "G"), (x, y)); s.lab(n, "G", "CLK", x, y)
 
-def q2(s):
-    s.port("IB", "input", 0, 150, rot=90)
-    for i, (x, r) in {"INP": (200, False), "INN": (440, True)}.items(): s.port(i, "input", x, 210, right=r, pid=i.lower() + "1"); s.port(i, "input", x, 290, right=r, pid=i.lower() + "2")
-    s.port("OUT", "output", 480, 250, right=True)
-    s.dev("MB", 10, 230, True); s.dev("MN3", 90, 230); s.dev("MPD", 110, 140, True); s.dev("MPT", 310, 140); s.dev("MP1", 220, 210); s.dev("MP2", 420, 210, True); s.dev("MN1", 220, 290); s.dev("MN2", 420, 290, True); s.dev("MNT", 310, 370)
-    s.rail(80, 340, 100); s.w(("MPD", "S"), (100, 100)); s.w(("MPT", "S"), (320, 100))
-    s.w(("MB", "G"), ("MN3", "G")); s.w(("MB", "D"), ("MN3", "G"), (0, 190), (50, 190), (50, 230)); s.w(("IB", "P"), ("MB", "D")); s.w(("MPD", "G"), ("MPT", "G")); s.w(("MPD", "D"), ("MPT", "G"), (100, 180), (150, 180), (150, 140)); s.w(("MN3", "D"), ("MPD", "D")); s.gnd(0, 250); s.gnd(100, 250)
-    s.w(("MP1", "S"), ("MPT", "D"), (230, 170), (320, 170)); s.w(("MP2", "S"), ("MPT", "D"), (410, 170), (320, 170)); s.w(("MP1", "D"), ("MN1", "D")); s.w(("MP2", "D"), ("MN2", "D"))
-    s.w(("MN1", "S"), ("MNT", "D"), (230, 330), (320, 330)); s.w(("MN2", "S"), ("MNT", "D"), (410, 330), (320, 330)); s.w(("MNT", "G"), ("MN1", "D"), (140, 370), (140, 250), (230, 250)); s.gnd(320, 390); s.w(("OUT", "P"), ("MP2", "D"), (410, 250))
+def folded(s):
+    """Baseline of Q1 and Q2: folded-cascode OTA with a wide-swing NMOS cascode mirror. Bias on the left."""
+    s.port("IB", "input", 0, 330, rot=90); s.rail(80, 880, 100)
+    # bias: IB is mirrored into pbc (MPB2), pb (MPB1) and nbc (MNCB)
+    s.dev("MB", 10, 390, True); s.dev("MNB2", 90, 390); s.dev("MPB2", 110, 140, True); s.dev("MNB1", 210, 390); s.dev("MPB1", 230, 140, True); s.dev("MPNB", 310, 140); s.dev("MNCB", 310, 390)
+    s.w(("MB", "G"), ("MNB2", "G")); s.w(("MB", "D"), ("MNB2", "G"), (0, 350), (50, 350), (50, 390)); s.w(("IB", "P"), ("MB", "D"))
+    s.w(("MPB2", "D"), ("MNB2", "D")); s.w(("MPB2", "G"), ("MPB2", "D"), (150, 140), (150, 180), (100, 180)); s.w(("MPB2", "D"), (140, 240), (100, 240)); s.lab("MPB2", "D", "pbc", 140, 240)
+    s.w(("MPB1", "D"), ("MNB1", "D")); s.w(("MPB1", "G"), ("MPNB", "G")); s.w(("MPB1", "D"), ("MPB1", "G"), (220, 180), (270, 180), (270, 140)); s.lab("MPB1", "G", "pb", 270, 130)
+    s.w(("MNB1", "G"), (160, 390)); s.lab("MNB1", "G", "IB", 160, 390)
+    s.w(("MPNB", "D"), ("MNCB", "D")); s.w(("MNCB", "G"), ("MNCB", "D"), (270, 390), (270, 350), (320, 350)); s.w(("MPNB", "D"), (360, 240), (320, 240)); s.lab("MPNB", "D", "nbc", 360, 240)
+    # input pair, folded into the cascodes on the right
+    s.port("INP", "input", 430, 300); s.port("INN", "input", 630, 300, right=True); s.port("OUT", "output", 920, 280, right=True)
+    s.dev("MN1", 470, 300); s.dev("MN2", 590, 300, True); s.dev("MT", 520, 390); s.w(("INP", "P"), ("MN1", "G")); s.w(("INN", "P"), ("MN2", "G"))
+    s.w(("MN1", "S"), ("MT", "D"), (480, 350), (530, 350)); s.w(("MN2", "S"), ("MT", "D"), (580, 350), (530, 350)); s.w(("MT", "G"), (470, 390)); s.lab("MT", "G", "IB", 470, 390)
+    s.dev("MP1", 710, 140, True); s.dev("MP2", 850, 140); s.dev("MPC1", 710, 240, True); s.dev("MPC2", 850, 240); s.dev("MN3", 710, 320, True); s.dev("MN4", 850, 320); s.dev("MN5", 710, 390, True); s.dev("MN6", 850, 390)
+    for a, b in (("MP1", "MPC1"), ("MP2", "MPC2")):
+        s.w((a, "D"), (b, "S"))
+    s.w(("MN1", "D"), ("MP1", "D"), (480, 180), (700, 180)); s.w(("MN2", "D"), ("MP2", "D"), (580, 200), (860, 200))
+    for a, b in (("MPC1", "MN3"), ("MPC2", "MN4")):
+        s.w((a, "D"), (b, "D"))
+    s.w(("MN3", "S"), ("MN5", "D")); s.w(("MN4", "S"), ("MN6", "D"))
+    for a, b, t, y in (("MP1", "MP2", "pb", 130), ("MPC1", "MPC2", "pbc", 230), ("MN3", "MN4", "nbc", 310), ("MN5", "MN6", "", 0)):
+        s.w((a, "G"), (b, "G"))
+        if t:
+            s.lab(a, "G", t, 760, y)
+    s.w(("MN5", "G"), ("MPC1", "D"), (740, 390), (740, 280), (700, 280)); s.w(("OUT", "P"), ("MPC2", "D"), (860, 280))
+    for n, x in (("MPB2", 100), ("MPB1", 220), ("MPNB", 320), ("MP1", 700), ("MP2", 860)):
+        s.w((n, "S"), (x, 100))
+    for x in (0, 100, 220, 320, 530, 700, 860):
+        s.gnd(x, 410)
 
-def q2c(s):
-    s.port("IB", "input", 10, 150, rot=90)
-    for i, (x, r) in {"INP": (200, False), "INN": (440, True)}.items(): s.port(i, "input", x, 210, right=r, pid=i.lower() + "1"); s.port(i, "input", x, 440, right=r, pid=i.lower() + "2")
-    s.port("OUT", "output", 480, 320, right=True)
-    s.dev("MB", 20, 230, True); s.dev("MN3", 100, 230); s.dev("MPD", 120, 140, True); s.dev("MPT", 310, 140); s.dev("MP1", 220, 210); s.dev("MP2", 420, 210, True); s.dev("MCP1", 240, 280, True); s.dev("MCP2", 400, 280)
-    s.dev("MCN1", 240, 370, True); s.dev("MCN2", 400, 370); s.dev("MN1", 220, 440); s.dev("MN2", 420, 440, True); s.dev("MNT", 310, 520)
-    s.rail(90, 340, 100); s.w(("MPD", "S"), (110, 100)); s.w(("MPT", "S"), (320, 100))
-    s.w(("MB", "G"), ("MN3", "G")); s.w(("MB", "D"), ("MN3", "G"), (10, 190), (60, 190), (60, 230)); s.w(("IB", "P"), ("MB", "D")); s.w(("MPD", "G"), ("MPT", "G")); s.w(("MPD", "D"), ("MPT", "G"), (110, 180), (160, 180), (160, 140)); s.w(("MN3", "D"), ("MPD", "D")); s.gnd(10, 250); s.gnd(110, 250)
-    s.w(("MP1", "S"), ("MPT", "D"), (230, 170), (320, 170)); s.w(("MP2", "S"), ("MPT", "D"), (410, 170), (320, 170))
-    for i in "12": s.w((f"MP{i}", "D"), (f"MCP{i}", "S")); s.w((f"MCP{i}", "D"), (f"MCN{i}", "D")); s.w((f"MCN{i}", "S"), (f"MN{i}", "D"))
-    s.w(("MCP1", "G"), ("MCP2", "G")); s.w(("MCN1", "G"), ("MCN2", "G")); s.lab("MCP1", "G", "vbp", 320, 270); s.lab("MCN1", "G", "vbn", 320, 360)
-    s.w(("MN1", "S"), ("MNT", "D"), (230, 480), (320, 480)); s.w(("MN2", "S"), ("MNT", "D"), (410, 480), (320, 480)); s.w(("MNT", "G"), ("MCN1", "D"), (140, 520), (140, 320), (230, 320)); s.gnd(320, 540); s.w(("OUT", "P"), ("MCP2", "D"), (410, 320))
-    ys = [140, 200, 270, 330, 400, 460]
-    for n, y in zip(("RA1", "RA2", "RB1", "RB2", "RC1", "RC2"), ys): s.dev(n, 600, y)
-    s.vdd(600, 120)
-    for a, b in zip(("RA1", "RA2", "RB1", "RB2", "RC1"), ("RA2", "RB1", "RB2", "RC1", "RC2")): s.w((a, "2"), (b, "1"))
-    s.gnd(600, 480); s.w(("RA2", "2"), (560, 230), (600, 230)); s.lab("RA2", "2", "vbn", 560, 230); s.w(("RB2", "2"), (560, 360), (600, 360)); s.lab("RB2", "2", "vbp", 560, 360)
+
+def q2p(s):
+    # current-reuse OTA with cascodes MC on the PMOS pair; their gate voltage comes from the divider RA, RB
+    s.port("IB", "input", 0, 150, rot=90)
+    for i, (x, r) in {"INP": (200, False), "INN": (480, True)}.items():
+        s.port(i, "input", x, 210, right=r, pid=i.lower() + "1"); s.port(i, "input", x, 360, right=r, pid=i.lower() + "2")
+    s.port("OUT", "output", 520, 320, right=True)
+    s.dev("MB", 10, 230, True); s.dev("MN3", 90, 230); s.dev("MPD", 110, 140, True); s.dev("MPT", 330, 140)
+    s.dev("MP1", 220, 210); s.dev("MP2", 460, 210, True); s.dev("MC1", 240, 280, True); s.dev("MC2", 440, 280); s.dev("MN1", 220, 360); s.dev("MN2", 460, 360, True); s.dev("MNT", 330, 440)
+    s.rail(80, 640, 100); s.w(("MPD", "S"), (100, 100)); s.w(("MPT", "S"), (340, 100))
+    s.w(("MB", "G"), ("MN3", "G")); s.w(("MB", "D"), ("MN3", "G"), (0, 190), (50, 190), (50, 230)); s.w(("IB", "P"), ("MB", "D")); s.w(("MPD", "G"), ("MPT", "G")); s.w(("MPD", "D"), ("MPT", "G"), (100, 180), (150, 180), (150, 140)); s.w(("MN3", "D"), ("MPD", "D")); s.gnd(0, 250); s.gnd(100, 250)
+    s.w(("MP1", "S"), ("MPT", "D"), (230, 170), (340, 170)); s.w(("MP2", "S"), ("MPT", "D"), (450, 170), (340, 170))
+    for i in "12":
+        s.w((f"MP{i}", "D"), (f"MC{i}", "S")); s.w((f"MC{i}", "D"), (f"MN{i}", "D"))
+    s.w(("MC1", "G"), ("MC2", "G")); s.lab("MC1", "G", "vb", 340, 270)
+    s.w(("MN1", "S"), ("MNT", "D"), (230, 400), (340, 400)); s.w(("MN2", "S"), ("MNT", "D"), (450, 400), (340, 400)); s.w(("MNT", "G"), ("MC1", "D"), (140, 440), (140, 320), (230, 320)); s.gnd(340, 460); s.w(("OUT", "P"), ("MC2", "D"), (450, 320))
+    s.dev("RA", 620, 170); s.dev("RB", 620, 260); s.w(("RA", "1"), (620, 100)); s.w(("RA", "2"), ("RB", "1")); s.gnd(620, 280); s.w(("RA", "2"), (580, 210), (620, 210)); s.lab("RA", "2", "vb", 580, 210)
+
 
 def q5(s):
-    s.port("REF", "input", 50, 250, pid="ref1"); s.port("REF", "input", 270, 210, pid="ref2"); s.port("OSC", "input", 110, 200, rot=90); s.port("IB", "input", 220, 220, rot=270); s.port("OUT", "output", 490, 360, right=True)
-    s.dev("MS", 100, 250); s.dev("CS", 170, 330); s.dev("MB", 230, 140, True); s.dev("MT", 320, 140); s.dev("MG", 320, 210); s.dev("M1", 250, 300); s.dev("M2", 410, 300, True); s.dev("M3", 270, 410, True); s.dev("M4", 390, 410)
-    s.rail(200, 350, 100); s.w(("MB", "S"), (220, 100)); s.w(("MT", "S"), (330, 100)); s.w(("MB", "G"), ("MT", "G")); s.w(("MB", "D"), ("MT", "G"), (220, 180), (270, 180), (270, 140)); s.w(("IB", "P"), ("MB", "D")); s.w(("MT", "D"), ("MG", "S")); s.w(I("ref2", "P"), ("MG", "G")); s.w(I("ref1", "P"), ("MS", "G")); s.w(("OSC", "P"), ("MS", "D"))
-    s.w(("M1", "S"), ("MG", "D"), (260, 260), (330, 260)); s.w(("M2", "S"), ("MG", "D"), (400, 260), (330, 260)); s.w(("MS", "S"), ("CS", "1"), (110, 300), (170, 300)); s.w(("CS", "1"), ("M1", "G"), (170, 300)); s.gnd(170, 350)
-    s.w(("M1", "D"), ("M3", "D")); s.w(("M2", "D"), ("M4", "D")); s.w(("M2", "G"), ("M2", "D"), (440, 300), (440, 340), (400, 340)); s.w(("M3", "G"), ("M4", "G")); s.w(("M3", "G"), ("M3", "D"), (300, 410), (300, 370), (260, 370)); s.gnd(260, 430); s.gnd(400, 430); s.w(("OUT", "P"), ("M4", "D"), (400, 360))
+    s.port("REF", "input", 50, 250, pid="ref1"); s.port("REF", "input", 290, 210, pid="ref2"); s.port("OSC", "input", 110, 200, rot=90); s.port("IB", "input", 220, 220, rot=270); s.port("OUT", "output", 530, 360, right=True)
+    s.dev("MS", 100, 250); s.dev("CS", 170, 330); s.dev("MB", 230, 140, True); s.dev("MT", 340, 140); s.dev("MG", 340, 210); s.dev("M1", 250, 300); s.dev("M2", 450, 300, True); s.dev("M3", 270, 410, True); s.dev("M4", 430, 410)
+    s.rail(200, 370, 100); s.w(("MB", "S"), (220, 100)); s.w(("MT", "S"), (350, 100)); s.w(("MB", "G"), ("MT", "G")); s.w(("MB", "D"), ("MT", "G"), (220, 180), (270, 180), (270, 140)); s.w(("IB", "P"), ("MB", "D")); s.w(("MT", "D"), ("MG", "S")); s.w(I("ref2", "P"), ("MG", "G")); s.w(I("ref1", "P"), ("MS", "G")); s.w(("OSC", "P"), ("MS", "D"))
+    s.w(("M1", "S"), ("MG", "D"), (260, 260), (350, 260)); s.w(("M2", "S"), ("MG", "D"), (440, 260), (350, 260)); s.w(("MS", "S"), ("CS", "1"), (110, 300), (170, 300)); s.w(("CS", "1"), ("M1", "G"), (170, 300)); s.gnd(170, 350)
+    s.w(("M1", "D"), ("M3", "D")); s.w(("M2", "D"), ("M4", "D")); s.w(("M2", "G"), ("M2", "D"), (480, 300), (480, 340), (440, 340)); s.w(("M3", "G"), ("M4", "G")); s.w(("M3", "G"), ("M3", "D"), (300, 410), (300, 370), (260, 370)); s.gnd(260, 430); s.gnd(440, 430); s.w(("OUT", "P"), ("M4", "D"), (440, 360))
+
 
 def q6(s):
     mosvar = s.d["V1"].kind != "cap"
@@ -168,18 +225,6 @@ def q6(s):
         s.dev("V2", 190, 260, rot=90); s.dev("V1", 450, 260, rot=90)
         s.w(("V2", "1"), ("MP2", "D"), (250, 260)); s.w(("V1", "2"), ("MP1", "D"), (390, 260)); s.w(I("vc2", "P"), ("V2", "2"), (140, 300), (140, 260)); s.w(I("vc1", "P"), ("V1", "1"), (500, 300), (500, 260))
     s.dev("L2", 280, 520); s.dev("CTN", 360, 520); s.gnd(280, 550); s.gnd(360, 540); s.w(("MN2", "S"), ("L2", "1"), (250, 470), (280, 470)); s.w(("MN1", "S"), ("CTN", "1"), (390, 470), (360, 470)); s.w(("L2", "1"), ("CTN", "1"), (280, 470), (360, 470)); s.w(("OUT", "P"), ("MP1", "D"), (390, 210))
-
-def q1r(s):
-    s.port("IB", "input", 230, 150, rot=90); s.port("INP", "input", 90, 220); s.port("INN", "input", 370, 220, right=True); s.port("OUT", "output", 920, 250, right=True)
-    s.dev("M1", 130, 220); s.dev("M2", 330, 220, True); s.dev("M3", 150, 350, True); s.dev("M4", 310, 350); s.dev("R1", 180, 300, rot=90); s.dev("R2", 280, 300, rot=90)
-    s.w(("INP", "P"), ("M1", "G")); s.w(("INN", "P"), ("M2", "G")); s.w(("M1", "S"), ("IB", "P"), (140, 170), (230, 170)); s.w(("M2", "S"), ("IB", "P"), (320, 170), (230, 170)); s.w(("M1", "D"), ("M3", "D")); s.w(("M2", "D"), ("M4", "D"))
-    s.w(("R1", "2"), ("M3", "D"), (140, 300)); s.w(("R2", "1"), ("M4", "D"), (320, 300)); s.w(("R1", "1"), ("R2", "2")); s.w(("M3", "G"), ("M4", "G")); s.w(("M3", "G"), ("R1", "1"), (230, 350), (230, 300)); s.gnd(140, 370); s.gnd(320, 370)
-    s.w(("M3", "D"), (100, 270), (140, 270)); s.lab("M3", "D", "a1", 100, 270); s.w(("M4", "D"), (360, 270), (320, 270)); s.lab("M4", "D", "b1", 360, 270)
-    s.dev("M7", 490, 160, True); s.dev("M8", 650, 160); s.dev("R3", 520, 210, rot=90); s.dev("R4", 620, 210, rot=90); s.dev("M5", 470, 340); s.dev("M6", 670, 340, True)
-    s.w(("M7", "D"), ("M5", "D")); s.w(("M8", "D"), ("M6", "D")); s.w(("R3", "2"), ("M7", "D"), (480, 210)); s.w(("R4", "1"), ("M8", "D"), (660, 210)); s.w(("R3", "1"), ("R4", "2")); s.w(("M7", "G"), ("M8", "G")); s.w(("M7", "G"), ("R3", "1"), (570, 160), (570, 210)); s.gnd(480, 360); s.gnd(660, 360)
-    s.w(("M5", "G"), (420, 340)); s.lab("M5", "G", "a1", 420, 340); s.w(("M6", "G"), (720, 340)); s.lab("M6", "G", "b1", 720, 340)
-    s.dev("M9", 850, 160); s.dev("M10", 850, 340); s.rail(460, 880, 120); s.w(("M7", "S"), (480, 120)); s.w(("M8", "S"), (660, 120)); s.w(("M9", "S"), (860, 120))
-    s.w(("M9", "G"), ("M8", "D"), (790, 160), (790, 250), (660, 250)); s.w(("M9", "D"), ("M10", "D")); s.w(("OUT", "P"), ("M9", "D"), (860, 250)); s.gnd(860, 360); s.w(("M10", "G"), (800, 340)); s.lab("M10", "G", "a1", 800, 340)
 
 def q1x(s):
     # first stage: PMOS pair, diode loads M3 outside, cross-coupled loads M4 inside
@@ -205,11 +250,10 @@ def q1x(s):
     s.w(("M9", "D"), ("M10", "D")); s.w(("OUT", "P"), ("M9", "D"), (1230, 250)); s.gnd(1230, 370); s.w(("M10", "G"), (1160, 350)); s.lab("M10", "G", "a1", 1160, 350)
 
 def layout(q, names):
-    if q == "Q1":
-        return q1r if "R1" in names else q1x
-    if q == "Q2":
-        return q2c if "MCP1" in names else q2
-    return {"Q3": q3, "Q5": q5, "Q6": q6, "Q7": q6}[q]
+    return {"Q1": q1x, "Q2": q2p, "Q3": q3, "Q5": q5, "Q6": q6, "Q7": q6}[q]
+
+
+BASELINES = {"amp_sky130": ("sim/dut/amp_cr.sp", folded)}  # drawn here; shown without sizes, which differ per PDK
 
 
 def records():
@@ -220,7 +264,7 @@ def circuit(f):
     """(subckt pins, devices, hash of the circuit) of a record netlist."""
     lines = [" ".join(l.split()) for l in f.read_text().splitlines() if l.strip() and l.lstrip()[0] not in "*"]
     pins = next(l for l in lines if l.lower().startswith(".subckt")).split()[2:]
-    return pins, [Dev(l) for l in lines if l[0] in "XL"], hashlib.sha256("\n".join(lines).encode()).hexdigest()[:16]
+    return pins, join_series([Dev(l) for l in lines if l[0] in "XL"]), hashlib.sha256("\n".join(lines).encode()).hexdigest()[:16]
 
 
 def sheet(q, devs):
@@ -241,10 +285,17 @@ def actions(ws):
         (d / "actions.json").write_text(json.dumps({"actions": sheet(q, devs).done()}, indent=1))
         (d / "reference.sp").write_text(reference(p, q, pins, devs))
         print(d.name, len(devs), "devices")
+    for name, (path, draw) in BASELINES.items():
+        pins, devs, _ = circuit(ROOT / path)
+        d, s = Path(ws) / f"baseline-{name}", Sheet(devs)
+        d.mkdir(parents=True, exist_ok=True)
+        draw(s)
+        (d / "actions.json").write_text(json.dumps({"actions": s.done()}, indent=1))
+        (d / "reference.sp").write_text(reference("baseline", name, pins, devs))
 
 
 LABEL = r'(<text data-object-id="instance-label-i-{}"[^>]*?) x="([^"]*)" y="([^"]*)" text-anchor="([^"]*)" transform="[^"]*"([^>]*>.*?</text>)'
-SIZE = '<text data-size-of="{}" x="{:g}" y="{:g}" text-anchor="{}" font-size="12.5" fill="#215CAF" style="font-style:normal;font-weight:600">{}</text>'
+SIZE = '<text data-size-of="{}" x="{:g}" y="{:g}" text-anchor="{}" font-size="11.8" fill="#215CAF" style="font-style:normal;font-weight:600">{}</text>'
 
 
 def finish(ws):
@@ -270,11 +321,20 @@ def finish(ws):
             svg = svg[: m.start()] + name + SIZE.format(x.name, sx, sy, anchor, x.size) + svg[m.end():]
         svg = svg.replace("<svg ", f'<svg data-netlist="{sha}" ', 1).replace(">DUT</title>", f">{q} record circuit, {p}</title>", 1)
         x0, y0, w, h = (float(v) for v in re.search(r'viewBox="([^"]*)"', svg)[1].split())
+        ends = [float(x) + 6.8 * len(t) for x, t in re.findall(r'<text data-size-of="[^"]*" x="([^"]*)" y="[^"]*" text-anchor="start"[^>]*>([^<]*)<', svg)]
+        w = max(w, max(ends, default=0) + 30 - x0)
         svg = re.sub(r'viewBox="[^"]*"', f'viewBox="{x0 + 22:g} {y0 + 24:g} {w - 44:g} {h - 48:g}"', svg, count=1)   # narrower margin
         out = OUT / p / f"{q}.svg"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(svg)
         print(out.relative_to(ROOT))
+    for name, (path, _) in BASELINES.items():
+        pins, devs, _sha = circuit(ROOT / path)
+        d = Path(ws) / f"baseline-{name}"
+        assert (d / "reference.sp").read_text() == reference("baseline", name, pins, devs), f"{d.name}: drawn for another netlist"
+        assert (d / "grade.txt").read_text().strip() == "1", f"{d.name}: the drawing is not the baseline"
+        (ROOT / "site/canvas" / name / "cell-DUT.svg").write_text((d / "answer.svg").read_text())
+        print(f"site/canvas/{name}/cell-DUT.svg")
 
 
 def check():

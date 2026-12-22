@@ -483,7 +483,7 @@ def record_html(rec, measured, p, qid, headline, base, base_ze) -> str:
     )
 
 
-SIZE_NOTE = "W/L in µm, ×n = parallel devices, capacitors W×L in µm. Exact values are in the netlist."
+SIZE_NOTE = "Transistors: W/L of one finger in µm, nf fingers, m devices in parallel. Resistors W/L, ×n in series; capacitors W×L."
 
 
 def drawing(p, qid):
