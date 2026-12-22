@@ -3,15 +3,15 @@
  "pdk": "ihp_sg13g2",
  "question": "Q3",
  "baseline": {
-  "delay_s": 4.120705272139923e-10,
-  "E_J": 4.77459914026505e-14,
-  "TdE_sJ": 1.9674715849644934e-23,
+  "delay_s": 4.12070526791571e-10,
+  "E_J": 4.7746067775221027e-14,
+  "TdE_sJ": 1.967474730036138e-23,
   "resolved": true,
   "reset_V": 3.500000000933726e-08,
-  "kick_V": 0.08286046599999997,
+  "kick_V": 0.08286046200000008,
   "resolved_pvt": true,
   "reset_max_pvt_V": 7.000000001866624e-08,
-  "delay_max_pvt_s": 8.224064806533774e-10,
+  "delay_max_pvt_s": 8.224064722228337e-10,
   "offset_mean_V": 0.0013568115234374998,
   "offset_sigma_V": 0.009305545524482923,
   "offset_3sigma_V": 0.02927344809688627,
@@ -34,10 +34,10 @@
    "XMS3": 0.02694991822858442,
    "XMS4": 0.026949918228584238
   },
-  "v2E_V2J": 1.0980817306467394e-20,
-  "runtime_s": 69.5,
+  "v2E_V2J": 1.0980834870941804e-20,
+  "runtime_s": 627.6,
   "dut": "dut/ihp_sg13g2/comp_sa.sp",
-  "pdk": "ihp_sg13g2",
-  "author": "baseline"
+  "author": "baseline",
+  "pdk": "ihp_sg13g2"
  }
 }

@@ -8,13 +8,13 @@ This is an open-ended fundamental analog/mixed-signal design challenge (Question
 
 - **Metric**: v_n,rms^2 * E, the LPTV input-referred sampled noise (rms) squared times worst single-cycle total energy, in V^2*J. Lower is better.
 - **Score**: `log10(baseline / (v_n,rms^2 * E))` (baseline = `0.0`, every 10x improvement = `+1.0`, floor = `-1.0`).
-- **Baseline (GF180MCU · 3.3 V)**: `v2E_V2J` = `7.616e-18`; reference measurements: `T_settle_s` = `2.93e-09`, `E_J` = `6.639e-11`, `vn_in_rms_V` = `0.0003387`, `err_rel` = `0.005406`, `cm_err_V` = `0.04806`.
+- **Baseline (GF180MCU · 3.3 V)**: `v2E_V2J` = `5.829e-18`; reference measurements: `T_settle_s` = `7.088e-10`, `E_J` = `6.67e-11`, `vn_in_rms_V` = `0.0002956`, `err_rel` = `0.004773`, `cm_err_V` = `0.05374`.
 
 ## Fixed testbench
 
 VDD = 3.3 V. CLK is a 100 MHz square wave (0 to 3.3 V, 50 ps edges, 5 ns reset/sample when CLK is low, 5 ns amplify when CLK is high) driven through 50 Ohm. The fixed testbench places the fully-differential DUT inside a switched-capacitor x2 feedback stage (CS = 200 fF, CF = 100 fF, CL = 200 fF per side). Differential inputs 1.65 V +- dv/2 and common-mode reference VCM = 1.65 V are all driven through 50 Ohm.
 
-Measured across 4 consecutive steady-state cycles (cycles 2..5, 10 ns..50 ns) at dual amplitudes and polarities (dv = +-100 mV and +-350 mV -> target +-200 mV and +-700 mV): worst settling time T_settle to remain within +-2 % of the pre-fixed ideal target 2*dv; worst single-cycle total energy E drawn from all 5 external sources (VDD, CLK, VINP, VINN, VCM); output common-mode error; settling across 5 corners x 3 temperatures; input-referred sampled noise at end of amplify phase by LPTV analysis (white noise plus flicker from 10 kHz to 50 MHz).
+The sign of dv changes between cycles 0.1 ns after CLK falls, following (+, -, -, +, +) over cycles 1..5, so the measured cycles hold flips and holds and memory of the previous sample shows up as an error. Measured across 4 consecutive steady-state cycles (cycles 2..5, 10 ns..50 ns) at dual amplitudes and both polarities (dv = +-100 mV and +-350 mV -> target +-200 mV and +-700 mV): worst settling time T_settle to remain within +-2 % of the pre-fixed ideal target 2*dv; worst single-cycle total energy E drawn from all 5 external sources (VDD, CLK, VINP, VINN, VCM); output common-mode error; settling across 5 corners x 3 temperatures; input-referred sampled noise at end of amplify phase by LPTV analysis (white noise plus flicker from 10 kHz to 50 MHz).
 
 ## Deliverable & legality rules
 
@@ -34,7 +34,7 @@ python3 /app/bench/check.py --pdk gf180 /app/dut.sp Q2c
 
 All gates must pass; otherwise (or if the netlist is rejected or simulation fails) the score is `-1.0`:
 
-- `settled_pvt` == true: settles within +-2 % of fixed target 2*dv for both dual-amplitude steps on all 4 steady-state cycles at all 15 PVT points
+- `settled_pvt` == true: settles within +-2 % of fixed target 2*dv for both dual-amplitude steps on all 4 steady-state cycles, with the input sign flipping or holding between cycles, at all 15 PVT points
 - `cm_err_max_pvt_V` <= 0.25: |(OUTP + OUTN)/2 - 1.65 V| at sample instant, highest over all 15 PVT points (V)
 - `T_settle_s` <= 4.5e-09: worst +-2 % settling time across dual amplitudes on cycles 2..5, tt 27 C (s)
 

@@ -16,8 +16,11 @@ Each PDK specification defines:
 
 from __future__ import annotations
 
+import hashlib
 import os
 import re
+import shutil
+import tempfile
 from dataclasses import dataclass
 
 CORNERS = ("tt", "ss", "ff", "sf", "fs")
@@ -182,6 +185,46 @@ _SKY130_MODEL_FILES = (
     "models_capacitors.spice",
 )
 
+def _sky130_lib(lib: str) -> str:
+    """Path of a copy of the SKY130 library whose `res_xhigh_po` follows its own temperature coefficients.
+
+    The body of that resistor is `r = {... v(t1,t2) ...}` with tc1 and tc2 in its `.model`. ngspice treats a
+    voltage-dependent r as a behavioural resistor and silently ignores the model's tc1 and tc2, so the
+    resistor (about -2400 ppm/C) had no temperature drift at all. The copy moves the same coefficients
+    into the expression; every other file is the original one. Zest applies them from the model and
+    agrees with the copy (475, 403, 316 kOhm at -40, 27, 125 C for W = 0.35, L = 55).
+    """
+    src = os.path.dirname(os.path.abspath(lib))
+    text = open(os.path.join(src, "models_resistors.spice")).read()
+    m = re.search(r"\.subckt\s+sky130_fd_pr__res_xhigh_po\s.*?\.ends", text, re.S)
+    body = m.group(0)
+    tc1, tc2 = re.search(r"\.model\s+resbody\s+r\s+tc1\s*=\s*\{(.*?)\}\s+tc2\s*=\s*(\S+)\s+tnom\s*=\s*25", body).groups()
+    fixed, n = re.subn(
+        r"(rbody\s+t1\s+t2\s+resbody\s+r\s*=\s*\{)",
+        lambda k: f"{k.group(1)}(1+({tc1})*(temper-25)+({tc2})*(temper-25)**2)*",
+        body,
+    )
+    if n != 1:
+        raise RuntimeError("unexpected res_xhigh_po model: temperature coefficients not applied")
+    new = text[: m.start()] + fixed + text[m.end() :]
+    out = os.path.join(tempfile.gettempdir(), "ams-sky130-" + hashlib.sha256((src + new + "v2").encode()).hexdigest()[:16])
+    if not os.path.isfile(os.path.join(out, os.path.basename(lib))):
+        tmp = tempfile.mkdtemp(prefix="ams-sky130-")
+        for f in os.listdir(src):
+            if f == os.path.basename(lib):  # a copy: ngspice resolves its includes next to the real file
+                shutil.copyfile(os.path.join(src, f), os.path.join(tmp, f))
+            elif f != "models_resistors.spice":
+                os.symlink(os.path.join(src, f), os.path.join(tmp, f))
+        with open(os.path.join(tmp, "models_resistors.spice"), "w") as f:
+            f.write(new)
+        os.chmod(tmp, 0o755)
+        try:
+            os.rename(tmp, out)
+        except OSError:  # another process made it first
+            shutil.rmtree(tmp, ignore_errors=True)
+    return os.path.join(out, os.path.basename(lib))
+
+
 # ---- IHP SG13G2 model helpers --------------------------------------------------------------
 
 _IHP_MM_OK_MODELS = frozenset(
@@ -263,7 +306,7 @@ def lib_line(corner="tt", pdk: str | None = None) -> str:
         raise ValueError(f"unknown corner {corner!r}")
 
     if name == "sky130":
-        lib = os.environ.get("SKY130_MODEL_LIB", "/opt/sky130/continuous/sky130.lib.spice")
+        lib = _sky130_lib(os.environ.get("SKY130_MODEL_LIB", "/opt/sky130/continuous/sky130.lib.spice"))
         if is_mm:
             d = os.path.dirname(lib)
             return "\n".join(

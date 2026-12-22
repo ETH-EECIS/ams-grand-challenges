@@ -8,13 +8,13 @@ This is an open-ended fundamental analog/mixed-signal design challenge (Question
 
 - **Metric**: v_n,rms^2 * E, the input-referred noise (rms) squared times worst-cycle total energy per decision, in V^2*J. Lower is better.
 - **Score**: `log10(baseline / (v_n,rms^2 * E))` (baseline = `0.0`, every 10x improvement = `+1.0`, floor = `-1.0`).
-- **Baseline (IHP SG13G2 · 1.2 V)**: `v2E_V2J` = `9.504e-21`; reference measurements: `delay_s` = `4.388e-10`, `E_J` = `9.897e-14`, `vn_in_rms_V` = `0.0003099`, `offset_3sigma_V` = `0.01642`, `kick_V` = `0.09282`.
+- **Baseline (IHP SG13G2 · 1.2 V)**: `v2E_V2J` = `9.505e-21`; reference measurements: `delay_s` = `4.389e-10`, `E_J` = `9.898e-14`, `vn_in_rms_V` = `0.0003099`, `offset_3sigma_V` = `0.01642`, `kick_V` = `0.09282`.
 
 ## Fixed testbench
 
 VDD = 1.2 V. CLK is a 0 to 1.2 V square wave at 500 MHz driven through 50 Ohm; CLK high is the evaluation phase, CLK low the reset phase. INP and INN are driven by 0.6 V +- dv/2 through 1 kOhm each. 5 fF loads OUTP and OUTN. OUTP must end above OUTN when INP > INN, and the outputs must reset before the next evaluation.
 
-Measured across 4 consecutive steady-state clock cycles (cycles 2..5, 3 ns..11 ns): worst-cycle delay from clock 50 % to |OUTP - OUTN| = VDD/2 at dv = +-1 mV; worst single-cycle total energy per decision drawn from VDD, CLK, VINP and VINN; worst reset level |OUTP - OUTN|; worst kickback on INP/INN; decisions and reset across 5 corners x 3 temperatures; offset from 100 mismatch Monte Carlo samples; input-referred noise at the trip point on cycle 2 by LPTV analysis starting 0.5 ns before evaluation (white noise plus flicker from 10 kHz to 250 MHz).
+The sign of dv changes between cycles 0.1 ns after CLK falls, following (+, -, -, +, +) over cycles 1..5 and its inverse, so a decision must not depend on the previous one. Measured across 4 consecutive steady-state clock cycles (cycles 2..5, 3 ns..11 ns): worst-cycle delay from clock 50 % to |OUTP - OUTN| = VDD/2 at dv = +-1 mV; worst single-cycle total energy per decision drawn from VDD, CLK, VINP and VINN; worst reset level |OUTP - OUTN|; worst kickback on INP/INN; decisions and reset across 5 corners x 3 temperatures; offset from 100 mismatch Monte Carlo samples; input-referred noise at the trip point on cycle 2 by LPTV analysis starting 0.5 ns before evaluation (white noise plus flicker from 10 kHz to 250 MHz).
 
 ## Deliverable & legality rules
 
@@ -35,7 +35,7 @@ python3 /app/bench/check.py --pdk ihp_sg13g2 /app/dut.sp Q4
 
 All gates must pass; otherwise (or if the netlist is rejected or simulation fails) the score is `-1.0`:
 
-- `resolved_pvt` == true: correct decision at +-1 mV on all 4 steady-state cycles (cycles 2..5) at all 15 PVT points
+- `resolved_pvt` == true: correct decision at +-1 mV on all 4 steady-state cycles (cycles 2..5), with the input sign flipping or holding between cycles, at all 15 PVT points
 - `reset_max_pvt_V` <= 0.05: |OUTP - OUTN| at the end of cycles 2..5, highest over the 15 PVT points (V)
 - `offset_3sigma_V` <= 0.04: |mean| + 3*sigma of the input offset over 100 mismatch Monte Carlo samples (V)
 - `kick_V` <= 0.1: largest excursion of INP or INN from its source during a decision (V)

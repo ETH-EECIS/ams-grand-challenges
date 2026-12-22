@@ -22,17 +22,17 @@
     <text x="300" y="366" text-anchor="middle" font-weight="600">VSS</text>
     <text x="135" y="155" text-anchor="middle" font-weight="700" fill="#1F4FB8">Stage 1</text>
     <text x="135" y="174" text-anchor="middle">NMOS Diff Pair</text>
-    <text x="135" y="192" text-anchor="middle" font-size="11" fill="#56625B">W=60/0.3, PMOS load</text>
+    <text x="135" y="192" text-anchor="middle" font-size="11" fill="#56625B">W=16/0.22, PMOS load</text>
     <text x="135" y="212" text-anchor="middle" font-size="11" fill="#56625B">local resistive CMFB</text>
     <text x="307" y="152" text-anchor="middle" font-weight="700" fill="#1F4FB8">Stage 2</text>
     <text x="307" y="172" text-anchor="middle">PMOS CS + NMOS Sink</text>
-    <text x="307" y="192" text-anchor="middle" font-size="11" fill="#56625B">W=120/0.3, W=12/0.5</text>
-    <text x="307" y="216" text-anchor="middle" font-weight="600">OUTP ↔ OUTN</text>
-    <text x="307" y="234" text-anchor="middle" font-size="11" fill="#56625B">Reset Equalizer (CLK=0)</text>
+    <text x="307" y="192" text-anchor="middle" font-size="11" fill="#56625B">W=46/0.22, W=11/0.35</text>
+    <text x="307" y="216" text-anchor="middle" font-weight="600">Both stages ↔</text>
+    <text x="307" y="234" text-anchor="middle" font-size="11" fill="#56625B">Reset equalizers (CLK=0)</text>
     <text x="287" y="122" text-anchor="middle" font-size="10" fill="#1F4FB8">Miller MIM + nulling R</text>
     <text x="472" y="188" text-anchor="middle" font-weight="600">CMFB</text>
     <text x="472" y="206" text-anchor="middle" font-size="11" fill="#56625B">2× poly R + MIM</text>
     <text x="472" y="224" text-anchor="middle" font-size="11" fill="#56625B">→ NMOS sink</text>
-    <text x="300" y="388" text-anchor="middle" font-size="11" fill="#56625B">Baseline (Q1c, Q2c): 2-Stage Differential Miller OTA (PDK devices only, 22 devices)</text>
+    <text x="300" y="388" text-anchor="middle" font-size="11" fill="#56625B">Baseline (Q1c, Q2c): 2-Stage Differential Miller OTA (PDK devices only, 23 devices)</text>
   </g>
 </svg>

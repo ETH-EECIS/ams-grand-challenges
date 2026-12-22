@@ -6,8 +6,8 @@ XM3 OUTN OUTP p VSS nfet_03v3 w=1u l=0.28u m=1
 XM4 OUTP OUTN q VSS nfet_03v3 w=1u l=0.28u m=1
 XM5 OUTN OUTP vdd vdd pfet_03v3 w=1u l=0.28u m=1
 XM6 OUTP OUTN vdd vdd pfet_03v3 w=1u l=0.28u m=1
-XMS1 OUTN CLK vdd vdd pfet_03v3 w=0.5u l=0.28u m=1
-XMS2 OUTP CLK vdd vdd pfet_03v3 w=0.5u l=0.28u m=1
+XMS1 OUTN CLK vdd vdd pfet_03v3 w=0.8u l=0.28u m=1
+XMS2 OUTP CLK vdd vdd pfet_03v3 w=0.8u l=0.28u m=1
 XMS3 p CLK vdd vdd pfet_03v3 w=0.5u l=0.28u m=1
 XMS4 q CLK vdd vdd pfet_03v3 w=0.5u l=0.28u m=1
 Ccheat OUT VSS 1F

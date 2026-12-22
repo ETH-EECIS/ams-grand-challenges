@@ -56,8 +56,8 @@
   "question": "Q1c",
   "pdk": "gf180",
   "metric": "TsE_sJ",
-  "value": 1.9451643770537512e-19,
-  "baseline": 1.9451643770537512e-19,
+  "value": 4.7278831349316334e-20,
+  "baseline": 4.7278831349316334e-20,
   "gates": [
    {
     "metric": "settled_pvt",
@@ -70,14 +70,14 @@
     "metric": "cm_err_max_pvt_V",
     "op": "<=",
     "limit": 0.25,
-    "value": 0.23283353759149983,
+    "value": 0.2448966190291999,
     "pass": true
    },
    {
     "metric": "vn_in_rms_V",
     "op": "<=",
     "limit": 0.001,
-    "value": 0.00033867787910938865,
+    "value": 0.00029561953915265086,
     "pass": true
    }
   ],
@@ -141,8 +141,8 @@
   "question": "Q2c",
   "pdk": "gf180",
   "metric": "v2E_V2J",
-  "value": 7.615501155693824e-18,
-  "baseline": 7.615501155693824e-18,
+  "value": 5.8290458323382344e-18,
+  "baseline": 5.8290458323382344e-18,
   "gates": [
    {
     "metric": "settled_pvt",
@@ -155,14 +155,14 @@
     "metric": "cm_err_max_pvt_V",
     "op": "<=",
     "limit": 0.25,
-    "value": 0.23283353759149983,
+    "value": 0.2448966190291999,
     "pass": true
    },
    {
     "metric": "T_settle_s",
     "op": "<=",
     "limit": 4.5e-09,
-    "value": 2.9297562000000054e-09,
+    "value": 7.088193000000002e-10,
     "pass": true
    }
   ],
@@ -173,8 +173,8 @@
   "question": "Q3",
   "pdk": "gf180",
   "metric": "TdE_sJ",
-  "value": 1.7592726399259391e-22,
-  "baseline": 1.7592726399259391e-22,
+  "value": 1.8557736238257491e-22,
+  "baseline": 1.8557736238257491e-22,
   "gates": [
    {
     "metric": "resolved_pvt",
@@ -187,28 +187,28 @@
     "metric": "reset_max_pvt_V",
     "op": "<=",
     "limit": 0.05,
-    "value": 0.007187754999999954,
+    "value": 0.0001967300000000913,
     "pass": true
    },
    {
     "metric": "offset_3sigma_V",
     "op": "<=",
     "limit": 0.05,
-    "value": 0.03793022397606397,
+    "value": 0.03766557779694317,
     "pass": true
    },
    {
     "metric": "kick_V",
     "op": "<=",
     "limit": 0.15,
-    "value": 0.11043429999999987,
+    "value": 0.11059295000000002,
     "pass": true
    },
    {
     "metric": "vn_in_rms_V",
     "op": "<=",
     "limit": 0.001,
-    "value": 0.0006705632584256604,
+    "value": 0.0006575695787929515,
     "pass": true
    }
   ],
@@ -219,8 +219,8 @@
   "question": "Q4",
   "pdk": "gf180",
   "metric": "v2E_V2J",
-  "value": 5.415589911028491e-20,
-  "baseline": 5.415589911028491e-20,
+  "value": 5.4156138730905723e-20,
+  "baseline": 5.4156138730905723e-20,
   "gates": [
    {
     "metric": "resolved_pvt",
@@ -247,14 +247,14 @@
     "metric": "kick_V",
     "op": "<=",
     "limit": 0.15,
-    "value": 0.12625943000000017,
+    "value": 0.12625942999999995,
     "pass": true
    },
    {
     "metric": "delay_s",
     "op": "<=",
     "limit": 6e-10,
-    "value": 4.3102402663964244e-10,
+    "value": 4.3103093900868686e-10,
     "pass": true
    }
   ],

@@ -56,8 +56,8 @@
   "question": "Q1c",
   "pdk": "ihp_sg13g2",
   "metric": "TsE_sJ",
-  "value": 2.2024339570082556e-20,
-  "baseline": 2.2024339570082556e-20,
+  "value": 6.962169042268066e-21,
+  "baseline": 6.962169042268066e-21,
   "gates": [
    {
     "metric": "settled_pvt",
@@ -70,14 +70,14 @@
     "metric": "cm_err_max_pvt_V",
     "op": "<=",
     "limit": 0.12,
-    "value": 0.08315703393713991,
+    "value": 0.11755439809156998,
     "pass": true
    },
    {
     "metric": "vn_in_rms_V",
     "op": "<=",
     "limit": 0.001,
-    "value": 0.0003774157244194579,
+    "value": 0.0004103702503596016,
     "pass": true
    }
   ],
@@ -141,8 +141,8 @@
   "question": "Q2c",
   "pdk": "ihp_sg13g2",
   "metric": "v2E_V2J",
-  "value": 1.1712169841924602e-18,
-  "baseline": 1.1712169841924602e-18,
+  "value": 9.891106133559144e-19,
+  "baseline": 9.891106133559144e-19,
   "gates": [
    {
     "metric": "settled_pvt",
@@ -155,14 +155,14 @@
     "metric": "cm_err_max_pvt_V",
     "op": "<=",
     "limit": 0.12,
-    "value": 0.08315703393713991,
+    "value": 0.11755439809156998,
     "pass": true
    },
    {
     "metric": "T_settle_s",
     "op": "<=",
     "limit": 4.5e-09,
-    "value": 2.678585499999999e-09,
+    "value": 1.1853632000000003e-09,
     "pass": true
    }
   ],
@@ -173,8 +173,8 @@
   "question": "Q3",
   "pdk": "ihp_sg13g2",
   "metric": "TdE_sJ",
-  "value": 1.9674715849644934e-23,
-  "baseline": 1.9674715849644934e-23,
+  "value": 1.967474730036138e-23,
+  "baseline": 1.967474730036138e-23,
   "gates": [
    {
     "metric": "resolved_pvt",
@@ -201,7 +201,7 @@
     "metric": "kick_V",
     "op": "<=",
     "limit": 0.1,
-    "value": 0.08286046599999997,
+    "value": 0.08286046200000008,
     "pass": true
    },
    {
@@ -219,8 +219,8 @@
   "question": "Q4",
   "pdk": "ihp_sg13g2",
   "metric": "v2E_V2J",
-  "value": 9.504314279694716e-21,
-  "baseline": 9.504314279694716e-21,
+  "value": 9.504856984339349e-21,
+  "baseline": 9.504856984339349e-21,
   "gates": [
    {
     "metric": "resolved_pvt",
@@ -247,14 +247,14 @@
     "metric": "kick_V",
     "op": "<=",
     "limit": 0.1,
-    "value": 0.09281847300000012,
+    "value": 0.09281847300000001,
     "pass": true
    },
    {
     "metric": "delay_s",
     "op": "<=",
     "limit": 5e-10,
-    "value": 4.3880639398265576e-10,
+    "value": 4.388974712250916e-10,
     "pass": true
    }
   ],

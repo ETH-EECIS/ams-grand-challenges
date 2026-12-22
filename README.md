@@ -20,6 +20,8 @@ Unlike pass/fail engineering specification benchmarks, every Grand Challenge her
 fundamental problem** where no known circuit topology is optimal:
 
 - Each runnable challenge fixes a black-box testbench around `.subckt DUT VSS <ports>`.
+- Clocked amplifiers and comparators see an input whose sign flips or holds from cycle to cycle, so a
+  circuit that remembers its previous sample or decision fails.
 - Legal circuits that pass every PVT, mismatch Monte Carlo, and functional gate compete **directly on
   the physical figure of merit** (higher $f_u / P$, lower $T_{\mathrm{settle}}\cdot E$, lower phase-noise
   $\mathrm{FoM}$, lower $\Delta f / T_{\mathrm{range}}$, etc.).
@@ -57,6 +59,7 @@ noise equation, and the analytical ADC $\mathrm{FoM}_S$ vs. $f_s$ Pareto frontie
 - `toolchains.toml` — pinned public `ngspice` simulator images for `sky130`, `ihp_sg13g2`, and `gf180`, plus Harbor `0.25.0`.
 - `tools/netlist_checker/` — shared Analog Arena SKY130 legality & geometry checker (`check_circuit.py`).
 - `sim/` — multi-PDK registry (`pdk.py`), ngspice runner (`ngs.py`), LPTV noise engine (`lptv.py`), physics validation (`validate.py`), fixed testbenches (`bench.py`), scorer (`score.py`), per-PDK baselines (`dut/`, `dut/ihp_sg13g2/`, `dut/gf180/`), and measured reference results (`out/{sky130,ihp_sg13g2,gf180}/`).
+- `sim/zest.py` — the same measurements on Zest.
 - `sim/record.py`, `sim/records/` — rolling records: admission script and the current best netlist per PDK and question.
 - `harbor/` — Harbor 1.3 task generator (`build_tasks.py`), grader (`common/grade.py`), multi-PDK checker (`common/check.py`), WL topology comparator (`common/topo.py`), and generated tasks (`tasks/{sky130,ihp_sg13g2,gf180}/`).
 - `site/` — 3-PDK comparison page generator (`build_page.py`, `open_questions.html`, `methods.html`, SVGs).
@@ -88,6 +91,21 @@ cd .. && python3 site/build_page.py && python3 tests/test_repo.py
 current record. It copies the netlist (with its `* Author: <name>` header) to `sim/records/<pdk>/<Q>.sp`
 and appends the measurement to `sim/out/<pdk>/records.json`, which keeps every past record. The baseline
 netlists stay as they are.
+
+### 1c. Cross-check on Zest
+
+`sim/zest.py` runs the same testbenches and gates on Zest with native PSS and PNoise. Point `ZEST_BIN`,
+`ZEST_MODELS` and `ZEST_PDK_ROOT` at a Zest build and the open PDKs (Linux x86_64), then:
+
+```bash
+cd sim
+python3 zest.py baseline --pdk sky130 Q1c Q3   # -> out/sky130/baseline_zest.json
+python3 zest.py record --pdk sky130            # adds Zest results to the current records
+```
+
+SKY130 note: ngspice drops the temperature coefficients of `res_xhigh_po` (its `r` expression is
+voltage-dependent), so `sim/pdk.py` simulates a copy of the library with the PDK's own tc1/tc2 moved into
+that expression. IHP and GF180MCU resistors already agree between ngspice and Zest.
 
 ### 2. Validate the LPTV noise engine on any PDK
 

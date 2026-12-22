@@ -77,7 +77,9 @@ def tb_desc(bench: str, p: pdk_mod.PdkSpec) -> tuple[str, str]:
             f"5 ns amplify when CLK is high) driven through 50 Ohm. The fixed testbench places the fully-differential DUT "
             f"inside a switched-capacitor x2 feedback stage (CS = 200 fF, CF = 100 fF, CL = 200 fF per side). Differential "
             f"inputs {vcm} V +- dv/2 and common-mode reference VCM = {vcm} V are all driven through 50 Ohm.",
-            f"Measured across 4 consecutive steady-state cycles (cycles 2..5, 10 ns..50 ns) at dual amplitudes and polarities "
+            f"The sign of dv changes between cycles 0.1 ns after CLK falls, following (+, -, -, +, +) over cycles 1..5, so the measured cycles "
+            f"hold flips and holds and memory of the previous sample shows up as an error. "
+            f"Measured across 4 consecutive steady-state cycles (cycles 2..5, 10 ns..50 ns) at dual amplitudes and both polarities "
             f"(dv = {dv_txt} -> target {tgt_txt}): worst settling time T_settle to remain within +-2 % of the pre-fixed ideal "
             f"target 2*dv; worst single-cycle total energy E drawn from all 5 external sources (VDD, CLK, VINP, VINN, VCM); "
             f"output common-mode error; settling across 5 corners x 3 temperatures; input-referred sampled noise at end of "
@@ -88,6 +90,8 @@ def tb_desc(bench: str, p: pdk_mod.PdkSpec) -> tuple[str, str]:
             f"VDD = {vdd} V. CLK is a 0 to {vdd} V square wave at 500 MHz driven through 50 Ohm; CLK high is the evaluation "
             f"phase, CLK low the reset phase. INP and INN are driven by {vcm} V +- dv/2 through 1 kOhm each. 5 fF loads "
             f"OUTP and OUTN. OUTP must end above OUTN when INP > INN, and the outputs must reset before the next evaluation.",
+            "The sign of dv changes between cycles 0.1 ns after CLK falls, following (+, -, -, +, +) over cycles 1..5 and its inverse, so a "
+            "decision must not depend on the previous one. "
             "Measured across 4 consecutive steady-state clock cycles (cycles 2..5, 3 ns..11 ns): worst-cycle delay from clock "
             "50 % to |OUTP - OUTN| = VDD/2 at dv = +-1 mV; worst single-cycle total energy per decision drawn from VDD, CLK, "
             "VINP and VINN; worst reset level |OUTP - OUTN|; worst kickback on INP/INN; decisions and reset across 5 corners "
@@ -220,10 +224,10 @@ def gate_desc(metric: str, bench: str, p: pdk_mod.PdkSpec) -> str:
         "cl_peaking_max_pvt_dB": "maximum closed-loop unity-gain peaking |T/(1+T)| across 1 Hz..10 GHz, highest over 15 PVT points (dB)",
         "CMRR_dB": "common-mode rejection ratio at DC, tt 27 C (dB)",
         "abs_iin_A": "magnitude of DC current drawn from VIN at tt 27 C (A)",
-        "settled_pvt": "settles within +-2 % of fixed target 2*dv for both dual-amplitude steps on all 4 steady-state cycles at all 15 PVT points",
+        "settled_pvt": "settles within +-2 % of fixed target 2*dv for both dual-amplitude steps on all 4 steady-state cycles, with the input sign flipping or holding between cycles, at all 15 PVT points",
         "cm_err_max_pvt_V": f"|(OUTP + OUTN)/2 - {p.vcm:g} V| at sample instant, highest over all 15 PVT points (V)",
         "T_settle_s": "worst +-2 % settling time across dual amplitudes on cycles 2..5, tt 27 C (s)",
-        "resolved_pvt": "correct decision at +-1 mV on all 4 steady-state cycles (cycles 2..5) at all 15 PVT points",
+        "resolved_pvt": "correct decision at +-1 mV on all 4 steady-state cycles (cycles 2..5), with the input sign flipping or holding between cycles, at all 15 PVT points",
         "reset_max_pvt_V": "|OUTP - OUTN| at the end of cycles 2..5, highest over the 15 PVT points (V)",
         "offset_3sigma_V": "|mean| + 3*sigma of the input offset over 100 mismatch Monte Carlo samples (V)",
         "vn_in_rms_V": "input-referred noise, rms (V)",
@@ -379,6 +383,11 @@ def copy_bench(dest: Path):
     shutil.copy2(HERE / "common/check.py", dest / "check.py")
 
 
+# channel-length factor of the output reset switches in the comparator memory mutant: the residue stays below or near the
+# 50 mV reset gate, yet the previous decision wins against a 1 mV input
+WEAK_RESET_L = {"sky130": 3.0, "ihp_sg13g2": 5.0, "gf180": 3.0}
+
+
 def _first_mos_idx(body_lines: list[str], pdk_name: str) -> int:
     keys = {"sky130": ("fet",), "ihp_sg13g2": ("_nmos", "_pmos"), "gf180": ("nfet_03v3", "pfet_03v3")}[pdk_name]
     return next(i for i, l in enumerate(body_lines) if l.upper().startswith("X") and any(k in l.lower() for k in keys))
@@ -474,6 +483,20 @@ def make_mutants(pdk_name: str, q: str, bench: str, baseline_net: str, dest: Pat
             "gf180": f"XMDEAD {out_pin} VSS VSS VSS nfet_03v3 w=1u l=0.28u m=1",
         }[pdk_name]
         (dest / "08_dead_output.sp").write_text(f".subckt DUT {ports}\n{dead_line}\n.ends DUT\n")
+
+    # 9. Memory mutant of the clocked circuits (legal, and good-looking with a repeating input): the first
+    #    amplifier baseline, or a comparator whose reset is too weak to clear the last decision. Data-dependent
+    #    inputs must make it fail.
+    if bench == "amp_clk":
+        shutil.copy2(HERE / "common/mutants" / f"{pdk_name}_amp_clk_memory.sp", dest / "09_slow_reset_memory.sp")
+    elif bench == "comp":
+        m_mem = [
+            re.sub(r"\bl=([0-9.]+)", lambda m: f"{m.group(0)[:2]}{float(m.group(1)) * WEAK_RESET_L[pdk_name]:g}", l, flags=re.I)
+            if l.upper().startswith(("XMS1", "XMS2"))
+            else l
+            for l in body_lines
+        ]
+        (dest / "09_weak_reset_memory.sp").write_text("\n".join(m_mem) + "\n")
 
     # 9. Out-of-bounds inductor (Q6/Q7 only)
     if q in ("Q6", "Q7"):

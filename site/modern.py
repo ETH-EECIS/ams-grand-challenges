@@ -18,7 +18,7 @@ GH_PATH = "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 
 
 # bench family -> (label, accent colour)
 FAMILY = {
-    "amp": ("Continuous-time amplifier", "#0c9f6e"),
+    "amp": ("CT amplifier", "#0c9f6e"),
     "amp_clk": ("Clocked amplifier", "#0891b2"),
     "comp": ("Comparator", "#7c3aed"),
     "pd": ("Phase detector", "#d97706"),
@@ -98,6 +98,7 @@ section.blk{padding:1.6rem 0 0}
 .rc{display:flex;align-items:center;gap:.55rem;white-space:nowrap}
 .rc2{margin:.22rem 0 0 .9rem;line-height:1}
 .gain{padding:.12rem .4rem;border-radius:6px;background:#dff5ea;color:#08734d;font:600 .72rem/1.25 var(--sans);font-variant-numeric:tabular-nums;cursor:default}
+.side{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem}
 .na{color:var(--ink-3);font-weight:400;font-size:.82rem}
 body[data-sim="both"] .na{display:none}
 body[data-sim="ngspice"] .rc2{margin-left:0}
@@ -416,11 +417,15 @@ def record_html(rec, measured, p, qid) -> str:
     """Measurements of the current record, below the baseline's."""
     if not rec:
         return ""
-    rows = "".join(f"<tr><th>{lab}</th><td>{fn(rec['metrics'])}</td></tr>" for lab, fn in measured)
+    ze = rec.get("zest")
+    rows = "".join(
+        f'<tr><th>{lab}</th><td class="col-ng">{fn(rec["metrics"])}</td><td class="col-ze">{fn(ze) if ze else "–"}</td></tr>'
+        for lab, fn in measured
+    )
     return (
         f'<div class="record"><h5>Record {author_badge(rec["author"], f"sim/records/{p}/{qid}.sp")}<small>{rec["date"]}</small></h5>'
         f'<p>{html_mod.escape(rec["topology"])}</p>'
-        f'<div class="mwrap"><table class="meas"><tr class="mh"><th></th><th>{rec["simulator"]}</th></tr>{rows}</table></div></div>'
+        f'<div class="mwrap"><table class="meas"><tr class="mh"><th></th><th>ngspice</th><th>Zest</th></tr>{rows}</table></div></div>'
     )
 
 
@@ -453,10 +458,10 @@ def question(b, q, bases, zest, meta, pdks, records) -> str:
     if any(recs.values()):
         metric, fmt = q[7]
         rec_cells = "".join(
-            f'<td>{fmt(recs[p]["metrics"][metric])}<br>{author_badge(recs[p]["author"], f"sim/records/{p}/{qid}.sp")}</td>' if recs[p] else "<td>–</td>"
+            f'<td>{dual(fmt(recs[p]["metrics"][metric]), fmt(recs[p]["zest"][metric]) if recs[p].get("zest") else "–")}{author_badge(recs[p]["author"], f"sim/records/{p}/{qid}.sp")}</td>' if recs[p] else "<td>–</td>"
             for p in pdks
         )
-        rows.append(f'<tr class="recrow"><td class="op"></td><th>Record<small>best verified circuit, ngspice</small></th>{rec_cells}</tr>')
+        rows.append(f'<tr class="recrow"><td class="op"></td><th>Record<small>best verified circuit</small></th>{rec_cells}</tr>')
 
     cards = []
     for p in pdks:
@@ -514,12 +519,18 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
             rec = current_record(records, p, qid)
             if rec:
                 r_badge = author_badge(rec["author"], f"sim/records/{p}/{qid}.sp")
-                old = fmt(bases[p][qid][metric])
-                cells.append(
-                    f'<td><div class="rc"><span class="v-ng"><i class="dot"></i>{fmt(rec["metrics"][metric])}</span>'
-                    f'<span class="v-ze na">no Zest run yet</span>{gain_pill(metric, bases[p][qid][metric], rec["metrics"][metric])}</div>'
-                    f'<div class="rc2">{r_badge}</div></td>'.replace('class="gain"', f'class="gain" title="baseline {html_mod.escape(re.sub("<[^>]+>", "", old))}"')
-                )
+                base = bases[p][qid][metric]
+                tip = html_mod.escape(re.sub("<[^>]+>", "", fmt(base)))
+                pill = gain_pill(metric, base, rec["metrics"][metric]).replace('class="gain"', f'class="gain" title="baseline {tip}"')
+                ze = rec.get("zest")
+                if ze:
+                    vals = dual(fmt(rec["metrics"][metric]), fmt(ze[metric]))
+                    cells.append(f'<td><div class="cell-row"><div>{vals}</div><div class="side">{pill}{r_badge}</div></div></td>')
+                else:
+                    cells.append(
+                        f'<td><div class="rc"><span class="v-ng"><i class="dot"></i>{fmt(rec["metrics"][metric])}</span>'
+                        f'<span class="v-ze na">no Zest run yet</span>{pill}</div><div class="rc2">{r_badge}</div></td>'
+                    )
                 continue
             cells.append(f'<td><div class="cell-row"><div>{d_html}</div>{badge}</div></td>')
         ov.append(

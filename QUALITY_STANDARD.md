@@ -50,6 +50,9 @@ reusing its open-source simulator images, legality rules, and Harbor 1.3 packagi
   and closed-loop unity-gain peaking across PVT; phase detectors enforce local lock-point linearity;
   Q7 scores worst-corner flicker-only FoM across `(tt, sf, fs)`; Q8 scores worst-corner temperature
   drift across all 5 process corners and uses `abs(...)` for supply sensitivity.
+- **Data-dependent inputs**: clocked amplifiers and comparators see an input whose sign follows
+  (+, -, -, +, +) over five cycles. The measured cycles contain flips and holds, so an incomplete
+  reset, hysteresis, or a circuit that bets on a repeating input fails its settling or decision gate.
 - **Mutants & alternatives**: every one of the 30 Harbor tasks ships focused PDK-specific cheat and
   electrical-defect mutants in `tests/mutants/` (each must score `-1.0`).
 - **Harbor 1.3 isolation & grading budget**:

@@ -7,6 +7,8 @@ IHP SG13G2 1.2 V, or GF180MCU 3.3 V on unified ngspice).
 
   Figures of merit   tt, 27 C (except Q7 worst flicker FoM over tt/sf/fs, and Q8 worst
                      temperature drift over all 5 process corners).
+  Input data         clocked amplifiers and comparators see an input whose sign flips or holds from
+                     cycle to cycle, so memory of the previous cycle counts against a circuit.
   Functional gates   5 corners x 3 temperatures (PVT); amplifier CMRR + unity-gain closed-loop
                      peaking over PVT; comparator 4-cycle steady-state timing/energy + 100-sample
                      mismatch MC; phase-detector lock linearity.
@@ -253,32 +255,46 @@ X1 0 clk inp inn outp outn DUT
 .end
 """
 F_CLK_AMP = 100e6
+# Sign of the input in clock cycles 1..5 (it then stays). Cycles 2..5 are measured and hold a flip, a
+# hold, a flip and a hold: a circuit that remembers the last cycle, or bets on a change, misses one of them.
+DATA_SIGNS = (1, -1, -1, 1, 1)
+
+
+def data_pwl(center: float, step: float, t_change: float, period: float, ramp: float = 50e-12) -> str:
+    """PWL source `center + sign * step` following DATA_SIGNS, changing at t_change + k * period (k = 1..4)."""
+    pts = [f"0 {center + DATA_SIGNS[0] * step:.10f}"]
+    for k in range(1, len(DATA_SIGNS)):
+        t = t_change + k * period
+        pts.append(f"{t:.6e} {center + DATA_SIGNS[k - 1] * step:.10f}")
+        pts.append(f"{t + ramp:.6e} {center + DATA_SIGNS[k] * step:.10f}")
+    return "PWL(" + " ".join(pts) + ")"
+
+
 AMP_CLK_GAIN = 2.0
 AMP_CLK_TOL = 0.02  # +-2 % settling accuracy against fixed ideal target G * dv
 AMP_CLK_CYCLES = (10.0e-9, 20.0e-9, 30.0e-9, 40.0e-9)  # 4 steady-state cycles (cycles 2..5)
 
 
-def amp_clk_bench(dv, temp=27.0):
+def amp_clk_bench(dv, temp=27.0, data=False):
+    """Differential input dv: constant, or with the sign of DATA_SIGNS changing 0.1 ns into each sample phase."""
     p = active_pdk()
-    return Bench(
-        _tb_sub(
-            AMP_CLK_TB,
-            VINP=f"{p.vcm + dv / 2:.10f}",
-            VINN=f"{p.vcm - dv / 2:.10f}",
-        ),
-        temp=temp,
-    )
+    if data:
+        vp, vn = (data_pwl(p.vcm, s * dv / 2, 0.1e-9, 1 / F_CLK_AMP) for s in (1, -1))
+    else:
+        vp, vn = f"{p.vcm + dv / 2:.10f}", f"{p.vcm - dv / 2:.10f}"
+    return Bench(_tb_sub(AMP_CLK_TB, VINP=vp, VINN=vn), temp=temp)
 
 
 def amp_clk_settling(dut_text, dvs=None, pvt=(("tt", 27),)):
-    """Per PVT point, 4 consecutive 100 MHz cycles (10 ns..50 ns) at dual amplitudes:
-    worst settling time to +-2 % of fixed target 2*dv, worst single-cycle total energy (all 5 external
-    sources metered), worst settling error at end of amplify phase, and worst output common-mode error."""
+    """Per PVT point, 4 consecutive 100 MHz cycles (10 ns..50 ns) at dual amplitudes, with an input whose
+    sign flips or holds from cycle to cycle (DATA_SIGNS): worst settling time to +-2 % of the fixed target
+    2*dv of that cycle, worst single-cycle total energy (all 5 external sources metered), worst settling
+    error at end of amplify phase, and worst output common-mode error."""
     p = active_pdk()
     if dvs is None:
         dvs = p.amp_clk_dvs
-    ctrl = "tran 5p 50n 0 10p\nwrdata m.dat v(outp) v(outn) v(ck) i(v1) i(vclk) i(vinp) i(vinn) i(vcm)"
-    res = pmap([amp_clk_bench(dv, t).deck(dut_text, ctrl, corner=c) for c, t in pvt for dv in dvs])
+    ctrl = "tran 5p 50n 0 10p\nwrdata m.dat v(outp) v(outn) v(ck) i(v1) i(vclk) i(vinp) i(vinn) i(vcm) v(sp) v(sn)"
+    res = pmap([amp_clk_bench(dv, t, data=True).deck(dut_text, ctrl, corner=c) for c, t in pvt for dv in dvs])
     rows = []
     ndv = len(dvs)
     for i, (c, t) in enumerate(pvt):
@@ -292,11 +308,10 @@ def amp_clk_settling(dut_text, dvs=None, pvt=(("tt", 27),)):
             tt = m["time"]
             vd = m["v(outp)"] - m["v(outn)"]
             vcm_out = 0.5 * (m["v(outp)"] + m["v(outn)"])
-            vp, vn = p.vcm + dv / 2, p.vcm - dv / 2
-            v_target = AMP_CLK_GAIN * dv
-            tol_v = AMP_CLK_TOL * abs(v_target)
+            tol_v = AMP_CLK_TOL * abs(AMP_CLK_GAIN * dv)
             t_sets, cyc_e, errs, cms, ok_all = [], [], [], [], True
-            for tc in AMP_CLK_CYCLES:
+            for tc, sign in zip(AMP_CLK_CYCLES, DATA_SIGNS[1:]):
+                v_target = AMP_CLK_GAIN * dv * sign
                 tr = tc + 5.025e-9
                 t_samp = tc + 9.95e-9
                 t1 = tc + 10.0e-9
@@ -321,8 +336,8 @@ def amp_clk_settling(dut_text, dvs=None, pvt=(("tt", 27),)):
                 cyc_e.append(
                     p.vdd * integral(tt, -m["i(v1)"], tc, t1)
                     + integral(tt, -m["v(ck)"] * m["i(vclk)"], tc, t1)
-                    + vp * integral(tt, -m["i(vinp)"], tc, t1)
-                    + vn * integral(tt, -m["i(vinn)"], tc, t1)
+                    + integral(tt, -m["v(sp)"] * m["i(vinp)"], tc, t1)
+                    + integral(tt, -m["v(sn)"] * m["i(vinn)"], tc, t1)
                     + p.vcm * integral(tt, -m["i(vcm)"], tc, t1)
                 )
             per.append(
@@ -443,9 +458,13 @@ F_CLK = 500e6
 COMP_CYCLES = (3.0e-9, 5.0e-9, 7.0e-9, 9.0e-9)  # 4 consecutive steady-state cycles (cycles 2..5)
 
 
-def comp_bench(dv, temp=27.0, step_t=None):
+def comp_bench(dv, temp=27.0, step_t=None, data=False):
+    """Differential input dv: constant, stepped from 0 to dv at step_t, or with the sign of DATA_SIGNS
+    changing 0.1 ns into each reset phase."""
     p = active_pdk()
-    if step_t is None:
+    if data:
+        vp, vn = (data_pwl(p.vcm, s * dv / 2, 0.12e-9, 1 / F_CLK) for s in (1, -1))
+    elif step_t is None:
         vp, vn = f"{p.vcm + dv / 2:.10f}", f"{p.vcm - dv / 2:.10f}"
     else:
         vp = f"PWL(0 {p.vcm:g} {step_t:.6e} {p.vcm:g} {step_t + 0.1e-9:.6e} {p.vcm + dv / 2:.10f})"
@@ -454,12 +473,13 @@ def comp_bench(dv, temp=27.0, step_t=None):
 
 
 def comp_timing(dut_text, dv=1e-3, pvt=(("tt", 27),)):
-    """Per PVT point, 4 consecutive clock cycles (cycles 2..5, 3 ns..11 ns) at +-dv:
+    """Per PVT point, 4 consecutive clock cycles (cycles 2..5, 3 ns..11 ns) at +-dv, the sign flipping or
+    holding from cycle to cycle (DATA_SIGNS) so that a decision must not depend on the last one:
     worst-cycle delay (clock 50 % to |OUTP-OUTN| = VDD/2), worst single-cycle total energy per
     conversion (VDD + exact VCLK power + VINP + VINN), worst reset level, and worst input kickback."""
     p = active_pdk()
-    ctrl = "tran 1p 11n 0 2p\nwrdata m.dat v(outp) v(outn) v(inp) v(inn) v(ck) i(v1) i(vclk) i(vinp) i(vinn)"
-    res = pmap([comp_bench(s * dv, t).deck(dut_text, ctrl, corner=c) for c, t in pvt for s in (1, -1)])
+    ctrl = "tran 1p 11n 0 2p\nwrdata m.dat v(outp) v(outn) v(inp) v(inn) v(ck) i(v1) i(vclk) i(vinp) i(vinn) v(sp) v(sn)"
+    res = pmap([comp_bench(s * dv, t, data=True).deck(dut_text, ctrl, corner=c) for c, t in pvt for s in (1, -1)])
     rows = []
     t_start, t_end = COMP_CYCLES[0], COMP_CYCLES[-1] + 2.0e-9
     for i, (c, t) in enumerate(pvt):
@@ -471,13 +491,11 @@ def comp_timing(dut_text, dv=1e-3, pvt=(("tt", 27),)):
                 continue
             m = out["m"]
             tt, vd = m["time"], m["v(outp)"] - m["v(outn)"]
-            vp = p.vcm + sgn * dv / 2
-            vn = p.vcm - sgn * dv / 2
             delays, resets, cyc_e, ok_all = [], [], [], True
-            for tc in COMP_CYCLES:
+            for tc, sign in zip(COMP_CYCLES, DATA_SIGNS[1:]):
                 tr = tc + 0.01e-9
                 t1 = tc + 2.0e-9
-                tdec = first_cross_after(tt, sgn * vd, p.vdd / 2, tr)
+                tdec = first_cross_after(tt, sgn * sign * vd, p.vdd / 2, tr)
                 delays.append(tdec - tr)
                 resets.append(abs(at(tt, vd, tc + 1.99e-9)))
                 if not (np.isfinite(tdec) and tdec < tc + 1.01e-9):
@@ -485,13 +503,13 @@ def comp_timing(dut_text, dv=1e-3, pvt=(("tt", 27),)):
                 cyc_e.append(
                     p.vdd * integral(tt, -m["i(v1)"], tc, t1)
                     + integral(tt, -m["v(ck)"] * m["i(vclk)"], tc, t1)
-                    + vp * integral(tt, -m["i(vinp)"], tc, t1)
-                    + vn * integral(tt, -m["i(vinn)"], tc, t1)
+                    + integral(tt, -m["v(sp)"] * m["i(vinp)"], tc, t1)
+                    + integral(tt, -m["v(sn)"] * m["i(vinn)"], tc, t1)
                 )
             w = (tt >= t_start) & (tt <= t_end)
             kick = max(
-                np.abs(m["v(inp)"][w] - vp).max(),
-                np.abs(m["v(inn)"][w] - vn).max(),
+                np.abs(m["v(inp)"][w] - m["v(sp)"][w]).max(),
+                np.abs(m["v(inn)"][w] - m["v(sn)"][w]).max(),
             )
             per.append(
                 {

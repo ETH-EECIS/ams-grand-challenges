@@ -110,7 +110,13 @@ class U:
 TDE = U("s", 1, "fJ", 1e-15)
 TSE = U("s", 1, "pJ", 1e-12)
 V2E = U("V", 2, "fJ", 1e-15)
-V2E_PJ = U("V", 2, "pJ", 1e-12)
+
+
+def V2E_PJ(v):
+    """Noise power times energy, always in mV²·pJ so that the three PDKs compare at a glance."""
+    return "–" if v is None or not math.isfinite(v) else f"{v / 1e-18:#.3g} mV²·pJ"
+
+
 T2P = U("s", 2, "µW", 1e-6)
 
 
@@ -192,8 +198,8 @@ def gate_text(gates, p: pdk_mod.PdkSpec):
 
 
 AMP_TB = "1 µA into IB, VCM through 50 Ω on INP (metered), 1 GH / 1 F DC loop OUT→INN, 2 pF load, plus CMRR bench"
-AMP_CLK_TB = "100 MHz CLK through 50 Ω, differential SC ×2 stage (CS=200 fF, CF=100 fF, CL=200 fF), inputs & VCM through 50 Ω (all 5 sources metered)"
-COMP_TB = "500 MHz clock through 50 Ω, inputs VCM ± 0.5 mV through 1 kΩ, 5 fF on each output"
+AMP_CLK_TB = "100 MHz CLK through 50 Ω, differential SC ×2 stage (CS=200 fF, CF=100 fF, CL=200 fF), inputs & VCM through 50 Ω (all 5 sources metered); input sign flips or holds each cycle"
+COMP_TB = "500 MHz clock through 50 Ω, inputs VCM ± 0.5 mV through 1 kΩ, sign flips or holds each cycle, 5 fF on each output"
 PD_TB = "50 MHz reference through 50 Ω, 50 MHz VCO sine through 1 kΩ, OUT at VCM through 50 Ω, 10 µA from IB"
 VCO_TB = "VCTRL through 50 Ω, 10 fF load on OUT; ideal inductors (0.2–20 nH) get Q = 10 at 2.1 GHz"
 OSC_TB = "50 fF load on OUT; 5 process corners × 13 temperatures (−40 to 125 °C), ±10 % supply"
@@ -243,15 +249,15 @@ OSC_M = [
 QUESTIONS = [
     ("Q1", f'Continuous-time amplifier that maximises <span class="m">{FU}/<i>P</i></span>', "amp", "amp_sky130", AMP_TB,
      "Current-reuse OTA (SKY130 &amp; GF180MCU) / folded-cascode OTA (1.2 V IHP SG13G2)", ".ac .noise · CMRR · PVT",
-     ("fu_per_P_Hz_per_W", lambda v: f"{v / 1e12:.3g} MHz/µW"), AMP_M),
+     ("fu_per_P_Hz_per_W", lambda v: f"{v / 1e12:#.3g} MHz/µW"), AMP_M),
     ("Q1c", 'Clocked / dynamic amplifier that minimises <span class="m"><i>T</i><sub>settle</sub>·<i>E</i>/cycle</span>', "amp_clk", "amp_clk_sky130", AMP_CLK_TB,
-     "2-stage fully-differential Miller OTA with reset equalizer in a 100 MHz SC ×2 stage", ".tran (4 cycles) · PVT · LPTV",
+     "2-stage fully-differential Miller OTA, both stages equalized in reset, in a 100 MHz SC ×2 stage", ".tran (4 cycles) · PVT · LPTV",
      ("TsE_sJ", TSE), AMP_CLK_M),
     ("Q2", 'Continuous-time amplifier that minimises <span class="m"><i>S</i><sub>in</sub>·<i>P</i></span>', "amp", "amp_sky130", AMP_TB,
      "Current-reuse / folded-cascode OTA: band-averaged input noise PSD (1 MHz to πf_u/2) × power", ".ac .noise · CMRR · PVT",
      ("S_in_P_V2W_per_Hz", fmt_sin_p), [("Input noise", lambda r: si(r["vn_rms_V"], "V") + " rms")] + AMP_M[:3]),
     ("Q2c", 'Clocked / dynamic amplifier that minimises <span class="m"><i>v</i><sub>n,rms</sub><sup>2</sup>·<i>E</i>/cycle</span>', "amp_clk", "amp_clk_sky130", AMP_CLK_TB,
-     "2-stage fully-differential Miller OTA with reset equalizer in a 100 MHz SC ×2 stage", ".tran + LPTV noise · PVT",
+     "2-stage fully-differential Miller OTA, both stages equalized in reset, in a 100 MHz SC ×2 stage", ".tran + LPTV noise · PVT",
      ("v2E_V2J", V2E_PJ), AMP_CLK_M),
     ("Q3", 'Comparator structure that minimises <span class="m"><i>T</i><sub>delay</sub>·<i>E</i>/conv</span>', "comp", "comp_sky130", COMP_TB,
      "StrongARM latch sized for delay × energy", ".tran · PVT · MC", ("TdE_sJ", TDE), COMP_M),
@@ -288,7 +294,7 @@ I = lambda x: f"<i>{x}</i>"
 FACTORS = {
     "Q1": [(f"{FU}", "", "unity-gain frequency into 2 pF", lambda r: U("Hz")(r["fu_Hz"])),
            (I("P"), "÷", "total power, bias included", lambda r: U("W")(r["P_W"])),
-           (f"{FU}/{I('P')}", "=", "", lambda r: f"{r['fu_per_P_Hz_per_W'] / 1e12:.3g} MHz/µW")],
+           (f"{FU}/{I('P')}", "=", "", lambda r: f"{r['fu_per_P_Hz_per_W'] / 1e12:#.3g} MHz/µW")],
     "Q1c": [(f"{I('T')}<sub>settle</sub>", "", "worst ±2 % settling time (4 cycles)", lambda r: U("s")(r["T_settle_s"])),
             (I("E"), "×", "worst-cycle energy (all 5 external sources)", lambda r: U("J")(r["E_J"])),
             (f"{I('T')}<sub>settle</sub>·{I('E')}", "=", "", lambda r: TSE(r["TsE_sJ"]))],
@@ -610,7 +616,7 @@ def main():
             rec_row = ""
             if rec:
                 rec_badge = classic_badge(rec["author"], f"sim/records/{p}/{qid}.sp")
-                rec_row = f'<div style="margin-bottom:.35rem"><b>{fmt(rec["metrics"][metric])}</b> <small>ngspice</small><br>{rec_badge}</div>'
+                rec_row = f'<div style="margin-bottom:.35rem">{dual_val(fmt(rec["metrics"][metric]), fmt(rec["zest"][metric]) if rec.get("zest") else "–")}{rec_badge}</div>'
             cells.append(f'<td>{rec_row}<div class="cell-row"><div>{dual_val(ng_s, ze_s)}</div>{classic_badge(*meta[(p, qid)])}</div></td>')
         ov_rows.append(
             f'<tr><th><a href="#{qid.lower()}">{qid}</a></th><td>{CIRCUIT[qid]}</td>'

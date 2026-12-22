@@ -4,7 +4,7 @@
 Verifies:
   1. Every PDK baseline DUT (30 total) passes harbor/common/check.py --pdk <pdk>.
   2. Every cheat/legality mutant across all 30 Harbor tasks (216 total) is rejected by check.py.
-  3. Every electrical-defect mutant (30 total) passes check.py (exercises electrical gates).
+  3. Every electrical-defect mutant (30 dead or degenerate circuits, 12 with cycle-to-cycle memory) passes check.py (exercises electrical gates).
   4. Every task.toml matches Harbor 1.3 + Analog Arena policy (offline, non-root agent, 3 authors).
   5. topo.py is invariant to resizing and detects real topology changes.
   6. Anti-gaming gates & scorers work for all 3 PDKs.
@@ -57,10 +57,10 @@ def test_baselines_and_mutants():
         assert n > 0, f"{pdk_name}/{q}: baseline has 0 devices"
 
         mutants = sorted((tdir / "tests/mutants").glob("*.sp"))
-        want_n = 9 if q in ("Q6", "Q7") else 8
+        want_n = 8 if q in ("Q1", "Q2", "Q5", "Q8") else 9
         assert len(mutants) == want_n, f"{pdk_name}/{q}: expected {want_n} mutants, got {len(mutants)}"
         for m in mutants:
-            if m.name.startswith("08_"):
+            if m.name.startswith("08_") or m.name.endswith("_memory.sp"):
                 check.check_file(m, q, pdk=pdk_name)
                 elec_cnt += 1
             else:
@@ -147,6 +147,17 @@ def test_topo_and_score():
     print("PASS: topo.py invariance & all 3-PDK x 10 baseline scores and anti-gaming gates verified.")
 
 
+def test_data_dependent_inputs():
+    import bench
+
+    signs = bench.DATA_SIGNS
+    changes = {a != b for a, b in zip(signs, signs[1:])}
+    assert len(signs) == 5 and changes == {True, False}, "measured cycles need both a flip and a hold"
+    for deck in (bench.comp_bench(1e-3, data=True).text, bench.amp_clk_bench(0.2, data=True).text):
+        assert deck.count("PWL(") == 2, "clocked benches must drive both inputs with the data pattern"
+    print("PASS: clocked benches use inputs that flip and hold between cycles.")
+
+
 def test_records():
     import record
 
@@ -162,6 +173,9 @@ def test_records():
                 assert abs(s["score"] - e["score"]) < 1e-12 and s["score"] > best, f"{pdk_name}/{q}: record does not improve"
                 assert e["author"] != "baseline" and e["topology"], f"{pdk_name}/{q}: record needs an author and a topology"
                 best = s["score"]
+                if "zest" in e:
+                    z = score.score(q, e["zest"], base[q], pdk_name=pdk_name)
+                    assert z["pass"] is True and z["score"] > 0, f"{pdk_name}/{q}: record fails on Zest"
                 n += 1
             path = ROOT / "sim/records" / pdk_name / f"{q}.sp"
             check.check_file(path, q, pdk=pdk_name)
@@ -200,6 +214,7 @@ if __name__ == "__main__":
     test_baselines_and_mutants()
     test_task_toml_policy()
     test_topo_and_score()
+    test_data_dependent_inputs()
     test_records()
     test_site()
     print("ALL CHECKS PASSED.")
