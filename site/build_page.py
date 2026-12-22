@@ -572,14 +572,14 @@ SCRIPT = """<script>
   var page = document.querySelector('.page');
   var btns = document.querySelectorAll('[data-set-sim]');
   function apply(mode, pushUrl){
-    if (mode !== 'both' && mode !== 'ngspice' && mode !== 'zest') mode = 'both';
+    if (mode !== 'both' && mode !== 'ngspice' && mode !== 'zest') mode = 'ngspice';
     page.setAttribute('data-sim', mode);
     btns.forEach(function(b){
       b.setAttribute('aria-pressed', b.getAttribute('data-set-sim') === mode ? 'true' : 'false');
     });
     if (pushUrl && window.history && history.replaceState) {
       var u = new URL(window.location.href);
-      if (mode === 'both') u.searchParams.delete('sim'); else u.searchParams.set('sim', mode);
+      if (mode === 'ngspice') u.searchParams.delete('sim'); else u.searchParams.set('sim', mode);
       history.replaceState(null, '', u.pathname + u.search + u.hash);
     }
     document.querySelectorAll('[data-keep-query]').forEach(function(a){
@@ -590,7 +590,7 @@ SCRIPT = """<script>
     b.addEventListener('click', function(){ apply(b.getAttribute('data-set-sim'), true); });
   });
   var init = new URLSearchParams(window.location.search).get('sim');
-  apply(init || 'both', false);
+  apply(init || 'ngspice', false);
 })();
 </script>"""
 
@@ -661,7 +661,7 @@ def main():
 </style>
 </head>
 <body>
-<main class="page" data-sim="both">
+<main class="page" data-sim="ngspice">
   <header>
     <div class="hero-top">
       <h1>Analog and Mixed-Signal Circuit Design Grand Challenges</h1>
@@ -675,7 +675,7 @@ def main():
   <div class="bar">
     <nav><a href="#questions">Runnable challenges (10 × {len(active_pdks)} PDKs)</a><a href="#open">Open questions (Q9–Q15)</a><a href="#methods">Methods</a><a href="#citation">Citation</a></nav>
     <div class="bar-r">
-      <div><span class="sim-lbl">Simulator:</span> <span class="sim-btns" role="group" aria-label="Reference simulator"><button type="button" data-set-sim="both" aria-pressed="true">Both</button><button type="button" data-set-sim="ngspice" aria-pressed="false">ngspice</button><button type="button" data-set-sim="zest" aria-pressed="false">Zest</button></span></div>
+      <div><span class="sim-lbl">Simulator:</span> <span class="sim-btns" role="group" aria-label="Reference simulator"><button type="button" data-set-sim="ngspice" aria-pressed="true">ngspice</button><button type="button" data-set-sim="zest" aria-pressed="false">Zest</button><button type="button" data-set-sim="both" aria-pressed="false">Both</button></span></div>
       <div class="ver" role="group" aria-label="Site version"><a href="../" data-keep-query="../">New</a><span>Classic</span></div>
     </div>
   </div>

@@ -272,12 +272,12 @@ SCRIPT = """<script>
     });
   }
   function apply(mode, push){
-    if (mode !== 'both' && mode !== 'ngspice' && mode !== 'zest') mode = 'both';
+    if (mode !== 'both' && mode !== 'ngspice' && mode !== 'zest') mode = 'ngspice';
     body.setAttribute('data-sim', mode);
     btns.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-set-sim') === mode ? 'true' : 'false'); });
     if (push && window.history && history.replaceState) {
       var u = new URL(window.location.href);
-      if (mode === 'both') u.searchParams.delete('sim'); else u.searchParams.set('sim', mode);
+      if (mode === 'ngspice') u.searchParams.delete('sim'); else u.searchParams.set('sim', mode);
       history.replaceState(null, '', u.pathname + u.search + u.hash);
     }
     keep();
@@ -345,9 +345,9 @@ def sim_chips(ng: str, ze: str, both: str) -> str:
 def sim_switch() -> str:
     return (
         '<span class="seg" role="group" aria-label="Reference simulator">'
-        '<button type="button" data-set-sim="both" aria-pressed="true">Both</button>'
-        '<button type="button" data-set-sim="ngspice" aria-pressed="false">ngspice</button>'
+        '<button type="button" data-set-sim="ngspice" aria-pressed="true">ngspice</button>'
         '<button type="button" data-set-sim="zest" aria-pressed="false">Zest</button>'
+        '<button type="button" data-set-sim="both" aria-pressed="false">Both</button>'
         "</span>"
     )
 
@@ -636,7 +636,7 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
 <style>
 {CSS}</style>
 </head>
-<body data-sim="both">
+<body data-sim="ngspice">
 <header class="top"><div class="wrap">
   <a class="brand" href="#top">{LOGO}<span>AMS Grand Challenges</span></a>
   <nav><a href="#questions">Challenges</a><a href="#agreement">How it works</a><a href="#details">Details</a><a href="#open">Open questions</a><a href="#methods">Methods</a><a href="#citation">Citation</a></nav>

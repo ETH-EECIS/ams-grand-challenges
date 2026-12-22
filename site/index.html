@@ -239,12 +239,12 @@ dialog.lb button{appearance:none;border:0;background:#e9eef5;width:2rem;height:2
 @media (max-width:560px){.brand span,.top .seg[aria-label="Site version"]{display:none}.figs{grid-template-columns:minmax(0,1fr)}.agree-row>span em{display:none}}
 </style>
 </head>
-<body data-sim="both">
+<body data-sim="ngspice">
 <header class="top"><div class="wrap">
   <a class="brand" href="#top"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#215CAF"/><path d="M4.5 20.5h5l3.2-12 4.6 17 3.4-11 2 6h4.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>AMS Grand Challenges</span></a>
   <nav><a href="#questions">Challenges</a><a href="#agreement">How it works</a><a href="#details">Details</a><a href="#open">Open questions</a><a href="#methods">Methods</a><a href="#citation">Citation</a></nav>
   <span class="grow"></span>
-  <span class="seg" role="group" aria-label="Reference simulator"><button type="button" data-set-sim="both" aria-pressed="true">Both</button><button type="button" data-set-sim="ngspice" aria-pressed="false">ngspice</button><button type="button" data-set-sim="zest" aria-pressed="false">Zest</button></span>
+  <span class="seg" role="group" aria-label="Reference simulator"><button type="button" data-set-sim="ngspice" aria-pressed="true">ngspice</button><button type="button" data-set-sim="zest" aria-pressed="false">Zest</button><button type="button" data-set-sim="both" aria-pressed="false">Both</button></span>
   <span class="seg" role="group" aria-label="Site version"><a aria-current="page">New</a><a href="classic/" data-keep-query="classic/">Classic</a></span>
   <a class="icon-btn" href="https://github.com/ETH-EECIS/ams-grand-challenges" target="_blank" rel="noopener" aria-label="ETH-EECIS/ams-grand-challenges on GitHub" title="ETH-EECIS/ams-grand-challenges on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
 </div></header>
@@ -472,12 +472,12 @@ dialog.lb button{appearance:none;border:0;background:#e9eef5;width:2rem;height:2
     });
   }
   function apply(mode, push){
-    if (mode !== 'both' && mode !== 'ngspice' && mode !== 'zest') mode = 'both';
+    if (mode !== 'both' && mode !== 'ngspice' && mode !== 'zest') mode = 'ngspice';
     body.setAttribute('data-sim', mode);
     btns.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-set-sim') === mode ? 'true' : 'false'); });
     if (push && window.history && history.replaceState) {
       var u = new URL(window.location.href);
-      if (mode === 'both') u.searchParams.delete('sim'); else u.searchParams.set('sim', mode);
+      if (mode === 'ngspice') u.searchParams.delete('sim'); else u.searchParams.set('sim', mode);
       history.replaceState(null, '', u.pathname + u.search + u.hash);
     }
     keep();
