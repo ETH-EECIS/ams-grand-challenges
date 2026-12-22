@@ -197,7 +197,11 @@ def test_site():
     assert 'href="https://github.com/ETH-EECIS/ams-grand-challenges/blob/main/sim/dut/amp_cr.sp"' in html
     assert 'class="base"' in html and ">Baseline</a>" in html, "unbeaten baselines must be marked"
     n_rec = sum(len(record.load_records(p)) for p in pdk.PDK_ORDER)
-    assert html.count('<td class="cell rec">') == n_rec and html.count('<tr class="rl">') == n_rec, "every record needs its cell"
+    assert html.count('<tr class="rl">') == n_rec, "every record needs its row"
+    marks = re.findall(r'<div class="res rec">.*?</div><div class="cs">(.*?)</div></div>', html)
+    assert len(marks) == 4 * n_rec and all(re.match(r'<a class="who".*?</svg>[^<]+</a>', m) for m in marks), (
+        "list, overview, detail table and record panel must show the trophy and the name together, first on the second line"
+    )
     for green in ("#0c9f6e", "#10b981", "#0b3b2e", "#e6f6ef", "#0D6E52"):
         assert green.lower() not in (html + (ROOT / "site/favicon.svg").read_text()).lower(), f"old green {green} on the page"
     assert 'data-set-sim="both"' in html and "Two simulators, one answer" in html

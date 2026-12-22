@@ -101,13 +101,11 @@ h1{margin:0;font:800 clamp(2.1rem,4.2vw,3.3rem)/1.05 var(--sans);letter-spacing:
 .recs h2{margin:0 0 .35rem;font:700 1rem/1.3 var(--sans)}
 .recs h2 span{font-weight:400;color:var(--ink-3);margin-left:.4rem;font-size:.88rem}
 .recs table{width:auto}
-.recs td{padding:.36rem 1.3rem .36rem 0;border-top:1px solid var(--line);font-size:.88rem;white-space:nowrap}
+.recs td{vertical-align:top;padding:.36rem 2rem .36rem 0;border-top:1px solid var(--line);font-size:.88rem;white-space:nowrap}
 .recs td:last-child{padding-right:0}
-.recs .q-id{font-weight:700;color:inherit;text-decoration:none}
+.recs .q-id{font-size:1rem;font-weight:700;color:inherit;text-decoration:none}
 .recs .q-id:hover{text-decoration:underline}
-.recs small{font-size:.86em;color:var(--ink-3);font-weight:400}
-.recs .now{font-weight:700;color:var(--accent)}
-.recs .old{color:var(--ink-3)}
+.recs td>small{font-size:.86em;color:var(--ink-3);font-weight:400}
 
 /* sections */
 section.blk{padding:1.6rem 0 0}
@@ -120,11 +118,9 @@ section.blk{padding:1.6rem 0 0}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;box-shadow:var(--shadow)}
 
 """ + HOLDER_CSS + """.fac tr.recrow th,.fac tr.recrow td{border-top:1px solid var(--line-2);padding-top:.45rem;padding-bottom:.45rem}
-.fac tr.recrow td .was,.fac tr.recrow td .who{display:block;margin-top:.12rem}
+.fac .num{font-size:.95rem}
 .record{margin-top:.9rem;padding-top:.7rem;border-top:1px solid var(--line-2)}
-.record h5{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .7rem;margin:0 0 .3rem;font-size:.9rem}
-.record h5 small{color:var(--ink-3);font-weight:400;font-size:.78rem}
-.record p{margin:0 0 .5rem;font-size:.84rem;color:var(--ink-2)}
+.record p{margin:.4rem 0 .5rem;font-size:.84rem;color:var(--ink-2)}
 .pdk h4 .base{margin-left:auto;font-size:.76rem}
 
 /* how it works & simulator agreement */
@@ -250,7 +246,7 @@ dialog.lb button{appearance:none;border:0;background:#e9eef5;width:2rem;height:2
 @media (max-width:1100px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.top nav{display:none}.duo{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:1040px){.ov .c{display:none}.ov th,.ov td{padding:.35rem .45rem;font-size:.8rem}.ov th:first-child,.ov td:first-child{padding-left:.6rem}}
 @media (max-width:820px){.wrap{padding:0 1.1rem}.ov td.cell{min-width:11rem}.method{grid-template-columns:minmax(0,1fr)}.q-body{grid-template-columns:minmax(0,1fr)}.pdks{grid-template-columns:minmax(0,1fr);gap:.8rem}.agree-row{grid-template-columns:9.6rem minmax(0,1fr)}.seg-lbl{display:none}}
-@media (max-width:560px){.brand span,.top .seg[aria-label="Site version"]{display:none}.recs table,.recs tbody{display:block}.recs tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);padding:.45rem 0;border-top:1px solid var(--line)}.recs td{padding:.05rem 0;border:0}.recs td:nth-child(3){order:4}.figs{grid-template-columns:minmax(0,1fr)}.agree-row>span em{display:none}}
+@media (max-width:560px){.brand span,.top .seg[aria-label="Site version"]{display:none}.recs table{width:100%}.recs td{padding-right:1rem}.figs{grid-template-columns:minmax(0,1fr)}.agree-row>span em{display:none}}
 """
 
 SCRIPT = """<script>
@@ -377,8 +373,11 @@ def number(text: str) -> str:
     return f"{n} <small>{unit}</small>" if unit else n
 
 
-def board_cell(metric, fmt, base, base_ze, rec, link) -> str:
-    """One question on one PDK in the overview: best value, the baseline it beat, and who holds it."""
+def result(metric, fmt, base, base_ze, rec, link, show_zest=True) -> str:
+    """A result and its holder, laid out the same way everywhere on the site.
+
+    First line: the value, and for a record the baseline it beat. Second line, always flush left under the
+    value: the trophy with the name of the record holder, or `Baseline`; then the Zest value."""
     now, now_ze = (rec["metrics"], rec.get("zest")) if rec else (base, base_ze)
     ng, ze = fmt(now[metric]), fmt(now_ze[metric]) if now_ze else "–"
     was = ""
@@ -386,11 +385,16 @@ def board_cell(metric, fmt, base, base_ze, rec, link) -> str:
         was = f'<span class="was n-ng">baseline {fmt(base[metric]).partition(" ")[0]}</span>'
         if now_ze and base_ze:
             was += f'<span class="was n-ze">baseline {fmt(base_ze[metric]).partition(" ")[0]}</span>'
+    small = f'<span class="z2">Zest {ze.partition(" ")[0]}</span>' if show_zest else ""
     return (
-        f'<td class="cell{" rec" if rec else ""}"><div class="cv"><span class="num n-ng">{number(ng)}</span>'
-        f'<span class="num n-ze">{number(ze)}</span>{was}</div>'
-        f'<div class="cs">{link}<span class="z2">Zest {ze.partition(" ")[0]}</span></div></td>'
+        f'<div class="res{" rec" if rec else ""}"><div class="cv"><span class="num n-ng">{number(ng)}</span>'
+        f'<span class="num n-ze">{number(ze)}</span>{was}</div><div class="cs">{link}{small}</div></div>'
     )
+
+
+def board_cell(metric, fmt, base, base_ze, rec, link) -> str:
+    """One question on one PDK in the overview."""
+    return f'<td class="cell">{result(metric, fmt, base, base_ze, rec, link)}</td>'
 
 
 def current_record(records, p, qid):
@@ -450,7 +454,7 @@ def agreement(b, bases, zest, pdks) -> str:
 </div>"""
 
 
-def record_html(rec, measured, p, qid) -> str:
+def record_html(rec, measured, p, qid, headline, base, base_ze) -> str:
     """Measurements of the current record, below the baseline's."""
     if not rec:
         return ""
@@ -460,8 +464,8 @@ def record_html(rec, measured, p, qid) -> str:
         for lab, fn in measured
     )
     return (
-        f'<div class="record"><h5>{holder(rec["author"], f"sim/records/{p}/{qid}.sp")}<small>{rec["date"]}</small></h5>'
-        f'<p>{html_mod.escape(rec["topology"])}</p>'
+        f'<div class="record">{result(*headline, base, base_ze, rec, holder(rec["author"], f"sim/records/{p}/{qid}.sp"))}'
+        f'<p>{html_mod.escape(rec["topology"])} <small>({rec["date"]})</small></p>'
         f'<div class="mwrap"><table class="meas"><tr class="mh"><th></th><th>ngspice</th><th>Zest</th></tr>{rows}</table></div></div>'
     )
 
@@ -495,9 +499,9 @@ def question(b, q, bases, zest, meta, pdks, records) -> str:
     if any(recs.values()):
         metric, fmt = q[7]
         rec_cells = "".join(
-            f'<td>{dual(fmt(recs[p]["metrics"][metric]), fmt(recs[p]["zest"][metric]) if recs[p].get("zest") else "–")}'
-            f'<span class="was">baseline {fmt(bases[p][qid][metric]).partition(" ")[0]}</span>'
-            f'{holder(recs[p]["author"], f"sim/records/{p}/{qid}.sp")}</td>'
+            "<td>"
+            + result(metric, fmt, bases[p][qid], zest.get(p, {}).get(qid), recs[p], holder(recs[p]["author"], f"sim/records/{p}/{qid}.sp"))
+            + "</td>"
             if recs[p]
             else "<td>–</td>"
             for p in pdks
@@ -520,7 +524,7 @@ def question(b, q, bases, zest, meta, pdks, records) -> str:
         cards.append(
             f'<div class="pdk" style="--p:{PDK_COLOR.get(p, "#64748b")}"><h4><i></i>{name}<small>{rest.rstrip(")")}</small>{badge}</h4>'
             f'<div class="mwrap"><table class="meas"><tr class="mh"><th></th><th>ngspice</th><th>Zest</th></tr>{mrows}</table></div>'
-            f'<p class="gate"><b>Gates</b>{b.gate_text(gates, P[p])}</p>{record_html(recs[p], measured, p, qid)}</div>'
+            f'<p class="gate"><b>Gates</b>{b.gate_text(gates, P[p])}</p>{record_html(recs[p], measured, p, qid, q[7], r_ng, r_ze)}</div>'
         )
     return f"""<article class="q" id="{qid.lower()}" style="--c:{color}">
   <div class="q-head">
@@ -566,14 +570,10 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
             rec = current_record(records, p, qid)
             if not rec:
                 continue
-            base, base_ze, ze = bases[p][qid], zest.get(p, {}).get(qid), rec.get("zest")
-            pick = lambda x, y: f'<span class="n-ng">{x}</span><span class="n-ze">{y}</span>'
-            now = pick(number(fmt(rec["metrics"][metric])), number(fmt(ze[metric])) if ze else "–")
-            old = pick(fmt(base[metric]).partition(" ")[0], fmt(base_ze[metric]).partition(" ")[0] if base_ze else "–")
+            link = holder(rec["author"], f"sim/records/{p}/{qid}.sp")
             recs.append(
                 f'<tr class="rl"><td><a class="q-id" href="#{qid.lower()}">{qid}</a> <small>{P[p].short_label.partition(" ")[0]}</small></td>'
-                f'<td class="now">{now}</td><td class="old">baseline {old}</td>'
-                f'<td>{holder(rec["author"], f"sim/records/{p}/{qid}.sp")}</td></tr>'
+                f"<td>{result(metric, fmt, bases[p][qid], zest.get(p, {}).get(qid), rec, link, show_zest=False)}</td></tr>"
             )
     recs_html = (
         f'<div class="recs"><h2>Current records<span>{n_rec} of {n_q * n_p} baselines beaten</span></h2>'
