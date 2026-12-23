@@ -153,29 +153,33 @@ th{font-weight:500;text-align:left}
 
 /* opening: what this is and how to take part, then straight to the leaderboard */
 .hero .wrap{padding-top:1.5rem;padding-bottom:2.75rem}
-h1{font-size:clamp(2.5rem,4.6vw,3.9rem);line-height:1;font-weight:700;letter-spacing:-.02em}
-.intro{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.5rem 3rem;margin-top:1.1rem}
-.lede{font-size:1.25rem;line-height:1.45;color:var(--ink-2);max-width:36em}
+/* from tablets up nothing above the drawings may change height with the window width: no vw sizes, no wrapping rows, line heights in rem */
+h1{font-size:3.5rem;line-height:1;font-weight:700;letter-spacing:-.02em}
+.lede{margin-top:1.1rem;font-size:1.25rem;line-height:1.45;color:var(--ink-2);max-width:36em}
 .lede strong{color:var(--ink);font-weight:600}
-.act{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem}
 
 /* sections */
 .blk{padding-bottom:4.5rem}
-.blk>.wrap>.hd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.75rem 2rem;border-top:3px solid var(--ink);padding-top:1.1rem;margin-bottom:1.25rem}
+.blk>.wrap>.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:.75rem 2rem;border-top:3px solid var(--ink);padding-top:1.1rem;margin-bottom:1.25rem}
 .hd p{color:var(--ink-2);margin-top:.4rem;max-width:48em}
-.score{font-weight:500;color:var(--ink-2);white-space:nowrap}
+.hd>div{flex:1}
+.hrow{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
+.hd .score{flex:none;margin:0;font-weight:500;color:var(--ink-2);white-space:nowrap}
 .score b{font-size:1.9rem;line-height:1;font-weight:700;color:var(--ink);margin-right:.5rem}
 .side{display:grid;grid-template-columns:17rem minmax(0,1fr);gap:1.5rem 3rem;border-top:3px solid var(--ink);padding-top:1.1rem}
 
 /* PDK choice, needed only where one PDK fits the screen */
-.pick{display:none;gap:0;margin-bottom:1rem;border:1px solid var(--ink)}
-.pick button{flex:1;min-height:2.75rem;padding:0 .4rem;border:0;border-left:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:600 1rem/1.1 var(--sans);cursor:pointer}
+.pick{display:none;height:4.25rem;border:1px solid var(--ink)}
+.pick small{display:block;margin-top:.2rem;font-size:.94rem;font-weight:400;opacity:.75}
+.pick button{flex:1;padding:0 .4rem;border:0;border-left:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:600 1rem/1.1 var(--sans);cursor:pointer}
 .pick button:first-child{border-left:0}
 .pick button[aria-pressed=true]{background:var(--ink);color:#fff}
 
 /* leaderboard */
+.ov,.meas{line-height:1.6rem}
+:is(.ov,.meas) .m{line-height:0}
 .ov th small,.meas th small{display:block;font-size:.94rem;font-weight:400;color:var(--ink-3)}
-.ov thead th{padding:.35rem 0 .7rem 2.25rem;font-size:1.13rem;font-weight:600;line-height:1.3;vertical-align:bottom;border-bottom:1px solid var(--ink)}
+.ov thead th{height:4.25rem;padding:0 0 .7rem 2.25rem;font-size:1.13rem;font-weight:600;line-height:1.3;vertical-align:bottom;border-bottom:1px solid var(--ink)}
 .ov thead th:first-child{padding-left:0}
 .ov tbody td{padding:.8rem 0 .8rem 2.25rem;border-bottom:1px solid var(--line);vertical-align:top}
 .ov tbody tr{cursor:pointer}
@@ -195,7 +199,7 @@ h1{font-size:clamp(2.5rem,4.6vw,3.9rem);line-height:1;font-weight:700;letter-spa
 .rk-3{color:var(--bronze)}
 .dec{display:inline-grid;grid-template-columns:2.7em 2.1em}
 .di{text-align:right}
-.pr{color:var(--ink-3)}
+.pr{height:1.6rem;color:var(--ink-3)}
 .pr.r1{color:var(--ink)}
 .pr.r1 .pv{font-weight:700}
 .pr small{margin-left:.25rem;font-size:.9em}
@@ -203,8 +207,8 @@ a.who{font-weight:600;color:var(--brand,var(--ink))}
 a.base{color:var(--ink-3);font-weight:500}
 
 /* one challenge at a time */
-.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));background:#fff;border-bottom:1px solid var(--ink);margin-bottom:2rem}
-.tabs a{display:block;padding:.7rem .5rem .65rem 0;border-bottom:4px solid transparent;color:var(--ink-3);font-size:.94rem;line-height:1.2}
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(4.3rem,1fr) minmax(7.5rem,1.65fr) minmax(4.3rem,1fr) minmax(7.5rem,1.65fr) minmax(5.2rem,1.15fr) minmax(5.2rem,1.15fr) minmax(6.6rem,1.35fr) minmax(5.2rem,1.1fr) minmax(5.2rem,1.15fr) minmax(7.8rem,1.65fr);background:#fff;border-bottom:1px solid var(--ink);margin-bottom:2rem}
+.tabs a{display:block;height:5rem;padding:.7rem .5rem 0 0;border-bottom:4px solid transparent;color:var(--ink-3);font-size:.94rem;line-height:1.2}
 .tabs a b{display:block;font-size:1.13rem;font-weight:600;color:var(--ink)}
 .tabs a:hover{text-decoration:none;color:var(--ink)}
 .tabs a[aria-current=true]{border-color:var(--accent);color:var(--ink)}
@@ -226,8 +230,10 @@ a.base{color:var(--ink-3);font-weight:500}
 .view{display:none;background:#fff;border:1px solid var(--line)}
 .view a.pane{display:flex;align-items:center;justify-content:center;height:var(--s);padding:1.5rem;cursor:zoom-in}
 .view img{display:block;width:min(100%,calc(var(--w)*1.05));height:100%;object-fit:contain}
-.cap{display:flex;flex-wrap:wrap;gap:.1rem .8rem;padding:0 1.5rem 1.2rem;color:var(--ink-2)}
-.cap small{flex-basis:100%;font-size:.94rem;color:var(--ink-3)}
+.cap{padding:0 1.5rem 1.2rem;min-height:7.6rem;line-height:1.6rem;color:var(--ink-2)}
+.cap .rk{margin-right:.8rem}
+.cap span:not(.rk,.rk span),.cap small{display:block}
+.cap small{font-size:.94rem;color:var(--ink-3)}
 @@RADIO@@
 
 /* measurements: record beside baseline on every PDK */
@@ -235,8 +241,10 @@ a.base{color:var(--ink-3);font-weight:500}
 .meas th,.meas td{padding:.42rem 0 .42rem 1rem;border-bottom:1px solid var(--line);vertical-align:baseline}
 .meas td{text-align:right;color:var(--ink-3);width:12%}
 .meas td.rec{color:var(--ink);font-weight:600;padding-left:2rem}
-.meas tbody th{padding-left:1.6rem;position:relative;line-height:1.35}
-.meas tbody th small{display:inline;margin-left:.6rem}
+.meas tbody th{padding-left:1.6rem;position:relative}
+.meas tbody th,.meas td{white-space:nowrap}
+.meas tbody th small{font-size:.86em}
+.meas tr.must td{white-space:normal}
 .op{position:absolute;left:0;color:var(--ink-3);font-family:var(--math)}
 .meas thead th{border-bottom:0;text-align:right;white-space:nowrap}
 .meas thead tr:first-child th{padding:0 0 .5rem 2rem}
@@ -246,6 +254,7 @@ a.base{color:var(--ink-3);font-weight:500}
 .meas thead .rk{margin-right:.4rem}
 .meas tr.tot th,.meas tr.tot td{border-bottom:1px solid var(--ink);padding-top:.6rem;padding-bottom:.7rem;font-size:1.13rem;font-weight:600}
 .meas tr.tot td.rec{font-weight:700}
+.unit{font-size:1rem;font-weight:400;color:var(--ink-3)}
 .meas tr.must th,.meas tr.must td{text-align:left;color:var(--ink-2);border-bottom:0;padding-top:.8rem}
 .meas tr.must td{padding-left:2rem;font-size:1rem}
 
@@ -295,24 +304,32 @@ dialog button{min-height:2.75rem;padding:0 1.1rem;border:0;background:var(--ink)
 
 @media(max-width:1300px){
   .ov{font-size:16px}
+  .meas{font-size:15px}
+  .meas th,.meas td{padding-left:.6rem}
+  .meas td.rec,.meas tr.must td{padding-left:1rem}
+  .meas thead tr:first-child th{padding-left:1rem}
+  .meas thead div small{margin-left:.4rem}
   .ov thead th,.ov tbody td{padding-left:1.25rem}
   .pr{grid-template-columns:2.2rem 5rem minmax(max-content,1fr);column-gap:.5rem}
 }
 @media(max-width:1180px){
-  .top nav{display:none}.gh{margin-left:auto}
+  .top nav{display:none}.top .btn{margin-left:auto}
   .four{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tabs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max-content;gap:1.75rem;overflow-x:auto}
-  .tabs a{padding-right:0;white-space:nowrap}
 }
 @media(max-width:1160px){
   .wrap{padding:0 1.1rem}
-  .ov,.meas{font-size:15px}
+  .ov{font-size:15px}
   .ov thead th,.ov tbody td{padding-left:.9rem}
   .ch{grid-template-columns:2.6rem minmax(max-content,1fr)}
   .pr{grid-template-columns:2rem 4.6rem minmax(max-content,1fr);column-gap:.4rem}
 }
+@media(max-width:1100px){.meas{font-size:14px}.meas tr.tot th,.meas tr.tot td{font-size:16px}.meas th,.meas td{padding-left:.4rem}.meas td.rec,.meas tr.must td,.meas thead tr:first-child th{padding-left:.75rem}}
 @media(max-width:1020px){
   .wrap{padding:0 2rem}
+  .tabs{overflow-x:auto;scrollbar-width:none}
+  .ov thead,.meas thead tr:first-child{display:none}
+  .q .pick{height:calc(2.5rem + 1px)}
+  .q .pick small{display:inline;margin-left:.5rem}
   .ov,.meas{font-size:16px}
   .side{grid-template-columns:minmax(0,1fr)}
   .pick{display:flex}
@@ -326,8 +343,10 @@ dialog button{min-height:2.75rem;padding:0 1.1rem;border:0;background:var(--ink)
   .wrap{padding:0 1.1rem}
   .top .wrap{gap:.9rem}
   .hero .wrap{padding-top:.75rem;padding-bottom:2.25rem}
+  h1{font-size:2.6rem}
   .blk{padding-bottom:3rem}
-  .ov thead{display:none}
+  .hrow{flex-wrap:wrap;gap:.4rem 1rem;margin-bottom:.6rem}.hrow h2{flex:none}
+  .pick{height:auto}.pick button{min-height:2.75rem}.pick small{display:none}
   .ov tbody td{display:block;border:0;padding:.35rem 0 .85rem}
   .ch{grid-template-columns:3.1rem minmax(0,1fr)}
   .goal{white-space:normal}
@@ -338,15 +357,16 @@ dialog button{min-height:2.75rem;padding:0 1.1rem;border:0;background:var(--ink)
   .sw span{flex-basis:100%}
   .view a.pane{height:auto;min-height:14rem;padding:1rem;justify-content:flex-start;overflow-x:auto}
   .view img{width:max(100%,calc(var(--w)*.6));max-width:none;height:auto;flex:none}
-  .cap{padding:0 1rem 1rem}
-  .meas tbody th small{display:block;margin-left:0}
+  .cap{min-height:0;padding:0 1rem 1rem}
+  .meas tbody th{white-space:normal}
   .meas th,.meas td{padding-left:.6rem}
   .meas td.rec,.meas tr.must td{padding-left:.6rem}
   .meas thead th{white-space:normal}
-  .meas thead tr:first-child th{padding-left:.6rem}
+  .q .pick{height:auto}.q .pick small{display:none}
   .agree-row{grid-template-columns:3.1rem minmax(0,1fr)}
   .agree-row em{display:none}
 }
+@media(max-width:520px){.brand span{display:none}}
 @media(max-width:380px){.ov td.col-pdk{padding-left:0}.meas{font-size:15px}.meas thead div,.meas tr.tot th,.meas tr.tot td{font-size:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 """
@@ -432,7 +452,7 @@ LOGO = '<svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect
 
 CUP = '<svg class="cup" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M4.2 1.6h7.6v1.7h2.4v1.8A3.3 3.3 0 0 1 11.4 8.3a3.8 3.8 0 0 1-2.4 1.9V12h2.3v1.9H4.7V12H7v-1.8a3.8 3.8 0 0 1-2.4-1.9A3.3 3.3 0 0 1 1.8 5.1V3.3h2.4V1.6Zm0 2.9H3v.6c0 .8.4 1.4 1.2 1.7V4.5Zm7.6 0v2.3c.8-.3 1.2-.9 1.2-1.7v-.6h-1.2Z"/></svg>'
 
-SIZE_NOTE = "Transistors: W/L of one finger in µm, nf fingers, m devices in parallel. Resistors W/L, ×n in series; capacitors W×L."
+SIZE_NOTE = "W/L of one finger in µm, nf fingers, m in parallel; resistors ×n in series; capacitors W×L."
 
 
 def holder(author: str, rel_path: str, text: str | None = None, *, icon: bool = True) -> str:
@@ -639,7 +659,7 @@ def figure(q, recs, meta, pdks, P) -> str:
                 i, P[p].short_label.split(" · ")[0], f"canvas/records/{p}/{qid}.svg",
                 f"{qid} 1st-place record circuit, {P[p].short_label}",
                 f'{_trophy(1, "1st place (Gold)")}{holder(rec["author"], f"sim/records/{p}/{qid}.sp", icon=False)}'
-                f'<span>{html_mod.escape(rec["topology"])}</span><small>{rec["date"]}. {SIZE_NOTE}</small>',
+                f'<span>{html_mod.escape(rec["topology"])}</span><small>{rec["date"]}, {SIZE_NOTE}</small>',
             ))
     n_rec = len(views)
     views.append((3, "Baseline circuit", f"canvas/{folder}/cell-DUT.svg", f"{qid} baseline circuit",
@@ -668,7 +688,7 @@ def figure(q, recs, meta, pdks, P) -> str:
 def pick(b, pdks) -> str:
     """PDK buttons for screens that fit one PDK at a time."""
     return '<div class="pick" role="group" aria-label="PDK">' + "".join(
-        f'<button type="button" value="{i}" aria-pressed="{"true" if i == 0 else "false"}">{b.pdk_mod.PDKS[p].short_label.split(" · ")[0]}</button>'
+        f'<button type="button" value="{i}" aria-pressed="{"true" if i == 0 else "false"}">{b.pdk_mod.PDKS[p].short_label.split(" · ")[0]}<small>{b.pdk_mod.PDKS[p].node_desc}</small></button>'
         for i, p in enumerate(pdks)
     ) + "</div>"
 
@@ -678,7 +698,7 @@ def measurements(b, q, bases, recs, meta, pdks) -> str:
     qid, measured, P = q[0], q[8], b.pdk_mod.PDKS
 
     def cells(value) -> str:
-        fn = lambda r: re.sub(r"(?<=\d) (?=[^\d\s,])", "\u00a0", value(r))  # a number keeps its unit
+        fn = lambda r: ",<br>".join(value(r).rsplit(", ", 1))  # a list of values takes two lines at every width
         out = []
         for i, p in enumerate(pdks):
             rec = recs[p]
@@ -702,6 +722,10 @@ def measurements(b, q, bases, recs, meta, pdks) -> str:
     rows = []
     for sym, op, desc, fn in b.FACTORS[qid]:
         note = f"<small>{desc}</small>" if desc else ""
+        units = {_split_val_unit(fn(r))[1] for p in pdks for r in (bases[p][qid], *([recs[p]["metrics"]] if recs[p] else []))}
+        if op == "=" and len(units) == 1 and "" not in units:  # a unit shared by the whole row is named once, as on the leaderboard
+            note = f' <span class="unit">[{units.pop()}]</span>{note}'
+            fn = lambda r, full=fn: _split_val_unit(full(r))[0]
         rows.append(
             f'<tr{" class=\"tot\"" if op == "=" else ""}><th>{f"<span class=\"op\">{op}</span>" if op else ""}'
             f'<span class="m">{sym}</span>{note}</th>{cells(fn)}</tr>'
@@ -755,7 +779,7 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
         f'<th class="c{i}">{P[p].short_label.split(" · ")[0]}<small>{P[p].node_desc}</small></th>' for i, p in enumerate(pdks)
     )
     most = max(len(podium_entries(records, p, q[0])) for p in pdks for q in b.QUESTIONS)
-    room = " Third place is still open on every board." if most < 2 else ""
+    room = " Third place is open on every board." if most < 2 else ""
 
     tabs = "".join(f'<a href="#{q[0].lower()}"><b>{q[0]}</b>{NAME[q[0]]}</a>' for q in b.QUESTIONS)
     details = "".join(question(b, q, bases, meta, pdks, records) for q in b.QUESTIONS)
@@ -786,22 +810,19 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
 <header class="top"><div class="wrap">
   <a class="brand" href="#top">{LOGO}<span>AMS Grand Challenges</span></a>
   <nav><a href="#questions">Leaderboard</a><a href="#details">Circuits</a><a href="#how">How it works</a><a href="#methods">Methods</a><a href="#open">Open questions</a></nav>
+  <a class="btn" href="{SUBMIT_ISSUE}" target="_blank" rel="noopener">Submit a circuit</a>
   <a class="gh" href="{GITHUB}" target="_blank" rel="noopener" aria-label="ETH-EECIS/ams-grand-challenges on GitHub" title="ETH-EECIS/ams-grand-challenges on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="{GH_PATH}"/></svg></a>
 </div></header>
 
 <main id="top">
 <section class="hero"><div class="wrap">
   <h1>AMS Grand Challenges</h1>
-  <div class="intro">
-    <p class="lede">Open-ended, fundamental problems in analog and mixed-signal circuit design. The testbench is fixed, <strong>only the black box is designed</strong>.</p>
-    <p class="act"><a class="btn" href="{SUBMIT_ISSUE}" target="_blank" rel="noopener">Submit a circuit</a><a class="link" href="{SUBMIT_GUIDE}" target="_blank" rel="noopener">Submission guide</a></p>
-  </div>
+  <p class="lede">Open-ended, fundamental problems in analog and mixed-signal circuit design. The testbench is fixed, <strong>only the black box is designed</strong>.</p>
 </div></section>
 
 <section class="blk" id="questions"><div class="wrap">
   <div class="hd">
-    <div><h2>Leaderboard</h2><p>The best three circuits of each challenge on each PDK, measured in ngspice. The baseline holds its place until three designs beat it.{room} Every name links to its netlist.</p></div>
-    <p class="score"><b>{n_rec} / {n_q * n_p}</b><span>baselines beaten</span></p>
+    <div><div class="hrow"><h2>Leaderboard</h2><p class="score"><b>{n_rec} / {n_q * n_p}</b><span>baselines beaten</span></p></div><p>The best three circuits per challenge and PDK in ngspice. The baseline holds its place until three designs beat it.{room} Names link to netlists.</p></div>
   </div>
   {pick(b, pdks)}
   <div class="scroll"><table class="ov">
