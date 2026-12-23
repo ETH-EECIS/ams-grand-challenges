@@ -181,12 +181,13 @@ h1{font-size:clamp(2.5rem,4.6vw,3.9rem);line-height:1;font-weight:700;letter-spa
 .ov tbody tr{cursor:pointer}
 .ov tbody tr:hover{background:var(--wash)}
 .ov td.col-ch{width:25%;padding-left:0}
-.ch{display:grid;grid-template-columns:3.1rem minmax(0,1fr)}
+.ch{display:grid;grid-template-columns:3.1rem minmax(max-content,1fr)}
 .ch b{font-weight:600;color:var(--accent)}
 .ch a{font-weight:600}
 .goal{grid-column:2;color:var(--ink-3);white-space:nowrap}
 .goal span:last-child{margin-left:.45em}
-.pr{display:grid;grid-template-columns:2.4rem 5.6rem minmax(0,1fr);column-gap:.75rem;align-items:baseline;white-space:nowrap}
+/* a name always takes its full width, so the table grows instead of running into the next PDK */
+.pr{display:grid;grid-template-columns:2.4rem 5.6rem minmax(max-content,1fr);column-gap:.75rem;align-items:baseline;white-space:nowrap}
 .rk{display:inline-flex;align-items:baseline;gap:.3rem;font-weight:600}
 .rk .cup{display:block;width:1rem;height:1rem;flex:none;transform:translateY(.14em)}
 .rk-1{color:var(--gold)}
@@ -292,16 +293,27 @@ dialog img{width:100%;height:100%;object-fit:contain;padding:4rem 1.5rem 1.5rem}
 dialog div{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.6rem .6rem .6rem 1.5rem;font-weight:600}
 dialog button{min-height:2.75rem;padding:0 1.1rem;border:0;background:var(--ink);color:#fff;font:600 1rem/1 var(--sans);cursor:pointer}
 
+@media(max-width:1300px){
+  .ov{font-size:16px}
+  .ov thead th,.ov tbody td{padding-left:1.25rem}
+  .pr{grid-template-columns:2.2rem 5rem minmax(max-content,1fr);column-gap:.5rem}
+}
 @media(max-width:1180px){
   .top nav{display:none}.gh{margin-left:auto}
   .four{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .ov thead th,.ov tbody td{padding-left:1.25rem}
-  .pr{grid-template-columns:2.2rem 5.2rem minmax(0,1fr);column-gap:.5rem}
-  .goal{white-space:normal}
   .tabs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max-content;gap:1.75rem;overflow-x:auto}
   .tabs a{padding-right:0;white-space:nowrap}
 }
+@media(max-width:1160px){
+  .wrap{padding:0 1.1rem}
+  .ov,.meas{font-size:15px}
+  .ov thead th,.ov tbody td{padding-left:.9rem}
+  .ch{grid-template-columns:2.6rem minmax(max-content,1fr)}
+  .pr{grid-template-columns:2rem 4.6rem minmax(max-content,1fr);column-gap:.4rem}
+}
 @media(max-width:1020px){
+  .wrap{padding:0 2rem}
+  .ov,.meas{font-size:16px}
   .side{grid-template-columns:minmax(0,1fr)}
   .pick{display:flex}
   body[data-p="0"] :is(.c1,.c2),body[data-p="1"] :is(.c0,.c2),body[data-p="2"] :is(.c0,.c1){display:none}
@@ -317,6 +329,8 @@ dialog button{min-height:2.75rem;padding:0 1.1rem;border:0;background:var(--ink)
   .blk{padding-bottom:3rem}
   .ov thead{display:none}
   .ov tbody td{display:block;border:0;padding:.35rem 0 .85rem}
+  .ch{grid-template-columns:3.1rem minmax(0,1fr)}
+  .goal{white-space:normal}
   .ov td.col-ch{width:auto;padding:.85rem 0 0;border-top:1px solid var(--line)}
   .ov td.col-pdk{padding-left:3.1rem}
   .four,.try{grid-template-columns:minmax(0,1fr)}
@@ -333,6 +347,7 @@ dialog button{min-height:2.75rem;padding:0 1.1rem;border:0;background:var(--ink)
   .agree-row{grid-template-columns:3.1rem minmax(0,1fr)}
   .agree-row em{display:none}
 }
+@media(max-width:380px){.ov td.col-pdk{padding-left:0}.meas{font-size:15px}.meas thead div,.meas tr.tot th,.meas tr.tot td{font-size:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 """
 CSS = CSS.replace(
@@ -789,10 +804,10 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
     <p class="score"><b>{n_rec} / {n_q * n_p}</b><span>baselines beaten</span></p>
   </div>
   {pick(b, pdks)}
-  <table class="ov">
+  <div class="scroll"><table class="ov">
     <thead><tr><th>Challenge</th>{pdk_hdrs}</tr></thead>
     <tbody>{"".join(ov)}</tbody>
-  </table>
+  </table></div>
 </div></section>
 
 <section class="blk" id="details"><div class="wrap">

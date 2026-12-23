@@ -341,6 +341,7 @@ def test_site():
     for green in ("#0c9f6e", "#10b981", "#0b3b2e", "#e6f6ef", "#0D6E52"):
         assert green.lower() not in (html + (ROOT / "site/favicon.svg").read_text()).lower(), f"old green {green} on the page"
     assert "data-set-sim=" not in html and "Two simulators, one answer" in html
+    assert not re.search(r"\.pr\{[^}]*minmax\(0", html), "a holder name must keep its full width, or it runs into the next PDK"
     assert "invert(" not in html and "background:#000" not in html, "schematics are black lines on white, never on a dark ground"
     assert "Every 10× is +1" not in html and "The baseline scores 0" not in html and "scale-track" not in html
     assert "Design challenges" not in html and "floating-inverter-amplifier" not in html.lower()
