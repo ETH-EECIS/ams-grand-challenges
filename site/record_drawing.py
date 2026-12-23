@@ -249,8 +249,44 @@ def q1x(s):
     s.port("OUT", "output", 1280, 250, right=True); s.dev("M9", 1220, 150); s.dev("M10", 1220, 350); s.w(("M9", "S"), (1230, 110)); s.w(("M9", "G"), ("M7B", "D"), (1180, 150), (1180, 270), (1110, 270))
     s.w(("M9", "D"), ("M10", "D")); s.w(("OUT", "P"), ("M9", "D"), (1230, 250)); s.gnd(1230, 370); s.w(("M10", "G"), (1160, 350)); s.lab("M10", "G", "a1", 1160, 350)
 
+def q8(s):
+    # 2-stage comparator relaxation oscillator with series-parallel 2nd-order TC timing & differential-TC hysteresis
+    s.rail(300, 940, 100)
+    # RC timing (R1S + R1A||R1B + C1) and differential-TC hysteresis divider (RA1, RA2, RF)
+    s.dev("R1S", 80, 240, rot=90); s.dev("R1A", 170, 200, rot=90); s.dev("R1B", 170, 280, rot=90); s.dev("C1", 220, 350)
+    s.dev("RF", 210, 140, rot=90); s.dev("RA1", 310, 170); s.dev("RA2", 310, 330)
+    s.w(("R1S", "1"), ("R1A", "2"), (120, 240), (120, 200)); s.w(("R1S", "1"), ("R1B", "2"), (120, 240), (120, 280))
+    s.w(("R1A", "1"), ("C1", "1"), (220, 200)); s.w(("R1B", "1"), ("C1", "1"), (220, 280))
+    s.w(("C1", "1"), (250, 240), (220, 240)); s.lab("C1", "1", "vc", 250, 240); s.gnd(220, 370)
+    s.w(("RA1", "1"), (310, 100)); s.w(("RA1", "2"), ("RA2", "1")); s.w(("RF", "1"), ("RA1", "2"), (260, 140), (260, 240), (310, 240))
+    s.w(("RA1", "2"), (340, 240), (310, 240)); s.lab("RA1", "2", "th", 340, 240); s.gnd(310, 350)
+    # Bias (RB, MB)
+    s.dev("RB", 390, 190); s.dev("MB", 380, 350)
+    s.w(("RB", "1"), (390, 100)); s.w(("RB", "2"), ("MB", "D")); s.w(("MB", "G"), ("MB", "D"), (360, 310), (390, 310))
+    s.w(("MB", "D"), (420, 310), (390, 310)); s.lab("MB", "D", "nb", 420, 310); s.gnd(390, 370)
+    # Stage-1 diff pair (M1..M4, MT)
+    s.dev("M3", 510, 150, True); s.dev("M4", 630, 150); s.dev("M1", 490, 260); s.dev("M2", 650, 260, True); s.dev("MT", 560, 350)
+    s.w(("M3", "S"), (500, 100)); s.w(("M4", "S"), (640, 100)); s.w(("M3", "G"), ("M4", "G")); s.w(("M3", "G"), ("M3", "D"), (530, 190), (500, 190))
+    s.w(("M3", "D"), ("M1", "D")); s.w(("M4", "D"), ("M2", "D"))
+    s.w(("M1", "G"), (450, 260)); s.lab("M1", "G", "vc", 450, 260); s.w(("M2", "G"), (690, 260)); s.lab("M2", "G", "th", 690, 260)
+    s.w(("M1", "S"), ("MT", "D"), (500, 300), (570, 300)); s.w(("M2", "S"), ("MT", "D"), (640, 300), (570, 300))
+    s.w(("MT", "G"), (520, 350)); s.lab("MT", "G", "nb", 520, 350); s.gnd(570, 370)
+    # Stage-2 CS gain (M5, M6)
+    s.dev("M5", 740, 150); s.dev("M6", 740, 350)
+    s.w(("M5", "S"), (750, 100)); s.w(("M5", "G"), ("M4", "D"), (720, 190), (640, 190)); s.w(("M5", "D"), ("M6", "D"))
+    s.w(("M6", "G"), (700, 350)); s.lab("M6", "G", "nb", 700, 350); s.gnd(750, 370)
+    # Dual inverter output buffer (MP1/MN1, MP2/MN2) + OUT feedback bus
+    s.dev("MP1", 830, 180); s.dev("MN1", 830, 340); s.dev("MP2", 920, 180); s.dev("MN2", 920, 340)
+    s.w(("MP1", "S"), (840, 100)); s.w(("MP2", "S"), (930, 100)); s.gnd(840, 360); s.gnd(930, 360)
+    s.w(("MP1", "G"), ("MN1", "G")); s.w(("MP1", "G"), ("M5", "D"), (810, 260), (750, 260)); s.w(("MP1", "D"), ("MN1", "D"))
+    s.w(("MP2", "G"), ("MN2", "G")); s.w(("MP2", "G"), ("MP1", "D"), (900, 260), (840, 260)); s.w(("MP2", "D"), ("MN2", "D"))
+    s.port("OUT", "output", 1020, 260, right=True); s.w(("OUT", "P"), ("MP2", "D"), (930, 260))
+    s.w(("R1S", "2"), ("MP2", "D"), (20, 240), (20, 50), (990, 50), (990, 260), (930, 260))
+    s.w(("RF", "2"), ("R1S", "2"), (20, 140), (20, 240))
+
+
 def layout(q, names):
-    return {"Q1": q1x, "Q2": q2p, "Q3": q3, "Q5": q5, "Q6": q6, "Q7": q6}[q]
+    return {"Q1": q1x, "Q2": q2p, "Q3": q3, "Q5": q5, "Q6": q6, "Q7": q6, "Q8": q8}[q]
 
 
 BASELINES = {"amp_sky130": ("sim/dut/amp_cr.sp", folded)}  # drawn here; shown without sizes, which differ per PDK
@@ -298,9 +334,11 @@ LABEL = r'(<text data-object-id="instance-label-i-{}"[^>]*?) x="([^"]*)" y="([^"
 SIZE = '<text data-size-of="{}" x="{:g}" y="{:g}" text-anchor="{}" font-size="11.8" fill="#215CAF" style="font-style:normal;font-weight:600">{}</text>'
 
 
-def finish(ws):
+def finish(ws, only_q=None):
     """Write the size of every device under its name and store the drawing with the hash of its netlist."""
     for p, q, f in records():
+        if only_q and q != only_q:
+            continue
         pins, devs, sha = circuit(f)
         d = Path(ws) / f"{p}-{q}"
         assert (d / "reference.sp").read_text() == reference(p, q, pins, devs), f"{d.name}: drawn for another netlist"
@@ -328,6 +366,8 @@ def finish(ws):
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(svg)
         print(out.relative_to(ROOT))
+    if only_q:
+        return
     for name, (path, _) in BASELINES.items():
         pins, devs, _sha = circuit(ROOT / path)
         d = Path(ws) / f"baseline-{name}"
@@ -356,7 +396,10 @@ def check():
 if __name__ == "__main__":
     if sys.argv[1:] == ["check"]:
         print(f"{check()} record drawings match their netlists")
-    elif len(sys.argv) == 3 and sys.argv[1] in ("actions", "finish"):
-        {"actions": actions, "finish": finish}[sys.argv[1]](sys.argv[2])
+    elif len(sys.argv) in (3, 4) and sys.argv[1] in ("actions", "finish"):
+        if sys.argv[1] == "finish" and len(sys.argv) == 4:
+            finish(sys.argv[2], sys.argv[3])
+        else:
+            {"actions": actions, "finish": finish}[sys.argv[1]](sys.argv[2])
     else:
         sys.exit(__doc__)
