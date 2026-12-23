@@ -1,0 +1,104 @@
+name: Submit a circuit
+description: Submit a 3-PDK circuit (SKY130, IHP SG13G2, GF180MCU) to compete for the Top-3 leaderboard.
+title: "[Submission] Q?: <Author or Model>"
+labels: ["submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit a circuit topology implemented across all three open PDKs (**SKY130**, **IHP SG13G2**, and **GF180MCU**) to compete for the **Top-3 podium (Gold / Silver / Bronze)** on `grand-challenges.chip-arena.com`.
+
+        - **You only need to provide the three `.sp` netlists and a one-line topology description.** Maintainers run the official 3-PDK `ngspice` verification, record admission, and schematic rendering.
+        - Prefer submitting via Git? You can also open a Pull Request under `submissions/<Q>-<slug>/` — see [`CONTRIBUTING.md`](https://github.com/ETH-EECIS/ams-grand-challenges/blob/main/CONTRIBUTING.md) for local verification instructions using the pinned public Docker images in `toolchains.toml`.
+
+  - type: dropdown
+    id: challenge
+    attributes:
+      label: Challenge
+      description: Which runnable challenge is this submission targeting?
+      options:
+        - "Q1 — CT Amplifier (max fu / P)"
+        - "Q1c — Clocked Amplifier (min T_settle · E)"
+        - "Q2 — CT Amplifier (min S_in · P)"
+        - "Q2c — Clocked Amplifier (min v_n,rms^2 · E)"
+        - "Q3 — Comparator (min T_delay · E)"
+        - "Q4 — Comparator (min v_n,rms^2 · E)"
+        - "Q5 — PLL Phase Detector (min t_rms^2 · P)"
+        - "Q6 — VCO (min VCO FoM)"
+        - "Q7 — VCO (min worst-corner 1/f^3 FoM)"
+        - "Q8 — On-chip Oscillator (min worst-corner Δf / T_range)"
+    validations:
+      required: true
+
+  - type: input
+    id: author
+    attributes:
+      label: Author / Model name
+      description: "Must match the `* Author: <name>` header line inside all three SPICE netlists (e.g. `Jane Doe`, `Lab Name`, or `Model Name`)."
+      placeholder: "e.g. Jane Doe / Model Name"
+    validations:
+      required: true
+
+  - type: input
+    id: topology
+    attributes:
+      label: Topology (one-line summary)
+      description: Concise technical description of the circuit architecture shown beside the record on the site.
+      placeholder: "e.g. Current-reuse inverter-input folded cascode with class-AB output stage"
+    validations:
+      required: true
+
+  - type: textarea
+    id: sky130
+    attributes:
+      label: SKY130 netlist (`sky130.sp`)
+      description: "Flat `.subckt DUT VSS ... .ends DUT` with `* Author: <name>` header."
+      render: spice
+      placeholder: |
+        * Challenge Q1: ...
+        * Author: <name>
+        .subckt DUT VSS INP INN OUT IB
+        ...
+        .ends DUT
+    validations:
+      required: true
+
+  - type: textarea
+    id: ihp_sg13g2
+    attributes:
+      label: IHP SG13G2 netlist (`ihp_sg13g2.sp`)
+      description: "Same circuit topology sized for IHP SG13G2, with identical `* Author: <name>` header."
+      render: spice
+    validations:
+      required: true
+
+  - type: textarea
+    id: gf180
+    attributes:
+      label: GF180MCU netlist (`gf180.sp`)
+      description: "Same circuit topology sized for GF180MCU, with identical `* Author: <name>` header."
+      render: spice
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Self-measured ngspice results & notes (optional)
+      description: Optional summary of your local `score.py` results on the three PDKs, design notes, or links to a paper/repo.
+      placeholder: |
+        - SKY130: ...
+        - IHP SG13G2: ...
+        - GF180MCU: ...
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-submission checklist
+      options:
+        - label: All three netlists implement the **same topology** (only sizing differs) and pass `python3 sim/check_submission.py <Q> <folder>`.
+          required: true
+        - label: "Every netlist includes `* Author: <name>`, legal PDK devices only, and layout-round finger widths (≤ 10 µm)."
+          required: true
+        - label: I agree to publish these netlists in this repository under the MIT License.
+          required: true

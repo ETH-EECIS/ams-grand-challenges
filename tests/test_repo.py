@@ -168,12 +168,24 @@ def test_one_topology():
 
     for q in score.BASELINES:
         same(f"{q} baseline", [(ROOT / score.dut_repo_path(q, p)).read_text() for p in pdk.PDK_ORDER])
-    held = [set(record.load_records(p)) for p in pdk.PDK_ORDER]
+    recs_by_pdk = {p: record.load_records(p) for p in pdk.PDK_ORDER}
+    held = [set(recs_by_pdk[p]) for p in pdk.PDK_ORDER]
     assert held[0] == held[1] == held[2], f"a record must hold on all three PDKs: {held}"
     for q in sorted(held[0]):
-        same(f"{q} record", [(ROOT / "sim/records" / p / f"{q}.sp").read_text() for p in pdk.PDK_ORDER])
+        # Every admitted submission (Gold, Silver, Bronze) must appear on all three PDKs with one topology.
+        by_sub: dict[tuple[str, str], dict[str, Path]] = {}
+        for p in pdk.PDK_ORDER:
+            for e in recs_by_pdk[p][q]:
+                dut_rel = e["metrics"].get("dut", f"records/{p}/{q}.sp")
+                dut_path = ROOT / (dut_rel if dut_rel.startswith("sim/") else f"sim/{dut_rel}")
+                assert dut_path.is_file(), f"{p}/{q}: missing netlist {dut_path}"
+                by_sub.setdefault((e["author"], e["topology"]), {})[p] = dut_path
+        for (author, _topology), paths in by_sub.items():
+            assert set(paths) == set(pdk.PDK_ORDER), f"{q} submission by {author} missing PDKs: {set(pdk.PDK_ORDER) - set(paths)}"
+            same(f"{q} record ({author})", [paths[p].read_text() for p in pdk.PDK_ORDER])
 
-    for f in [ROOT / score.dut_repo_path(q, p) for q in score.BASELINES for p in pdk.PDK_ORDER] + list((ROOT / "sim/records").glob("*/*.sp")):
+    record_files = list((ROOT / "sim/records").glob("*/*.sp")) + list((ROOT / "sim/records").glob("*/archive/*.sp"))
+    for f in [ROOT / score.dut_repo_path(q, p) for q in score.BASELINES for p in pdk.PDK_ORDER] + record_files:
         assert not topo.unround_sizes(f.read_text()), f"{f}: {topo.unround_sizes(f.read_text())}"
     assert topo.unround_sizes("XM1 a b c d nfet_03v3 w=9.21u l=0.455u m=1") and topo.unround_sizes("XM1 a b c d sg13_lv_nmos w=90u l=1u ng=2 m=1")
 
@@ -202,6 +214,10 @@ def test_records():
                 assert s["pass"] is True, f"{pdk_name}/{q}: record fails gates: {[g for g in s['gates'] if not g['pass']]}"
                 assert abs(s["score"] - e["score"]) < 1e-12 and s["score"] > best, f"{pdk_name}/{q}: record does not improve"
                 assert e["author"] != "baseline" and e["topology"], f"{pdk_name}/{q}: record needs an author and a topology"
+                dut_rel = e["metrics"].get("dut", f"records/{pdk_name}/{q}.sp")
+                dut_path = ROOT / (dut_rel if dut_rel.startswith("sim/") else f"sim/{dut_rel}")
+                check.check_file(dut_path, q, pdk=pdk_name)
+                assert score.dut_author(dut_path.read_text()) == e["author"], f"{dut_path}: author differs from records.json"
                 best = s["score"]
                 if "zest" in e:
                     z = score.score(q, e["zest"], base[q], pdk_name=pdk_name)
@@ -212,6 +228,72 @@ def test_records():
             assert score.dut_author(path.read_text()) == entries[-1]["author"], f"{path}: author differs from records.json"
             assert f"blob/main/sim/records/{pdk_name}/{q}.sp" in html, f"{pdk_name}/{q}: record not on the site"
     print(f"PASS: {n} records are legal, attributed, pass every gate and improve on the baseline.")
+
+
+def test_submission_workflow():
+    """Verify Top-3 podium admission logic and the offline 3-PDK submission preflight checker."""
+    import shutil
+    import tempfile
+
+    import check_submission
+    import record
+
+    # 1. Top-3 podium admission ordering & rejection rules
+    e1 = {"author": "Model A", "score": 0.50}
+    rank, lst = record.admit_entry([], e1)
+    assert rank == 1 and lst == [e1]
+
+    e2 = {"author": "Model B", "score": 0.30}
+    rank, lst = record.admit_entry(lst, e2)
+    assert rank == 2 and [x["author"] for x in lst] == ["Model B", "Model A"]
+
+    e3 = {"author": "Model C", "score": 0.40}
+    rank, lst = record.admit_entry(lst, e3)
+    assert rank == 2 and [x["author"] for x in lst] == ["Model B", "Model C", "Model A"]
+
+    # Score below 3rd place (0.30) must be rejected once 3 entries exist
+    for bad in ({"author": "Model D", "score": 0.25}, {"author": "Model D", "score": 0.0}, {"author": "Model D", "score": 0.40}):
+        try:
+            record.admit_entry(lst, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"admit_entry unexpectedly accepted {bad}")
+
+    # New #1 Gold enters at end; former #1 becomes #2 Silver
+    e4 = {"author": "Model E", "score": 0.80}
+    rank, lst = record.admit_entry(lst, e4)
+    assert rank == 1 and [x["author"] for x in lst[-3:]] == ["Model C", "Model A", "Model E"]
+
+    # 2. Offline preflight checker against a valid 3-PDK folder and malformed variants
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(td) / "Q4-sample"
+        d.mkdir()
+        for p in pdk.PDK_ORDER:
+            shutil.copyfile(ROOT / "sim/records" / p / "Q4.sp", d / f"{p}.sp")
+        res = check_submission.check_folder("Q4", d)
+        assert res["question"] == "Q4" and res["author"] == "Gemini Neon" and res["new_topology"] is True
+
+        # Topology mismatch on one PDK must fail
+        shutil.copyfile(ROOT / "sim/records/gf180/Q3.sp", d / "gf180.sp")
+        try:
+            check_submission.check_folder("Q4", d)
+        except check_submission.SubmissionError:
+            pass
+        else:
+            raise AssertionError("check_submission accepted mismatched topology across PDKs")
+
+        # Missing * Author: header must fail
+        shutil.copyfile(ROOT / "sim/dut/gf180/comp_sa_q4.sp", d / "gf180.sp")
+        try:
+            check_submission.check_folder("Q4", d)
+        except check_submission.SubmissionError:
+            pass
+        else:
+            raise AssertionError("check_submission accepted baseline author")
+
+    check_submission.check_all_dir(ROOT / "submissions")
+    print("PASS: Top-3 podium admission and offline 3-PDK submission preflight checker verified.")
 
 
 def test_record_drawings():
@@ -265,6 +347,8 @@ def test_site():
     assert "Q1–Q8 by" not in html and 'class="byline"' not in html
     assert "Zhishuai Zhang" in html and "Oscar Toomey" in html and "Taekwang Jang" in html
     assert "@misc{zhang2026ams," in html
+    assert "issues/new?template=submit-circuit.yml" in html
+    assert "blob/main/CONTRIBUTING.md" in html
 
     classic_html = (ROOT / "site/classic/index.html").read_text()
     assert "Q1–Q8" not in classic_html.split("</header>")[0]
@@ -281,6 +365,7 @@ if __name__ == "__main__":
     test_data_dependent_inputs()
     test_one_topology()
     test_records()
+    test_submission_workflow()
     test_record_drawings()
     test_site()
     print("ALL CHECKS PASSED.")

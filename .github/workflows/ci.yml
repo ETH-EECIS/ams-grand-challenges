@@ -1,0 +1,31 @@
+name: CI & Submission Preflight
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install offline test dependency
+        run: pip install --no-cache-dir numpy
+
+      - name: Run repository integrity tests
+        run: python3 -W error tests/test_repo.py
+
+      - name: Run offline 3-PDK submission preflight
+        run: python3 sim/check_submission.py --all-dir submissions

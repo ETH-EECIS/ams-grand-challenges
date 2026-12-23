@@ -14,6 +14,8 @@ from pathlib import Path
 
 GITHUB = "https://github.com/ETH-EECIS/ams-grand-challenges"
 GITHUB_BLOB = f"{GITHUB}/blob/main"
+SUBMIT_ISSUE = f"{GITHUB}/issues/new?template=submit-circuit.yml"
+SUBMIT_GUIDE = f"{GITHUB_BLOB}/CONTRIBUTING.md"
 FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital@0;1&display=swap"
 GH_PATH = "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
 
@@ -133,6 +135,11 @@ code{font-family:var(--code);font-size:.84em;background:var(--surface-2);border:
 .seg [aria-current="page"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.1),0 0 0 1px rgba(15,23,42,.04)}
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:2.15rem;height:2.15rem;border-radius:8px;border:1px solid transparent;color:var(--ink-2);flex-shrink:0;transition:background .14s,color .14s,border-color .14s}
 .icon-btn:hover{background:var(--surface-2);border-color:var(--line);color:var(--ink)}
+.btn-submit{display:inline-flex;align-items:center;gap:.35rem;padding:.42rem .82rem;border-radius:8px;background:var(--accent);color:#fff;font:600 .82rem/1 var(--sans);text-decoration:none;white-space:nowrap;flex-shrink:0;transition:background .14s,box-shadow .14s}
+.btn-submit:hover{background:var(--deep);box-shadow:0 2px 8px rgba(33,92,175,.22)}
+.btn-ghost{display:inline-flex;align-items:center;gap:.32rem;padding:.4rem .74rem;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink-2);font:600 .82rem/1 var(--sans);text-decoration:none;white-space:nowrap;flex-shrink:0;transition:border-color .14s,color .14s,background .14s}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);background:var(--tint)}
+.sec-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;flex-shrink:0}
 
 /* hero */
 .hero{padding:2rem 0 1.25rem}
@@ -149,7 +156,7 @@ h1{margin:0;font:800 clamp(2rem,3.6vw,2.9rem)/1.06 var(--sans);letter-spacing:-.
 
 /* sections */
 section.blk{padding:1.85rem 0 0}
-.sec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.3rem 1.2rem;margin:0 0 .75rem}
+.sec-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.45rem 1.2rem;margin:0 0 .75rem}
 .sec-h-l{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .9rem}
 .sec-h h2{margin:0;font:700 1.32rem/1.2 var(--sans);letter-spacing:-.025em;color:var(--ink)}
 .sec-h p{margin:0;color:var(--ink-2);font-size:.9rem}
@@ -222,6 +229,8 @@ table{border-collapse:collapse;width:100%}
 .step em{display:inline-flex;align-items:center;justify-content:center;width:1.85rem;height:1.85rem;border-radius:7px;background:var(--tint);border:1px solid var(--tint-line);color:var(--accent);font:700 .84rem/1 var(--sans);font-style:normal;grid-row:span 2}
 .step h3{margin:0;font:700 .95rem/1.3 var(--sans);letter-spacing:-.01em;color:var(--ink)}
 .step p{margin:0;color:var(--ink-2);font-size:.875rem;line-height:1.5}
+.step p a{color:var(--accent);font-weight:500;text-decoration:none}
+.step p a:hover{text-decoration:underline;text-underline-offset:2px}
 .sp-ex{margin:1rem 0 0;padding:.75rem .95rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;font:400 .78rem/1.52 var(--code);color:var(--ink);overflow-x:auto}
 .sp-ex .cm{color:var(--ink-3)}
 
@@ -845,6 +854,7 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
   <a class="brand" href="#top">{LOGO}<span>AMS Grand Challenges</span></a>
   <nav><a href="#questions">Leaderboard</a><a href="#agreement">How it works</a><a href="#details">Details</a><a href="#open">Open questions</a><a href="#methods">Methods</a><a href="#citation">Citation</a></nav>
   <span class="grow"></span>
+  <a class="btn-submit" href="{SUBMIT_ISSUE}" target="_blank" rel="noopener">Submit circuit</a>
   {version_switch("modern", "./", "classic/")}
   <a class="icon-btn" href="{GITHUB}" target="_blank" rel="noopener" aria-label="ETH-EECIS/ams-grand-challenges on GitHub" title="ETH-EECIS/ams-grand-challenges on GitHub"><svg viewBox="0 0 16 16" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="{GH_PATH}"/></svg></a>
 </div></header>
@@ -865,6 +875,10 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
 <section class="blk" id="questions"><div class="wrap">
   <div class="sec-h">
     <div class="sec-h-l"><h2>Runnable challenges</h2><p>Top-3 ranking per PDK on ngspice. Baseline competes in the ranking until knocked out of top 3; every name links to its SPICE netlist.</p></div>
+    <div class="sec-actions">
+      <a class="btn-ghost" href="{SUBMIT_GUIDE}" target="_blank" rel="noopener">Submission guide</a>
+      <a class="btn-submit" href="{SUBMIT_ISSUE}" target="_blank" rel="noopener">Submit circuit</a>
+    </div>
   </div>
   <div class="key">
     <span class="key-item"><span class="key-ranks">{_trophy(1, "Gold")}{_trophy(2, "Silver")}{_trophy(3, "Bronze")}</span><span>Gold / Silver / Bronze podium — Baseline enters the ranking and drops out once 3+ designs beat it</span></span>
@@ -881,7 +895,7 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
     <div class="step"><em>1</em><h3>The testbench is fixed</h3><p>Sources, loads, clocks and measurements are frozen. Your circuit plugs in as one <code>.subckt DUT</code> black box, built from legal open-PDK devices only.</p></div>
     <div class="step"><em>2</em><h3>One topology, three PDKs</h3><p>The same circuit must work on SKY130, IHP SG13G2 and GF180MCU. Only the sizing may change.</p></div>
     <div class="step"><em>3</em><h3>Push the physical figure of merit directly</h3><p>Circuits that pass every PVT, mismatch Monte Carlo and functional gate compete directly on the physical metric itself, evaluated in <code>ngspice</code>.</p></div>
-    <div class="step"><em>4</em><h3>Every netlist records who built it</h3><p>Every verified circuit in the repository carries its author name (<code>baseline</code> for the initial reference designs, or the AI agent / human designer setting a new record) and links to its netlist.</p></div>
+    <div class="step"><em>4</em><h3>Open submissions &amp; transparent attribution</h3><p>Anyone can submit three <code>.sp</code> netlists via the <a href="{SUBMIT_ISSUE}" target="_blank" rel="noopener">GitHub submission form</a> or a Pull Request (<a href="{SUBMIT_GUIDE}" target="_blank" rel="noopener">submission guide</a>). Every admitted design carries its <code>* Author:</code> name and links directly to its netlist.</p></div>
   </div>
   <pre class="sp-ex">* Challenge Q1 / Q2: folded-cascode OTA
 * Author: baseline   <span class="cm">; or AI agent / human designer name</span>
@@ -919,7 +933,7 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
 </div></section>
 </main>
 
-<footer><div class="wrap"><span>AMS Grand Challenges · ETH Zurich · MIT License</span><span><a href="{GITHUB}" target="_blank" rel="noopener">GitHub</a> · <a href="classic/">Classic version</a></span></div></footer>
+<footer><div class="wrap"><span>AMS Grand Challenges · ETH Zurich · MIT License</span><span><a href="{SUBMIT_ISSUE}" target="_blank" rel="noopener">Submit circuit</a> · <a href="{SUBMIT_GUIDE}" target="_blank" rel="noopener">Contributing</a> · <a href="{GITHUB}" target="_blank" rel="noopener">GitHub</a> · <a href="classic/">Classic version</a></span></div></footer>
 <dialog class="lb"><header><b></b><button type="button" aria-label="Close">×</button></header><img alt=""></dialog>
 {SCRIPT}
 </body>

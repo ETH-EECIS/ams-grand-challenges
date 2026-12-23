@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Submission Guide (CONTRIBUTING.md)
+    url: https://github.com/ETH-EECIS/ams-grand-challenges/blob/main/CONTRIBUTING.md
+    about: Step-by-step rules, offline preflight check, and pinned ngspice Docker verification commands.
+  - name: Live Leaderboard
+    url: https://grand-challenges.chip-arena.com/
+    about: View current Gold / Silver / Bronze rankings, schematics, and measurements across all 3 PDKs.
