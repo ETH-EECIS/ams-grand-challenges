@@ -328,19 +328,20 @@ def test_site():
     assert html.count('<div class="podium ') == 30, "overview must render a 3-PDK podium cell for all 10 challenges"
     gold_recs = re.findall(r'<div class="pr r1 is-rec">.*?<a class="who"[^>]+>[^<]+</a>.*?</div>', html)
     assert len(gold_recs) == n_rec, f"expected {n_rec} 1st-place record rows in overview, got {len(gold_recs)}"
+    # a place is listed once somebody holds it: the baseline or a record
+    held = [min(3, len(record.load_records(p).get(q, [])) + 1) for p in pdk.PDK_ORDER for q in score.BASELINES]
     assert (
-        html.count('<div class="pr r1 ') == 30
-        and html.count('<div class="pr r2 ') == 30
-        and html.count('<div class="pr r3 ') == 30
+        all(html.count(f'<div class="pr r{k} ') == sum(n >= k for n in held) for k in (1, 2, 3))
         and '<div class="pr rb">' not in html
         and '<span class="dec">' in html
         and '<svg class="cup"' in html
-    ), "every overview cell must stack Gold (1), Silver (2), and Bronze (3) trophies with decimal-aligned numbers"
+    ), "every overview cell must stack its held Gold (1), Silver (2) and Bronze (3) places with decimal-aligned numbers"
     base_in_top3 = sum(len(record.load_records(p).get(q, [])) < 3 for p in pdk.PDK_ORDER for q in score.BASELINES)
     assert html.count(' is-base">') == base_in_top3, "Baseline must appear in top 3 iff fewer than 3 records beat it"
     for green in ("#0c9f6e", "#10b981", "#0b3b2e", "#e6f6ef", "#0D6E52"):
         assert green.lower() not in (html + (ROOT / "site/favicon.svg").read_text()).lower(), f"old green {green} on the page"
     assert "data-set-sim=" not in html and "Two simulators, one answer" in html
+    assert "invert(" not in html and "background:#000" not in html, "schematics are black lines on white, never on a dark ground"
     assert "Every 10× is +1" not in html and "The baseline scores 0" not in html and "scale-track" not in html
     assert "Design challenges" not in html and "floating-inverter-amplifier" not in html.lower()
     assert "data-count" not in html and "@keyframes drift" not in html and ".rv{" not in html

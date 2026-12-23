@@ -16,21 +16,38 @@ GITHUB = "https://github.com/ETH-EECIS/ams-grand-challenges"
 GITHUB_BLOB = f"{GITHUB}/blob/main"
 SUBMIT_ISSUE = f"{GITHUB}/issues/new?template=submit-circuit.yml"
 SUBMIT_GUIDE = f"{GITHUB_BLOB}/CONTRIBUTING.md"
-FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital@0;1&display=swap"
+FONTS = "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital@0;1&display=swap"
 GH_PATH = "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
 
 # ETH Zurich corporate colours
 ETH_BLUE, ETH_BRONZE, ETH_RED, ETH_GREY = "#215CAF", "#8E6713", "#B7352D", "#6F6F6F"
 
-# bench family -> (label, accent colour)
-FAMILY = {
-    "amp": ("CT amplifier", ETH_BLUE),
-    "amp_clk": ("Clocked amplifier", ETH_BLUE),
-    "comp": ("Comparator", ETH_BLUE),
-    "pd": ("Phase detector", ETH_BLUE),
-    "vco": ("VCO", ETH_BLUE),
-    "osc": ("Oscillator", ETH_BLUE),
+# Plain name of each challenge: the circuit and what is pushed
+NAME = {
+    "Q1": "Amplifier speed",
+    "Q1c": "Clocked amplifier speed",
+    "Q2": "Amplifier noise",
+    "Q2c": "Clocked amplifier noise",
+    "Q3": "Comparator speed",
+    "Q4": "Comparator noise",
+    "Q5": "Phase detector jitter",
+    "Q6": "VCO phase noise",
+    "Q7": "VCO flicker noise",
+    "Q8": "Oscillator temperature drift",
 }
+# Measurements that only repeat a factor of the figure of merit shown above them
+REPEATED = {
+    "Q1": (0, 2),
+    "Q1c": (0, 1),
+    "Q2": (1,),
+    "Q2c": (1,),
+    "Q3": (0, 1),
+    "Q4": (1,),
+    "Q5": (1,),
+    "Q6": (2,),
+    "Q8": (0,),
+}
+HERO = ("sky130", "Q2")  # record drawn at the top of the page
 PDK_COLOR = {"sky130": ETH_BLUE, "ihp_sg13g2": ETH_RED, "gf180": ETH_GREY}
 
 # Model-family brand colours (readable on #ffffff pure white background)
@@ -90,325 +107,317 @@ a.who:hover,a.base:hover{text-decoration:underline;text-underline-offset:2px}
 """
 
 CSS = """:root{
-  --bg:#ffffff;
-  --surface:#f8fafc;
-  --surface-2:#f1f5f9;
-  --line:#e2e8f0;
-  --line-2:#cbd5e1;
-  --ink:#0f172a;
-  --ink-2:#475569;
-  --ink-3:#64748b;
-  --ink-4:#94a3b8;
+  color-scheme:light;
+  --ink:#0b0d10;
+  --ink-2:#434a54;
+  --ink-3:#69717c;
+  --line:#dfe2e6;
+  --wash:#f5f6f7;
   --accent:#215CAF;
   --deep:#08407E;
-  --tint:#eef4fc;
-  --tint-line:#c5d8f3;
-  --gold:#c88a00;
-  --silver:#768396;
+  --gold:#b98500;
+  --silver:#7b8592;
   --bronze:#a85d2c;
-  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --sans:"Barlow","DIN Next","DIN Alternate",Arial,sans-serif;
   --math:"STIX Two Text","Times New Roman",serif;
   --code:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow-x:hidden}
-a{color:inherit}
-.wrap{max-width:100rem;margin:0 auto;padding:0 1.75rem}
-.m{font-family:var(--math);font-size:1.06em;white-space:nowrap}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.5 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums lining-nums;word-spacing:.05em;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:82rem;margin:0 auto;padding:0 2rem}
+.m{font-family:var(--math);white-space:nowrap;padding-left:.14em}
 .m i,i{font-family:var(--math);font-style:italic}
 sub,sup{font-size:.7em;line-height:0}
-code{font-family:var(--code);font-size:.84em;background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:.04em .32em;color:var(--ink)}
+code{font-family:var(--code);font-size:.84em}
+h1,h2,h3,p{margin:0}
+h2{font-size:1.9rem;line-height:1.1;font-weight:700;letter-spacing:-.01em}
+h3{font-size:1.13rem;line-height:1.3;font-weight:600}
+table{border-collapse:collapse;width:100%}
+th{font-weight:500;text-align:left}
+.link{color:var(--accent);font-weight:500}
 
-/* sticky top bar */
-.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.6) blur(12px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:.5rem .8rem;height:3.6rem}
-.brand{display:flex;align-items:center;gap:.55rem;font-weight:700;font-size:.95rem;letter-spacing:-.015em;text-decoration:none;white-space:nowrap;color:var(--ink)}
-.brand svg{display:block;flex-shrink:0}
-.top nav{display:flex;gap:.12rem;margin-left:.5rem}
-.top nav a{padding:.34rem .62rem;border-radius:7px;text-decoration:none;color:var(--ink-2);font-weight:500;font-size:.86rem;white-space:nowrap;transition:background .14s,color .14s}
-.top nav a:hover{background:var(--surface-2);color:var(--ink)}
-.grow{flex:1}
-.seg{display:inline-flex;padding:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;gap:2px}
-.seg a{display:inline-block;color:var(--ink-2);font:600 .78rem/1 var(--sans);padding:.38rem .7rem;border-radius:6px;text-decoration:none;white-space:nowrap;transition:background .14s,color .14s,box-shadow .14s}
-.seg a:hover{color:var(--ink)}
-.seg [aria-current="page"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.1),0 0 0 1px rgba(15,23,42,.04)}
-.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:2.15rem;height:2.15rem;border-radius:8px;border:1px solid transparent;color:var(--ink-2);flex-shrink:0;transition:background .14s,color .14s,border-color .14s}
-.icon-btn:hover{background:var(--surface-2);border-color:var(--line);color:var(--ink)}
-.btn-submit{display:inline-flex;align-items:center;gap:.35rem;padding:.42rem .82rem;border-radius:8px;background:var(--accent);color:#fff;font:600 .82rem/1 var(--sans);text-decoration:none;white-space:nowrap;flex-shrink:0;transition:background .14s,box-shadow .14s}
-.btn-submit:hover{background:var(--deep);box-shadow:0 2px 8px rgba(33,92,175,.22)}
-.btn-ghost{display:inline-flex;align-items:center;gap:.32rem;padding:.4rem .74rem;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink-2);font:600 .82rem/1 var(--sans);text-decoration:none;white-space:nowrap;flex-shrink:0;transition:border-color .14s,color .14s,background .14s}
-.btn-ghost:hover{border-color:var(--accent);color:var(--accent);background:var(--tint)}
-.sec-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;flex-shrink:0}
+/* header */
+.top .wrap{display:flex;align-items:center;gap:1.8rem;height:4rem}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:700;white-space:nowrap}
+.brand:hover{text-decoration:none}
+.brand svg{display:block;flex:none}
+.top nav{display:flex;gap:1.5rem;margin-left:auto}
+.top nav a{color:var(--ink-2);font-weight:500;white-space:nowrap}
+.top nav a:hover{color:var(--ink)}
+.gh{display:inline-flex;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 1.15rem;background:var(--accent);color:#fff;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--deep);text-decoration:none}
 
-/* hero */
-.hero{padding:2rem 0 1.25rem}
-.kicker{font:700 .74rem/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin:0 0 .6rem}
-h1{margin:0;font:800 clamp(2rem,3.6vw,2.9rem)/1.06 var(--sans);letter-spacing:-.032em;color:var(--ink)}
-.lede{margin:.7rem 0 0;max-width:46rem;font-size:1.02rem;line-height:1.55;color:var(--ink-2)}
+/* opening: the black box opened; schematics are always black lines on white */
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:3rem;align-items:center;padding-top:1rem;padding-bottom:3.5rem}
+h1{font-size:clamp(2.5rem,4.6vw,3.9rem);line-height:1;font-weight:700;letter-spacing:-.02em}
+.lede{margin-top:1.25rem;font-size:1.25rem;line-height:1.45;color:var(--ink-2);max-width:30em}
 .lede strong{color:var(--ink);font-weight:600}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:1.35rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
-.stat{padding:.85rem 1.2rem;border-left:1px solid var(--line)}
-.stat:first-child{border-left:0}
-.stat b{display:block;font:700 1.45rem/1.15 var(--sans);letter-spacing:-.025em;color:var(--ink)}
-.stat>span{display:block;margin-top:.18rem;font-size:.84rem;color:var(--ink-3)}
-.stat .hl{color:var(--accent)}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;margin-top:1.75rem}
+.box{display:block;background:#fff;border:2px solid var(--ink);padding:1.5rem 1.75rem 1.1rem}
+.box:hover{text-decoration:none}
+.box img{display:block;width:100%;height:auto;max-height:21rem;object-fit:contain}
+.box p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.1rem 1.5rem;margin-top:1rem;color:var(--ink-2);font-size:1rem}
+.box b{color:var(--brand,var(--ink));font-weight:600}
 
 /* sections */
-section.blk{padding:1.85rem 0 0}
-.sec-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.45rem 1.2rem;margin:0 0 .75rem}
-.sec-h-l{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .9rem}
-.sec-h h2{margin:0;font:700 1.32rem/1.2 var(--sans);letter-spacing:-.025em;color:var(--ink)}
-.sec-h p{margin:0;color:var(--ink-2);font-size:.9rem}
-.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:1.15rem 1.3rem}
+.blk{padding-bottom:4.5rem}
+.blk>.wrap>.hd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.75rem 2rem;border-top:3px solid var(--ink);padding-top:1.1rem;margin-bottom:1.25rem}
+.hd p{color:var(--ink-2);margin-top:.4rem;max-width:48em}
+.score{font-weight:500;color:var(--ink-2);white-space:nowrap}
+.score b{font-size:1.9rem;line-height:1;font-weight:700;color:var(--ink);margin-right:.5rem}
+.side{display:grid;grid-template-columns:17rem minmax(0,1fr);gap:1.5rem 3rem;border-top:3px solid var(--ink);padding-top:1.1rem}
 
-/* trophy rank marks — unified 14px scale matching numbers & names */
-.rk{display:inline-flex;align-items:center;gap:.24rem;font:700 .875rem/1 var(--sans);white-space:nowrap;user-select:none;flex-shrink:0}
-.rk .cup{display:block;width:15px;height:15px;flex-shrink:0}
+/* PDK choice, needed only where one PDK fits the screen */
+.pick{display:none;gap:0;margin-bottom:1rem;border:1px solid var(--ink)}
+.pick button{flex:1;min-height:2.75rem;padding:0 .4rem;border:0;border-left:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:600 1rem/1.1 var(--sans);cursor:pointer}
+.pick button:first-child{border-left:0}
+.pick button[aria-pressed=true]{background:var(--ink);color:#fff}
+
+/* leaderboard */
+.ov th small,.meas th small{display:block;font-size:.94rem;font-weight:400;color:var(--ink-3)}
+.ov thead th{padding:.35rem 0 .7rem 2.25rem;font-size:1.13rem;font-weight:600;line-height:1.3;vertical-align:bottom;border-bottom:1px solid var(--ink)}
+.ov thead th:first-child{padding-left:0}
+.ov tbody td{padding:.8rem 0 .8rem 2.25rem;border-bottom:1px solid var(--line);vertical-align:top}
+.ov tbody tr{cursor:pointer}
+.ov tbody tr:hover{background:var(--wash)}
+.ov td.col-ch{width:25%;padding-left:0}
+.ch{display:grid;grid-template-columns:3.1rem minmax(0,1fr)}
+.ch b{font-weight:600;color:var(--accent)}
+.ch a{font-weight:600}
+.goal{grid-column:2;color:var(--ink-3);white-space:nowrap}
+.goal span:last-child{margin-left:.45em}
+.pr{display:grid;grid-template-columns:2.4rem 5.6rem minmax(0,1fr);column-gap:.75rem;align-items:baseline;white-space:nowrap}
+.rk{display:inline-flex;align-items:baseline;gap:.3rem;font-weight:600}
+.rk .cup{display:block;width:1rem;height:1rem;flex:none;transform:translateY(.14em)}
 .rk-1{color:var(--gold)}
 .rk-2{color:var(--silver)}
 .rk-3{color:var(--bronze)}
-.pr.empty .rk{opacity:.26}
-
-/* legend bar above leaderboard */
-.key{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1.2rem;margin:0 0 .75rem;padding:.52rem .95rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:.84rem;color:var(--ink-2)}
-.key-item{display:inline-flex;align-items:center;gap:.5rem}
-.key-ranks{display:inline-flex;align-items:center;gap:.65rem}
-
-/* overview leaderboard table */
-.ov{background:#fff;border:1px solid var(--line);border-radius:10px;overflow-x:auto}
-table{border-collapse:collapse;width:100%}
-.ov table{min-width:66rem;table-layout:auto}
-.ov thead th{background:var(--surface);border-bottom:1px solid var(--line-2);padding:.7rem 1rem;text-align:left;font-size:.78rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap;vertical-align:bottom}
-.ov thead th.pdk-col{border-left:1px solid var(--line);text-transform:none;letter-spacing:0;padding:.65rem 1.05rem}
-.pdk-th{display:flex;align-items:center;gap:.45rem;font:700 .9rem/1.2 var(--sans);color:var(--ink)}
-.pdk-th i{width:.52rem;height:.52rem;border-radius:50%;background:var(--p);flex-shrink:0}
-.pdk-sub{display:block;margin-top:.14rem;padding-left:.97rem;font:500 .78rem/1.2 var(--sans);color:var(--ink-3)}
-.ov tbody td{border-top:1px solid var(--line);padding:.7rem 1rem;vertical-align:middle}
-.ov tbody tr:first-child td{border-top:0}
-.ov tbody tr[data-href]{cursor:pointer;transition:background .12s}
-.ov tbody tr[data-href]:hover{background:#f8fafd}
-
-/* merged challenge + single-line objective/unit column so 3 PDK columns stay spacious */
-.ov td.col-ch{width:17.5rem;white-space:nowrap;padding:.7rem 1rem}
-.ch-top{display:flex;align-items:center;gap:.55rem}
-.qid{display:inline-flex;align-items:center;justify-content:center;min-width:2.55rem;height:1.62rem;padding:0 .46rem;border-radius:6px;background:var(--tint);border:1px solid var(--tint-line);color:var(--accent);font:700 .875rem/1 var(--sans);letter-spacing:-.01em;text-decoration:none;flex-shrink:0}
-.ch-name{font:600 .9rem/1.25 var(--sans);color:var(--ink)}
-.ch-goal{margin-top:.34rem;font:400 .84rem/1.3 var(--sans);color:var(--ink-2);white-space:nowrap}
-.ch-unit{color:var(--ink-3);margin-left:.32rem;font-weight:500}
-
-/* podium cell — 3 spacious rows (1st, 2nd, 3rd), unified 14px font, decimal-aligned values, full model names */
-.ov td.col-pdk{border-left:1px solid #eef2f6;padding:.65rem 1.05rem;min-width:19.5rem;vertical-align:middle}
-.podium{display:flex;flex-direction:column;gap:.34rem}
-.pr{display:grid;grid-template-columns:2.1rem 4.85rem minmax(0,1fr);align-items:center;column-gap:.65rem;font-size:.875rem;line-height:1.3}
-.pv{display:flex;align-items:baseline;font-variant-numeric:tabular-nums;white-space:nowrap}
-.dec{display:inline-grid;grid-template-columns:2.75em 2.1em;font-variant-numeric:tabular-nums}
+.dec{display:inline-grid;grid-template-columns:2.7em 2.1em}
 .di{text-align:right}
-.df{text-align:left}
-.pv small{font-size:.76rem;font-weight:500;color:var(--ink-3);margin-left:.22rem}
-.ph{min-width:0;white-space:nowrap;color:var(--ink-2)}
-.ph a{text-decoration:none}
-.ph a:hover{text-decoration:underline;text-underline-offset:2px}
-.ph a.who{font-weight:600;color:var(--brand,var(--ink))}
-.ph a.base{font-weight:500;color:var(--ink-3)}
+.pr{color:var(--ink-3)}
+.pr.r1{color:var(--ink)}
+.pr.r1 .pv{font-weight:700}
+.pr small{margin-left:.25rem;font-size:.9em}
+a.who{font-weight:600;color:var(--brand,var(--ink))}
+a.base{color:var(--ink-3);font-weight:500}
 
-/* unified 14px size — crisp dark numbers let each model's brand colour stand out cleanly */
-.pr.r1.is-rec .pv{font-weight:700;color:var(--ink)}
-.pr.r2.is-rec .pv,.pr.r3.is-rec .pv{font-weight:600;color:var(--ink-2)}
-.pr.r1.is-base .pv{font-weight:700;color:var(--ink)}
-.pr.r1.is-base .ph a.base{font-weight:600;color:var(--ink-2)}
-.pr.r2.is-base .pv,.pr.r3.is-base .pv{font-weight:500;color:var(--ink-3)}
-.pr.empty .pv{font-weight:400;color:#cbd5e1}
+/* one challenge at a time */
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));background:#fff;border-bottom:1px solid var(--ink);margin-bottom:2rem}
+.tabs a{display:block;padding:.7rem .5rem .65rem 0;border-bottom:4px solid transparent;color:var(--ink-3);font-size:.94rem;line-height:1.2}
+.tabs a b{display:block;font-size:1.13rem;font-weight:600;color:var(--ink)}
+.tabs a:hover{text-decoration:none;color:var(--ink)}
+.tabs a[aria-current=true]{border-color:var(--accent);color:var(--ink)}
+.tabs a[aria-current=true] b{color:var(--accent)}
+.q{scroll-margin-top:6rem;margin-bottom:4rem}
+.js .q{display:none;margin-bottom:0}
+.js .q.on{display:block}
+.q-t{font-size:1.5rem;line-height:1.25;font-weight:600}
+.q-t+p{color:var(--ink-3);margin-top:.25rem}
 
-/* how it works & simulator agreement */
-.duo{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:1.1rem;align-items:stretch}
-.duo>div{display:flex;flex-direction:column}
-.duo .panel{flex:1}
-.how{display:grid;gap:.9rem}
-.step{display:grid;grid-template-columns:1.85rem minmax(0,1fr);gap:.12rem .75rem}
-.step em{display:inline-flex;align-items:center;justify-content:center;width:1.85rem;height:1.85rem;border-radius:7px;background:var(--tint);border:1px solid var(--tint-line);color:var(--accent);font:700 .84rem/1 var(--sans);font-style:normal;grid-row:span 2}
-.step h3{margin:0;font:700 .95rem/1.3 var(--sans);letter-spacing:-.01em;color:var(--ink)}
-.step p{margin:0;color:var(--ink-2);font-size:.875rem;line-height:1.5}
-.step p a{color:var(--accent);font-weight:500;text-decoration:none}
-.step p a:hover{text-decoration:underline;text-underline-offset:2px}
-.sp-ex{margin:1rem 0 0;padding:.75rem .95rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;font:400 .78rem/1.52 var(--code);color:var(--ink);overflow-x:auto}
-.sp-ex .cm{color:var(--ink-3)}
+/* drawing with its switch */
+.fig{margin:1.5rem 0 2.5rem}
+.fig>input{position:absolute;opacity:0;pointer-events:none}
+.sw{display:flex;flex-wrap:wrap;gap:.25rem 1.75rem}
+.sw span{color:var(--ink-3)}
+.sw label{padding:.45rem 0;border-bottom:3px solid transparent;color:var(--ink-2);font-weight:500;cursor:pointer}
+.sw label:hover{color:var(--ink)}
+.sw .gap{margin-left:auto}
+.view{display:none;background:#fff;border:1px solid var(--line)}
+.view a.pane{display:flex;align-items:center;justify-content:center;height:var(--s);padding:1.5rem;cursor:zoom-in}
+.view img{display:block;width:min(100%,calc(var(--w)*1.05));height:100%;object-fit:contain}
+.cap{display:flex;flex-wrap:wrap;gap:.1rem .8rem;padding:0 1.5rem 1.2rem;color:var(--ink-2)}
+.cap small{flex-basis:100%;font-size:.94rem;color:var(--ink-3)}
+@@RADIO@@
 
-/* agreement dot plot (methodology cross-check) */
-.agree-big{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .65rem;margin:0 0 .7rem;padding-bottom:.6rem;border-bottom:1px solid var(--line)}
-.agree-big b{font:800 1.45rem/1 var(--sans);letter-spacing:-.03em;color:var(--accent)}
-.agree-big span{font-size:.875rem;color:var(--ink-2)}
-.agree-row{display:grid;grid-template-columns:10.5rem minmax(0,1fr);align-items:center;gap:0 1rem;height:1.65rem}
-.agree-row>span{font-size:.85rem;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.agree-row>span b{color:var(--ink);font-weight:700;margin-right:.45rem}
-.track{position:relative;height:100%;border-bottom:1px dashed var(--line)}
-.track .band{position:absolute;top:0;bottom:-1px;background:rgba(33,92,175,.05)}
-.track .zero{position:absolute;top:0;bottom:-1px;width:1.5px;background:var(--line-2)}
-.track .pt{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent);opacity:.94;transition:transform .15s}
-.track .pt:hover{transform:scale(1.55);z-index:2}
-.axis{height:1.65rem}
+/* measurements: record beside baseline on every PDK */
+.scroll{overflow-x:auto}
+.meas th,.meas td{padding:.42rem 0 .42rem 1rem;border-bottom:1px solid var(--line);vertical-align:baseline}
+.meas td{text-align:right;color:var(--ink-3);width:12%}
+.meas td.rec{color:var(--ink);font-weight:600;padding-left:2rem}
+.meas tbody th{padding-left:1.6rem;position:relative;line-height:1.35}
+.meas tbody th small{display:inline;margin-left:.6rem}
+.op{position:absolute;left:0;color:var(--ink-3);font-family:var(--math)}
+.meas thead th{border-bottom:0;text-align:right;white-space:nowrap}
+.meas thead tr:first-child th{padding:0 0 .5rem 2rem}
+.meas thead div{text-align:left;font-size:1.13rem;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:.4rem}
+.meas thead div small{display:inline;margin-left:.6rem}
+.meas thead tr:last-child th{border-bottom:1px solid var(--ink);padding-bottom:.6rem}
+.meas thead .rk{margin-right:.4rem}
+.meas tr.tot th,.meas tr.tot td{border-bottom:1px solid var(--ink);padding-top:.6rem;padding-bottom:.7rem;font-size:1.13rem;font-weight:600}
+.meas tr.tot td.rec{font-weight:700}
+.meas tr.must th,.meas tr.must td{text-align:left;color:var(--ink-2);border-bottom:0;padding-top:.8rem}
+.meas tr.must td{padding-left:2rem;font-size:1rem}
+
+/* rules and methods */
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem 2.5rem}
+.four p{color:var(--ink-2);margin-top:.35rem}
+.four a{color:var(--accent);font-weight:500}
+.try{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 2.5rem;margin-top:2rem}
+.try p{font-weight:600;margin-bottom:.5rem}
+pre{margin:0;padding:1rem 1.2rem;background:var(--wash);font:400 .87rem/1.6 var(--code);overflow-x:auto}
+pre .cm{color:var(--ink-3)}
+.method{padding-bottom:1.5rem}
+.method p{margin-top:.35rem;color:var(--ink-2);max-width:46em}
+.method strong{font-weight:600;color:var(--ink)}
+
+/* agreement of the two simulators */
+.agree{margin-top:1rem}
+.agree>p{margin:.35rem 0 1.25rem;color:var(--ink-2);max-width:46em}
+.agree-row{display:grid;grid-template-columns:16rem minmax(0,1fr);align-items:center;height:1.9rem}
+.agree-row b{display:inline-block;width:3.1rem;font-weight:600}
+.track{position:relative;height:100%;border-bottom:1px solid var(--line)}
+.track .band{position:absolute;inset-block:0 -1px;background:var(--wash)}
+.track .zero{position:absolute;inset-block:0 -1px;width:1px;background:var(--ink-3)}
+.track .pt{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--c);border:2px solid #fff}
 .axis .track{border:0}
-.axis .tk{position:absolute;top:.35rem;transform:translateX(-50%);font-size:.75rem;color:var(--ink-3)}
-.agree-foot{display:flex;flex-wrap:wrap;gap:.45rem 1.2rem;justify-content:space-between;margin-top:.7rem;padding-top:.55rem;border-top:1px solid var(--line);font-size:.8rem;color:var(--ink-3)}
-.legend{display:inline-flex;flex-wrap:wrap;gap:.9rem;font-size:.82rem;color:var(--ink-2);font-weight:500}
-.dot{display:inline-block;width:.48rem;height:.48rem;border-radius:50%;margin-right:.38rem;vertical-align:.06em;background:var(--accent)}
+.axis .tk{position:absolute;top:.35rem;transform:translateX(-50%);font-size:.94rem;color:var(--ink-3)}
+.legend{display:flex;flex-wrap:wrap;gap:.2rem 1.5rem;margin-top:1rem;color:var(--ink-2)}
+.dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.45rem}
 
-/* detail cards */
-.q{scroll-margin-top:4.6rem;background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:1rem;overflow:hidden}
-.q-head{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .8rem;padding:.85rem 1.25rem;background:var(--surface);border-bottom:1px solid var(--line)}
-.q-head h3{margin:0;font:700 1.08rem/1.28 var(--sans);letter-spacing:-.02em;color:var(--ink)}
-.q-head p{margin:.14rem 0 0;flex-basis:100%;color:var(--ink-2);font-size:.875rem}
-.q-head p b{color:var(--ink);font-weight:600;margin-right:.4rem}
-.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-left:auto}
-.chip{font:500 .75rem/1 var(--code);padding:.34rem .55rem;border-radius:6px;background:#fff;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
-.q-body{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:1.25rem;padding:1.1rem 1.25rem 1.25rem}
+/* open questions, citation, footer */
+.oq{display:grid;grid-template-columns:3.1rem minmax(0,1fr);padding:.9rem 0;border-bottom:1px solid var(--line)}
+.oq:first-child{padding-top:0}
+.oq b{font-weight:600;color:var(--ink-3)}
+.oq p{color:var(--ink-2);margin-top:.15rem;max-width:46em}
+.bib{position:relative}
+.copy{position:absolute;top:.6rem;right:.6rem;min-height:2.25rem;padding:0 .9rem;border:1px solid var(--ink);background:#fff;color:var(--ink);font:600 .94rem/1 var(--sans);cursor:pointer}
+.copy:hover{background:var(--ink);color:#fff}
+footer .wrap{display:flex;flex-wrap:wrap;gap:.5rem 2rem;justify-content:space-between;padding-top:1.25rem;padding-bottom:2.5rem;color:var(--ink-3)}
+footer nav{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
 
-/* schematics */
-.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;align-content:start}
-.pane{position:relative;display:block;aspect-ratio:3/2;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:zoom-in;transition:border-color .15s,box-shadow .15s}
-.pane:hover{border-color:var(--accent);box-shadow:0 8px 20px -14px rgba(33,92,175,.5)}
-.pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:1.65rem .45rem .45rem}
-.pane span{position:absolute;top:.45rem;left:.55rem;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);background:rgba(255,255,255,.92);padding:.1rem .34rem;border-radius:4px}
+/* enlarged drawing */
+dialog{border:0;padding:0;width:min(96vw,1500px);height:min(92vh,950px);background:#fff}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+dialog img{width:100%;height:100%;object-fit:contain;padding:4rem 1.5rem 1.5rem}
+dialog div{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.6rem .6rem .6rem 1.5rem;font-weight:600}
+dialog button{min-height:2.75rem;padding:0 1.1rem;border:0;background:var(--ink);color:#fff;font:600 1rem/1 var(--sans);cursor:pointer}
 
-/* FoM breakdown + podium summary table inside detail card */
-.tblwrap{overflow-x:auto}
-.fac th,.fac td{text-align:left;padding:.38rem .7rem .38rem 0;border-top:1px solid var(--line);vertical-align:top;font-size:.875rem}
-.fac td:nth-child(n+3),.fac th:nth-child(n+3){text-align:right;padding-right:0;padding-left:.8rem}
-.fac tr:first-child th,.fac tr:first-child td{border-top:0;font-size:.78rem;font-weight:700;color:var(--ink-3);white-space:nowrap;padding-top:0;padding-bottom:.45rem}
-.fac td{white-space:nowrap;font-weight:500;color:var(--ink)}
-.fac th{font-weight:500;color:var(--ink)}
-.fac th small{display:block;font:400 .78rem/1.25 var(--sans);color:var(--ink-3);margin-top:.1rem}
-.fac td.op{width:1.45rem;padding-right:.25rem;color:var(--ink-3);font-family:var(--math);font-size:1.08rem;text-align:center}
-.fac tr.tot th,.fac tr.tot td{border-top:1px solid var(--line-2);font-weight:700;padding-top:.48rem;padding-bottom:.48rem}
-.fac tr.tot td.op{color:var(--accent)}
-.fac tr.tot+tr.tot th,.fac tr.tot+tr.tot td{border-top:1px solid var(--line)}
-.fac tr.pod-row th,.fac tr.pod-row td{vertical-align:middle;padding-top:.46rem;padding-bottom:.46rem}
-.fac tr.pod-first th,.fac tr.pod-first td{border-top:1.5px solid var(--line-2);padding-top:.56rem}
-.fac .pod-val{font:700 .875rem/1.25 var(--sans);color:var(--accent)}
-.fac .pod-by{display:block;margin-top:.1rem;font-size:.82rem;font-weight:500}
-.fac .pod-by a.who{font-weight:600;color:var(--brand,var(--ink));text-decoration:none}
-.fac .pod-by a.base{color:var(--ink-3);text-decoration:none}
-.fac .pod-by a:hover{text-decoration:underline;text-underline-offset:2px}
-
-/* record schematic viewer */
-.rf{grid-column:1/-1;min-width:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
-.rf>input{position:absolute;opacity:0;pointer-events:none}
-.rf-h{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .85rem;padding:.62rem 1rem;background:var(--surface);border-bottom:1px solid var(--line)}
-.rf-h h4{margin:0;font:700 .9rem/1.2 var(--sans);color:var(--ink)}
-.rf-h small{color:var(--ink-3);font-size:.78rem;margin-left:auto}
-.rf-h label{padding:.36rem .74rem;border-radius:6px;font:600 .8rem/1 var(--sans);color:var(--ink-2);cursor:pointer;transition:background .14s,color .14s}
-.rf-p{display:none;padding:.8rem 1rem .95rem}
-.rf-p .rf-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .65rem;margin:0 0 .7rem;font-size:.875rem;color:var(--ink-2)}
-.rf-p .rf-meta a.who{font-weight:600;color:var(--brand,var(--ink));text-decoration:none}
-.rf-p .rf-meta a.who:hover{text-decoration:underline}
-.rf-p .rf-meta .rf-date{color:var(--ink-3);font-size:.8rem}
-.rf>input:nth-of-type(1):checked~.rf-p:nth-of-type(2){display:block}
-.rf>input:nth-of-type(1):checked~.rf-h label:nth-of-type(1){background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.12)}
-.rf>input:nth-of-type(1):focus-visible~.rf-h label:nth-of-type(1){outline:2px solid var(--accent)}
-.rf>input:nth-of-type(2):checked~.rf-p:nth-of-type(3){display:block}
-.rf>input:nth-of-type(2):checked~.rf-h label:nth-of-type(2){background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.12)}
-.rf>input:nth-of-type(2):focus-visible~.rf-h label:nth-of-type(2){outline:2px solid var(--accent)}
-.rf>input:nth-of-type(3):checked~.rf-p:nth-of-type(4){display:block}
-.rf>input:nth-of-type(3):checked~.rf-h label:nth-of-type(3){background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.12)}
-.rf>input:nth-of-type(3):focus-visible~.rf-h label:nth-of-type(3){outline:2px solid var(--accent)}
-.pane.wide{aspect-ratio:auto;overflow-x:auto;text-align:center;border-color:#edf1f6}
-.pane.wide img{position:static;width:min(100%,calc(var(--w)*.92));height:auto;padding:.35rem 0}
-
-/* 3-PDK unified comparison cards */
-.pdks{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem}
-.pdk{min-width:0;background:var(--surface);border:1px solid var(--line);border-top:2.5px solid var(--p);border-radius:8px;padding:.8rem .95rem;display:flex;flex-direction:column}
-.pdk-top{display:flex;align-items:baseline;justify-content:space-between;gap:.4rem;margin:0 0 .55rem;padding-bottom:.45rem;border-bottom:1px solid var(--line)}
-.pdk-top h4{margin:0;font:700 .88rem/1.2 var(--sans);color:var(--ink);display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap}
-.pdk-top h4 small{font-weight:500;font-size:.78rem;color:var(--ink-3)}
-.pdk-top a.base{font-size:.78rem;font-weight:500;color:var(--ink-3);text-decoration:none;white-space:nowrap}
-.pdk-top a.base:hover{color:var(--accent);text-decoration:underline}
-.mwrap{overflow-x:auto}
-.meas{width:100%}
-.meas th,.meas td{padding:.24rem .45rem .24rem 0;font-size:.82rem;line-height:1.35;text-align:left;vertical-align:top;border-top:1px solid #edf1f6}
-.meas tr:first-child th,.meas tr:first-child td{border-top:0}
-.meas tr.m-hd th{font-size:.76rem;font-weight:700;color:var(--ink-3);padding-top:0;padding-bottom:.34rem;border-bottom:1px solid var(--line);white-space:nowrap}
-.meas tr.m-hd th:nth-child(n+2){text-align:right;padding-right:0;padding-left:.5rem}
-.meas tr.m-hd th.col-rec{color:var(--brand,var(--accent))}
-.meas tr.m-hd th.col-rec a{color:var(--brand,var(--accent));text-decoration:none}
-.meas tr.m-hd th.col-rec a:hover{text-decoration:underline}
-.meas tbody th{font-weight:500;color:var(--ink-2);white-space:nowrap}
-.meas tbody td{text-align:right;font-weight:600;color:var(--ink);padding-right:0;padding-left:.5rem;white-space:nowrap}
-.meas tbody td.wrap-cell{white-space:normal}
-.meas tbody td.col-rec{color:var(--accent)}
-.gate{margin:.62rem 0 0;padding-top:.5rem;border-top:1px solid var(--line);font-size:.78rem;line-height:1.45;color:var(--ink-3)}
-.gate b{color:var(--ink-2);font-weight:600;margin-right:.35rem}
-
-/* open questions & methods */
-.open{display:grid;grid-template-columns:repeat(auto-fill,minmax(17.5rem,1fr));gap:.75rem}
-.oq{background:#fff;border:1px solid var(--line);border-radius:9px;padding:.95rem 1.1rem}
-.oq h3{margin:.5rem 0 .28rem;font:700 .95rem/1.32 var(--sans);letter-spacing:-.01em;color:var(--ink)}
-.oq p{margin:0;color:var(--ink-2);font-size:.86rem;line-height:1.5}
-.method{display:grid;grid-template-columns:15.5rem minmax(0,1fr);gap:.45rem 2rem;padding:.9rem 0;border-top:1px solid var(--line)}
-.method:first-child{border-top:0;padding-top:.15rem}
-.method:last-child{padding-bottom:.15rem}
-.method h3{margin:0;font:700 .98rem/1.35 var(--sans);letter-spacing:-.01em;color:var(--ink)}
-.method p{margin:0;color:var(--ink-2);font-size:.875rem;line-height:1.6}
-.method p strong{color:var(--ink);font-weight:600}
-
-/* citation */
-.bib-box{position:relative;max-width:46rem}
-.bib-box pre{margin:0;padding:.85rem 4.8rem .85rem 1rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;font:400 .8rem/1.52 var(--code);color:var(--ink);overflow-x:auto}
-.copy-btn{position:absolute;top:.55rem;right:.55rem;appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink-2);font:600 .75rem/1 var(--sans);padding:.36rem .65rem;border-radius:6px;cursor:pointer;transition:background .14s,border-color .14s,color .14s}
-.copy-btn:hover{background:var(--tint);border-color:var(--tint-line);color:var(--accent)}
-
-footer{margin-top:2.5rem;border-top:1px solid var(--line);padding:1.4rem 0 2.2rem;color:var(--ink-3);font-size:.85rem}
-footer .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;justify-content:space-between}
-footer a{color:var(--ink-2);text-decoration:none}
-footer a:hover{color:var(--accent);text-decoration:underline}
-
-/* lightbox */
-dialog.lb{border:0;padding:0;border-radius:14px;width:min(96vw,1400px);height:min(90vh,900px);background:#fff;box-shadow:0 30px 90px rgba(15,23,42,.35)}
-dialog.lb::backdrop{background:rgba(15,23,42,.48);backdrop-filter:blur(4px)}
-dialog.lb img{width:100%;height:100%;object-fit:contain;padding:2.8rem 1.2rem 1.2rem}
-dialog.lb header{position:absolute;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:center;padding:.65rem .8rem .65rem 1.2rem;font-weight:600;font-size:.9rem;border-bottom:1px solid var(--line);background:rgba(255,255,255,.95)}
-dialog.lb button{appearance:none;border:0;background:var(--surface-2);width:2rem;height:2rem;border-radius:50%;cursor:pointer;font-size:1.1rem;line-height:1;color:var(--ink)}
-
-.duo>div,.panel,.q,.q-body,.bib-box{min-width:0}
-@media (max-width:1360px){.wrap{padding:0 1.25rem}.ov thead th,.ov tbody td{padding-left:.8rem;padding-right:.8rem}.ov td.col-pdk{padding-left:.85rem;padding-right:.85rem;min-width:18rem}.q-body{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr)}.figs{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:1120px){.top nav{display:none}.duo{grid-template-columns:minmax(0,1fr)}.q-body{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.pdks{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:860px){.wrap{padding:0 1.05rem}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(3){border-left:0;border-top:1px solid var(--line)}.stat:nth-child(4){border-top:1px solid var(--line)}.method{grid-template-columns:minmax(0,1fr)}.rf-h small{margin-left:0;flex-basis:100%}.pane.wide img{width:calc(var(--w)*.82);max-width:none}.agree-row{grid-template-columns:9.4rem minmax(0,1fr)}}
-@media (max-width:560px){.brand span,.top .seg[aria-label="Site version"]{display:none}.figs{grid-template-columns:minmax(0,1fr)}.agree-row>span em{display:none}.hero{padding:1.4rem 0 1rem}.stats{margin-top:1rem}.stat{padding:.7rem .85rem}.stat b{font-size:1.25rem}}
+@media(max-width:1180px){
+  .top nav{display:none}.gh{margin-left:auto}
+  .four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ov thead th,.ov tbody td{padding-left:1.25rem}
+  .pr{grid-template-columns:2.2rem 5.2rem minmax(0,1fr);column-gap:.5rem}
+  .goal{white-space:normal}
+  .tabs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max-content;gap:1.75rem;overflow-x:auto}
+  .tabs a{padding-right:0;white-space:nowrap}
+}
+@media(max-width:1020px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr);gap:2rem}
+  .side{grid-template-columns:minmax(0,1fr)}
+  .pick{display:flex}
+  body[data-p="0"] :is(.c1,.c2),body[data-p="1"] :is(.c0,.c2),body[data-p="2"] :is(.c0,.c1){display:none}
+  .ov td.col-ch{width:48%}
+  .meas td{width:24%}
+  .sw .gap{margin-left:0}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .wrap{padding:0 1.1rem}
+  .top .wrap{gap:.9rem}
+  .hero .wrap{padding-bottom:2.5rem}
+  .box{padding:1rem 1rem .9rem}
+  .blk{padding-bottom:3rem}
+  .ov thead{display:none}
+  .ov tbody td{display:block;border:0;padding:.35rem 0 .85rem}
+  .ov td.col-ch{width:auto;padding:.85rem 0 0;border-top:1px solid var(--line)}
+  .ov td.col-pdk{padding-left:3.1rem}
+  .four,.try{grid-template-columns:minmax(0,1fr)}
+  .sw{gap:0 1.25rem}
+  .sw span{flex-basis:100%}
+  .view a.pane{height:auto;min-height:14rem;padding:1rem;justify-content:flex-start;overflow-x:auto}
+  .view img{width:max(100%,calc(var(--w)*.6));max-width:none;height:auto;flex:none}
+  .cap{padding:0 1rem 1rem}
+  .meas tbody th small{display:block;margin-left:0}
+  .meas th,.meas td{padding-left:.6rem}
+  .meas td.rec,.meas tr.must td{padding-left:.6rem}
+  .meas thead th{white-space:normal}
+  .meas thead tr:first-child th{padding-left:.6rem}
+  .agree-row{grid-template-columns:3.1rem minmax(0,1fr)}
+  .agree-row em{display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 """
+CSS = CSS.replace(
+    "@@RADIO@@",
+    "\n".join(
+        f".fig>input:nth-of-type({i}):checked~.view:nth-of-type({i + 1}){{display:block}}"
+        f".fig>input:nth-of-type({i}):checked~.sw label:nth-of-type({i}){{color:var(--ink);font-weight:600;border-color:var(--accent)}}"
+        f".fig>input:nth-of-type({i}):focus-visible~.sw label:nth-of-type({i}){{outline:2px solid var(--accent);outline-offset:3px}}"
+        for i in range(1, 6)
+    ),
+)
 
 SCRIPT = """<script>
-(function(){
-  var lb = document.querySelector('dialog.lb');
-  if (lb && lb.showModal) {
-    document.querySelectorAll('a.pane').forEach(function(a){
-      a.addEventListener('click', function(e){
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-        e.preventDefault();
-        lb.querySelector('img').src = a.getAttribute('href');
-        lb.querySelector('b').textContent = a.getAttribute('data-cap');
-        lb.showModal();
-      });
-    });
-    lb.addEventListener('click', function(e){ if (e.target === lb || e.target.tagName === 'BUTTON') lb.close(); });
-  }
+{
+  const $ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const root = document.documentElement, body = document.body;
+  const board = document.getElementById('details'), bar = document.querySelector('.tabs');
 
-  document.querySelectorAll('tr[data-href]').forEach(function(r){
-    r.addEventListener('click', function(e){
-      if (e.target.closest('a')) return;
-      window.location.hash = r.getAttribute('data-href');
+  // one challenge at a time; the address keeps the choice
+  const show = id => {
+    if (!$('.q').some(q => q.id === id)) return false;
+    $('.q').forEach(q => q.classList.toggle('on', q.id === id));
+    $('#' + id + ' img').forEach(i => { i.loading = 'eager'; });  // a lazy image can miss a jump made by script
+    $('a', bar).forEach(a => {
+      const on = a.hash === '#' + id;
+      a.setAttribute('aria-current', on);
+      if (on) bar.scrollLeft = a.offsetLeft - 24;
     });
+    return true;
+  };
+  const open = (id, jump) => {
+    if (!show(id)) return;
+    if (location.hash !== '#' + id) history.pushState(null, '', '#' + id);
+    if (jump) board.scrollIntoView();
+    else if (board.getBoundingClientRect().top < 0) bar.parentElement.scrollIntoView();
+  };
+  root.classList.add('js');
+  show('q1');
+  if (show(location.hash.slice(1))) addEventListener('load', () => board.scrollIntoView({behavior: 'instant'}));
+  addEventListener('popstate', () => show(location.hash.slice(1)));
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#q"]'), row = e.target.closest('tr[data-href]');
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const id = a ? a.hash.slice(1) : row && !e.target.closest('a') ? row.dataset.href.slice(1) : '';
+    if (!id || !document.getElementById(id) || !document.getElementById(id).matches('.q')) return;
+    e.preventDefault();
+    open(id, !bar.contains(e.target));
   });
 
-  var cb = document.querySelector('[data-copy-bib]');
-  if (cb && navigator.clipboard) {
-    cb.addEventListener('click', function(){
-      var txt = document.getElementById('bibtex-src').textContent;
-      navigator.clipboard.writeText(txt).then(function(){
-        cb.textContent = 'Copied';
-        setTimeout(function(){ cb.textContent = 'Copy'; }, 1500);
-      });
-    });
-  }
-})();
+  // the PDK choice is shared by the board, the drawings and the measurements
+  const pdk = i => {
+    body.dataset.p = i;
+    $('.pick button').forEach(b => b.setAttribute('aria-pressed', b.value === i));
+  };
+  const view = i => $('.fig>input').forEach(r => { if (r.value === i) r.checked = true; });
+  $('.pick button').forEach(b => b.addEventListener('click', () => {
+    pdk(b.value);
+    if ($('.fig>input:checked').some(r => +r.value < 3)) view(b.value);
+  }));
+  $('.fig>input').forEach(r => r.addEventListener('change', () => { view(r.value); if (+r.value < 3) pdk(r.value); }));
+
+  const lb = document.querySelector('dialog');
+  $('a.pane').forEach(a => a.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    lb.querySelector('img').src = a.getAttribute('href');
+    lb.querySelector('img').alt = a.querySelector('img').alt;
+    lb.querySelector('b').textContent = a.dataset.cap;
+    lb.showModal();
+  }));
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.tagName === 'BUTTON') lb.close(); });
+
+  const cb = document.querySelector('[data-copy-bib]');
+  cb.addEventListener('click', () => navigator.clipboard.writeText(document.getElementById('bibtex-src').textContent).then(() => {
+    cb.textContent = 'Copied';
+    setTimeout(() => { cb.textContent = 'Copy'; }, 1500);
+  }));
+}
 </script>"""
 
 LOGO = '<svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#215CAF"/><path d="M4.5 20.5h5l3.2-12 4.6 17 3.4-11 2 6h4.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -416,24 +425,6 @@ LOGO = '<svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect
 CUP = '<svg class="cup" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M4.2 1.6h7.6v1.7h2.4v1.8A3.3 3.3 0 0 1 11.4 8.3a3.8 3.8 0 0 1-2.4 1.9V12h2.3v1.9H4.7V12H7v-1.8a3.8 3.8 0 0 1-2.4-1.9A3.3 3.3 0 0 1 1.8 5.1V3.3h2.4V1.6Zm0 2.9H3v.6c0 .8.4 1.4 1.2 1.7V4.5Zm7.6 0v2.3c.8-.3 1.2-.9 1.2-1.7v-.6h-1.2Z"/></svg>'
 
 SIZE_NOTE = "Transistors: W/L of one finger in µm, nf fingers, m devices in parallel. Resistors W/L, ×n in series; capacitors W×L."
-
-
-def chips(text: str) -> str:
-    return "".join(f'<span class="chip">{t.strip()}</span>' for t in text.split("·"))
-
-
-def version_switch(current: str, to_modern: str, to_classic: str) -> str:
-    def item(label, key, href):
-        if key == current:
-            return f'<a aria-current="page">{label}</a>'
-        return f'<a href="{href}">{label}</a>'
-
-    return (
-        '<span class="seg" role="group" aria-label="Site version">'
-        + item("New", "modern", to_modern)
-        + item("Classic", "classic", to_classic)
-        + "</span>"
-    )
 
 
 def holder(author: str, rel_path: str, text: str | None = None, *, icon: bool = True) -> str:
@@ -543,10 +534,11 @@ def _trophy(rank_num: int, title: str) -> str:
     return f'<span class="rk rk-{rank_num}" title="{title}">{CUP}<span>{rank_num}</span></span>'
 
 
-def podium_cell(qid: str, p: str, metric: str, fmt, row_unit: str, base: dict, entries: list[dict], base_meta: tuple[str, str]) -> str:
+def podium_cell(qid: str, p: str, metric: str, fmt, row_unit: str, base: dict, entries: list[dict], base_meta: tuple[str, str], col: int) -> str:
     """Render one PDK cell as a Top-3 trophy ranking (Gold 1 / Silver 2 / Bronze 3) on ngspice.
 
     Baseline competes directly in the 1–3 ranking and drops out once 3+ verified records beat it.
+    A place nobody holds yet has no row.
     """
     ranks = (
         (1, "r1", "1st place (Gold)"),
@@ -563,26 +555,12 @@ def podium_cell(qid: str, p: str, metric: str, fmt, row_unit: str, base: dict, e
         ranked.append((False, val_html, holder(*base_meta, icon=False)))
 
     rows = []
-    for idx, (num_r, rcls, title) in enumerate(ranks):
-        if idx < len(ranked):
-            is_rec, val_html, link = ranked[idx]
-            kind = "is-rec" if is_rec else "is-base"
-            rows.append(
-                f'<div class="pr {rcls} {kind}">'
-                f'{_trophy(num_r, title)}'
-                f'<span class="pv">{val_html}</span>'
-                f'<span class="ph">{link}</span></div>'
-            )
-        else:
-            rows.append(
-                f'<div class="pr {rcls} empty">'
-                f'{_trophy(num_r, f"{title} — open")}'
-                f'<span class="pv"><span class="dec"><span class="di">—</span><span class="df"></span></span></span>'
-                f'<span class="ph"></span></div>'
-            )
-
-    state = "has-rec" if entries else "no-rec"
-    return f'<td class="col-pdk"><div class="podium {state}">{"".join(rows)}</div></td>'
+    for (num_r, rcls, title), (is_rec, val_html, link) in zip(ranks, ranked):
+        rows.append(
+            f'<div class="pr {rcls} {"is-rec" if is_rec else "is-base"}">'
+            f'{_trophy(num_r, title)}<span class="pv">{val_html}</span><span class="ph">{link}</span></div>'
+        )
+    return f'<td class="col-pdk c{col}"><div class="podium {"has-rec" if entries else "no-rec"}">{"".join(rows)}</div></td>'
 
 
 def delta_db(metric: str, ng: float, ze: float) -> float:
@@ -614,172 +592,137 @@ def agreement(b, bases, zest, pdks) -> str:
             for p, d in pts
         )
         out.append(
-            f'<div class="agree-row"><span><b>{qid}</b><em style="font-style:normal">{b.CIRCUIT[qid]}</em></span>'
+            f'<div class="agree-row"><span><b>{qid}</b><em style="font-style:normal">{NAME[qid]}</em></span>'
             f'<div class="track">{band}{dots}</div></div>'
         )
     ticks = "".join(
-        f'<span class="tk" style="left:{x(t)}">{("+" if t > 0 else "") + str(t).replace("-", "−")}</span>'
+        f'<span class="tk" style="left:{x(t)}">{("+" if t > 0 else "") + str(t).replace("-", "−")}{" dB" if t == 0 else ""}</span>'
         for t in range(math.ceil(lo), math.floor(hi) + 1)
     )
     within = sum(abs(d) <= 1.05 for d in deltas)
     legend = "".join(
         f'<span><i class="dot" style="background:{PDK_COLOR[p]}"></i>{b.pdk_mod.PDKS[p].short_label}</span>' for p in pdks
     )
-    return f"""<div>
-  <div class="sec-h"><div class="sec-h-l"><h2>Two simulators, one answer</h2><p>Independent Zest PSS + PNoise cross-check of the ngspice baselines.</p></div></div>
-  <div class="panel">
-    <div class="agree-big"><b>{within} / {len(deltas)}</b><span>reference baselines agree within ~1 dB</span></div>
-    {"".join(out)}
-    <div class="agree-row axis"><span></span><div class="track">{ticks}</div></div>
-    <div class="agree-foot"><span>Zest − ngspice, headline FoM in dB (10 log<sub>10</sub> ratio for linear metrics)</span><span class="legend">{legend}</span></div>
-  </div>
+    return f"""<div class="agree" id="agreement">
+  <h3>Two simulators, one answer</h3>
+  <p>{within} of {len(deltas)} reference baselines agree within about 1 dB between ngspice and an independent Zest PSS + PNoise run. The chart shows Zest minus ngspice on the headline figure of merit (10 log<sub>10</sub> of the ratio for linear metrics).</p>
+  {"".join(out)}
+  <div class="agree-row axis"><span></span><div class="track">{ticks}</div></div>
+  <div class="legend">{legend}</div>
 </div>"""
 
 
-def drawing(p, qid):
-    """Path below site/ and width of a record's drawing, whose sizes come from its netlist (record_drawing.py)."""
-    path = f"canvas/records/{p}/{qid}.svg"
-    head = (Path(__file__).parent / path).read_text()[:400]
-    return path, round(float(re.search(r'viewBox="\S+ \S+ (\S+)', head)[1]))
+def svg_size(path: str) -> tuple[int, int]:
+    """Width and height of a drawing below site/."""
+    head = (Path(__file__).parent / path).read_text()[:600]
+    w, h = re.search(r'viewBox="\S+ \S+ (\S+) ([^"\s]+)"', head).groups()
+    return round(float(w)), round(float(h))
 
 
-def record_figure(qid, recs, pdks, P) -> str:
-    """The 1st-place record circuits of a question, drawn with every device size; one tab per PDK."""
-    have = [p for p in pdks if recs[p]]
-    if not have:
-        return ""
-    ids = {p: f"rf-{qid.lower()}-{p}" for p in have}
-    inputs = "".join(
-        f'<input type="radio" name="rf-{qid.lower()}" id="{ids[p]}"{" checked" if i == 0 else ""}>'
-        for i, p in enumerate(have)
-    )
-    tabs = "".join(f'<label for="{ids[p]}">{P[p].short_label}</label>' for p in have)
-    panels = []
-    for p in have:
-        path, w = drawing(p, qid)
-        name = html_mod.escape(f"{qid} 1st-place record circuit, {P[p].short_label}")
+def figure(q, recs, meta, pdks, P) -> str:
+    """One stage for all drawings of a question: the 1st-place circuit on each PDK, the baseline and the testbench."""
+    qid, _, _, folder, tb, dut = q[:6]
+    key = qid.lower()
+    views = []  # (radio value, switch label, path, name, caption)
+    for i, p in enumerate(pdks):
+        if recs[p]:
+            rec = recs[p]
+            views.append((
+                i, P[p].short_label.split(" · ")[0], f"canvas/records/{p}/{qid}.svg",
+                f"{qid} 1st-place record circuit, {P[p].short_label}",
+                f'{_trophy(1, "1st place (Gold)")}{holder(rec["author"], f"sim/records/{p}/{qid}.sp", icon=False)}'
+                f'<span>{html_mod.escape(rec["topology"])}</span><small>{rec["date"]}. {SIZE_NOTE}</small>',
+            ))
+    n_rec = len(views)
+    views.append((3, "Baseline circuit", f"canvas/{folder}/cell-DUT.svg", f"{qid} baseline circuit",
+                  f'{holder(*meta[(pdks[0], qid)], icon=False)}<span>{dut}</span>'))
+    views.append((4, "Testbench", f"canvas/{folder}/answer.svg", f"{qid} testbench", f"<span>{tb}</span>"))
+
+    # the stage takes the height of the record drawing at full width, so switching drawings moves nothing
+    w, h = svg_size(views[0][2])
+    stage = round(min(480, max(350, min(1200, 1.05 * w) * h / w + 48)))
+    inputs, labels, panels = [], [], []
+    for k, (val, label, path, name, cap) in enumerate(views):
+        w, h = svg_size(path)
+        name = html_mod.escape(name)
+        inputs.append(f'<input type="radio" name="fig-{key}" id="fig-{key}-{val}" value="{val}"{" checked" if k == 0 else ""}>')
+        gap = ' class="gap"' if k == n_rec and n_rec else ""
+        labels.append(f'<label for="fig-{key}-{val}"{gap}>{label}</label>')
         panels.append(
-            f'<div class="rf-p"><p class="rf-meta">{_trophy(1, "1st place (Gold)")}'
-            f'{holder(recs[p]["author"], f"sim/records/{p}/{qid}.sp", icon=False)}'
-            f'<span>{html_mod.escape(recs[p]["topology"])}</span>'
-            f'<span class="rf-date">({recs[p]["date"]})</span></p>'
-            f'<a class="pane wide" href="{path}" target="_blank" rel="noopener" data-cap="{name}. {SIZE_NOTE}">'
-            f'<img src="{path}" alt="{name}, with device sizes" style="--w:{w}px" loading="lazy"></a></div>'
+            f'<div class="view"><a class="pane" href="{path}" target="_blank" rel="noopener" data-cap="{name}">'
+            f'<img src="{path}" width="{w}" height="{h}" alt="{name}" style="--w:{w}px" loading="lazy"></a>'
+            f'<div class="cap">{cap}</div></div>'
         )
+    lead = '<span style="padding:.45rem 0">Record circuit on</span>' if n_rec else ""
+    return f'<div class="fig" style="--s:{stage}px">{"".join(inputs)}<div class="sw">{lead}{"".join(labels)}</div>{"".join(panels)}</div>'
+
+
+def pick(b, pdks) -> str:
+    """PDK buttons for screens that fit one PDK at a time."""
+    return '<div class="pick" role="group" aria-label="PDK">' + "".join(
+        f'<button type="button" value="{i}" aria-pressed="{"true" if i == 0 else "false"}">{b.pdk_mod.PDKS[p].short_label.split(" · ")[0]}</button>'
+        for i, p in enumerate(pdks)
+    ) + "</div>"
+
+
+def measurements(b, q, bases, recs, meta, pdks) -> str:
+    """Record beside baseline on every PDK: factors of the figure of merit, other measurements, gates."""
+    qid, measured, P = q[0], q[8], b.pdk_mod.PDKS
+
+    def cells(value) -> str:
+        fn = lambda r: re.sub(r"(?<=\d) (?=[^\d\s,])", "\u00a0", value(r))  # a number keeps its unit
+        out = []
+        for i, p in enumerate(pdks):
+            rec = recs[p]
+            if rec:
+                out.append(f'<td class="rec c{i}">{fn(rec["metrics"])}</td><td class="c{i}">{fn(bases[p][qid])}</td>')
+            else:
+                out.append(f'<td class="rec c{i}" colspan="2">{fn(bases[p][qid])}</td>')
+        return "".join(out)
+
+    top, sub = [], []
+    for i, p in enumerate(pdks):
+        name = P[p].short_label.partition(" · ")[0]
+        top.append(f'<th class="c{i}" colspan="2"><div>{name}<small>{P[p].node_desc}</small></div></th>')
+        base = holder(*meta[(p, qid)], icon=False)
+        if recs[p]:
+            who = holder(recs[p]["author"], f"sim/records/{p}/{qid}.sp", icon=False)
+            sub.append(f'<th class="c{i}">{_trophy(1, "1st place (Gold)")}{who}</th><th class="c{i}">{base}</th>')
+        else:
+            sub.append(f'<th class="c{i}" colspan="2">{base}</th>')
+
+    rows = []
+    for sym, op, desc, fn in b.FACTORS[qid]:
+        note = f"<small>{desc}</small>" if desc else ""
+        rows.append(
+            f'<tr{" class=\"tot\"" if op == "=" else ""}><th>{f"<span class=\"op\">{op}</span>" if op else ""}'
+            f'<span class="m">{sym}</span>{note}</th>{cells(fn)}</tr>'
+        )
+    for k, (label, fn) in enumerate(measured):
+        if k not in REPEATED.get(qid, ()):
+            rows.append(f"<tr><th>{label}</th>{cells(fn)}</tr>")
+
+    gates = [b.gate_text(b.score_mod.questions_for_pdk(p)[qid]["gates"], P[p]) for p in pdks]
+    if len(set(gates)) == 1:
+        must = f'<td colspan="{2 * len(pdks)}">{gates[0]}</td>'
+    else:
+        must = "".join(f'<td class="c{i}" colspan="2">{g}</td>' for i, g in enumerate(gates))
+    rows.append(f'<tr class="must"><th>Must pass</th>{must}</tr>')
     return (
-        f'<div class="rf">{inputs}<div class="rf-h"><h4>Record circuit</h4>'
-        f'<div class="seg">{tabs}</div><small>{SIZE_NOTE}</small></div>'
-        f'{"".join(panels)}</div>'
+        f'<div class="scroll"><table class="meas"><thead><tr><th></th>{"".join(top)}</tr><tr><th></th>{"".join(sub)}</tr></thead>'
+        f'<tbody>{"".join(rows)}</tbody></table></div>'
     )
-
-
-def _meas_cell(fn, src: dict | None, extra_cls: str = "") -> str:
-    text = fn(src) if src is not None else "–"
-    wrap = " wrap-cell" if len(text) > 18 else ""
-    cls = f"{extra_cls}{wrap}".strip()
-    attr = f' class="{cls}"' if cls else ""
-    return f"<td{attr}>{text}</td>"
 
 
 def question(b, q, bases, meta, pdks, records) -> str:
-    qid, title, bench, folder, tb, dut, an, headline, measured = q
-    metric, fmt = headline
-    _, color = FAMILY[bench]
-    P = b.pdk_mod.PDKS
-    hdr = "".join(f"<th>{P[p].short_label}</th>" for p in pdks)
-
-    # Factor-by-factor ngspice baseline breakdown (attach Baseline netlist link to the headline total row)
-    factors = b.FACTORS[qid]
-    last_tot = max((i for i, (_, op, _, _) in enumerate(factors) if op == "="), default=len(factors) - 1)
-    rows = []
-    for i, (sym, op, desc, fn) in enumerate(factors):
-        is_headline_base = i == last_tot
-        cells = []
-        for p in pdks:
-            val_s = fn(bases[p][qid]) if qid in bases[p] else "–"
-            if is_headline_base and (p, qid) in meta:
-                cells.append(f'<td><div>{val_s}</div><span class="pod-by">{holder(*meta[(p, qid)], icon=False)}</span></td>')
-            else:
-                cells.append(f"<td>{val_s}</td>")
-        sub = f"<small>{desc or 'Reference baseline'}</small>" if is_headline_base else (f"<small>{desc}</small>" if desc else "")
-        rows.append(
-            f'<tr{" class=\"tot\"" if op == "=" else ""}><td class="op">{op}</td>'
-            f'<th><span class="m">{sym}</span>{sub}</th>{"".join(cells)}</tr>'
-        )
-
-    # Podium summary rows (1 / 2 / 3 if occupied)
-    podiums = {p: podium_entries(records, p, qid) for p in pdks}
-    recs = {p: (podiums[p][0] if podiums[p] else None) for p in pdks}
-    max_rank = max((len(v) for v in podiums.values()), default=0)
-    rank_labels = ("Gold record", "Silver record", "Bronze record")
-    for idx in range(max_rank):
-        rcells = []
-        for p in pdks:
-            if idx < len(podiums[p]):
-                rec = podiums[p][idx]
-                rel = record_rel_path(p, qid, rec, idx)
-                rcells.append(
-                    f'<td><div class="pod-val">{fmt(rec["metrics"][metric])}</div>'
-                    f'<span class="pod-by">{holder(rec["author"], rel, icon=False)}</span></td>'
-                )
-            else:
-                rcells.append("<td>—</td>")
-        first_cls = " pod-first" if idx == 0 else ""
-        rows.append(
-            f'<tr class="pod-row{first_cls}"><td class="op"></td>'
-            f'<th>{_trophy(idx + 1, rank_labels[idx])}<small>{rank_labels[idx]}</small></th>'
-            f'{"".join(rcells)}</tr>'
-        )
-
-    # 3-PDK unified measurement & gate cards (ngspice only; Baseline vs #1 side-by-side when beaten)
-    cards = []
-    for p in pdks:
-        if qid not in bases[p]:
-            continue
-        r_ng = bases[p][qid]
-        rec = recs[p]
-        gates = b.score_mod.questions_for_pdk(p)[qid]["gates"]
-        name, _, rest = P[p].label.partition(" (")
-        badge = holder(*meta[(p, qid)], text="Baseline netlist", icon=False) if (p, qid) in meta else ""
-        if rec:
-            rec_url = f"{GITHUB_BLOB}/sim/records/{p}/{qid}.sp"
-            rec_title = html_mod.escape(f"1st place by {rec['author']} (sim/records/{p}/{qid}.sp)")
-            bc = brand_color(rec["author"])
-            bstyle = f' style="--brand:{bc}"' if bc else ""
-            m_head = (
-                f'<tr class="m-hd"><th>Metric</th><th>Baseline</th>'
-                f'<th class="col-rec"{bstyle}><a href="{rec_url}" target="_blank" rel="noopener" title="{rec_title}">{html_mod.escape(rec["author"])}</a></th></tr>'
-            )
-            mrows = "".join(
-                f'<tr><th>{lab}</th>'
-                f'{_meas_cell(fn, r_ng)}'
-                f'{_meas_cell(fn, rec["metrics"], "col-rec")}</tr>'
-                for lab, fn in measured
-            )
-        else:
-            m_head = '<tr class="m-hd"><th>Metric</th><th>Baseline</th></tr>'
-            mrows = "".join(f'<tr><th>{lab}</th>{_meas_cell(fn, r_ng)}</tr>' for lab, fn in measured)
-        cards.append(
-            f'<div class="pdk" style="--p:{PDK_COLOR.get(p, "#64748b")}">'
-            f'<div class="pdk-top"><h4>{name}<small>{rest.rstrip(")")}</small></h4>{badge}</div>'
-            f'<div class="mwrap"><table class="meas"><thead>{m_head}</thead><tbody>{mrows}</tbody></table></div>'
-            f'<p class="gate"><b>Gates</b>{b.gate_text(gates, P[p])}</p></div>'
-        )
-
-    return f"""<article class="q" id="{qid.lower()}" style="--c:{color}">
-  <div class="q-head">
-    <span class="qid">{qid}</span><h3>{title}</h3><span class="chips">{chips(an)}</span>
-    <p><b>Baseline</b>{dut}</p>
-  </div>
-  <div class="q-body">
-    <div class="figs">
-      <a class="pane" href="canvas/{folder}/answer.svg" target="_blank" rel="noopener" data-cap="{qid} testbench" title="Testbench: {tb}"><img src="canvas/{folder}/answer.svg" alt="Testbench: {tb}" loading="lazy"><span>Testbench</span></a>
-      <a class="pane" href="canvas/{folder}/cell-DUT.svg" target="_blank" rel="noopener" data-cap="{qid} baseline circuit" title="Baseline: {dut}"><img src="canvas/{folder}/cell-DUT.svg" alt="Baseline: {dut}" loading="lazy"><span>Baseline circuit</span></a>
-    </div>
-    <div class="tblwrap"><table class="fac"><tr><td></td><th>Figure of merit (ngspice)</th>{hdr}</tr>{"".join(rows)}</table></div>
-    {record_figure(qid, recs, pdks, P)}
-    <div class="pdks">{"".join(cards)}</div>
-  </div>
+    qid, title, analyses = q[0], q[1], q[6]
+    recs = {p: next(iter(podium_entries(records, p, qid)), None) for p in pdks}
+    return f"""<article class="q" id="{qid.lower()}">
+  <h3 class="q-t">{title}</h3>
+  <p>{qid}, simulated in ngspice: {analyses}</p>
+  {figure(q, recs, meta, pdks, b.pdk_mod.PDKS)}
+  {pick(b, pdks)}
+  {measurements(b, q, bases, recs, meta, pdks)}
 </article>"""
 
 
@@ -790,50 +733,45 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
 
     ov = []
     for q in b.QUESTIONS:
-        qid, bench = q[0], q[2]
-        metric, fmt = q[7]
-        fam, _ = FAMILY[bench]
+        qid, (metric, fmt) = q[0], q[7]
         row_unit = _row_shared_unit(qid, metric, fmt, pdks, bases, records)
-        unit_inline = f'<span class="ch-unit">[{row_unit}]</span>' if row_unit else ""
-        cells = [
-            podium_cell(
-                qid,
-                p,
-                metric,
-                fmt,
-                row_unit,
-                bases[p][qid],
-                podium_entries(records, p, qid),
-                meta[(p, qid)],
-            )
-            for p in pdks
-        ]
+        cells = "".join(
+            podium_cell(qid, p, metric, fmt, row_unit, bases[p][qid], podium_entries(records, p, qid), meta[(p, qid)], i)
+            for i, p in enumerate(pdks)
+        )
         ov.append(
-            f'<tr data-href="#{qid.lower()}">'
-            f'<td class="col-ch"><div class="ch-top"><a class="qid" href="#{qid.lower()}">{qid}</a><span class="ch-name">{fam}</span></div>'
-            f'<div class="ch-goal">{OBJECTIVE[qid]}{unit_inline}</div></td>'
-            f'{"".join(cells)}</tr>'
+            f'<tr data-href="#{qid.lower()}"><td class="col-ch"><div class="ch"><b>{qid}</b><a href="#{qid.lower()}">{NAME[qid]}</a>'
+            f'<span class="goal">{OBJECTIVE[qid]}{f"<span>[{row_unit}]</span>" if row_unit else ""}</span></div></td>{cells}</tr>'
         )
+    pdk_hdrs = "".join(
+        f'<th class="c{i}">{P[p].short_label.split(" · ")[0]}<small>{P[p].node_desc}</small></th>' for i, p in enumerate(pdks)
+    )
+    most = max(len(podium_entries(records, p, q[0])) for p in pdks for q in b.QUESTIONS)
+    room = " Third place is still open on every board." if most < 2 else ""
 
-    pdk_hdrs = []
-    for p in pdks:
-        spec = P[p]
-        name = spec.short_label.split(" · ")[0]
-        pdk_hdrs.append(
-            f'<th class="pdk-col" style="--p:{PDK_COLOR[p]}">'
-            f'<span class="pdk-th"><i></i>{name}</span>'
-            f'<span class="pdk-sub">{spec.node_desc}</span></th>'
-        )
-
+    tabs = "".join(f'<a href="#{q[0].lower()}"><b>{q[0]}</b>{NAME[q[0]]}</a>' for q in b.QUESTIONS)
+    details = "".join(question(b, q, bases, meta, pdks, records) for q in b.QUESTIONS)
     opens = "".join(
-        f'<div class="oq"><span class="qid">{i}</span><h3>{t}</h3><p>{body}</p></div>'
+        f'<div class="oq"><b>{i}</b><div><h3>{t}</h3><p>{body}</p></div></div>'
         for i, t, body in re.findall(r'<li><b><span class="id">(Q\d+)</span>(.*?)</b><p>(.*?)</p></li>', open_html, re.S)
     )
     methods = "".join(
         f'<div class="method"><h3>{t.rstrip(".")}</h3><p>{body.strip()}</p></div>'
         for t, body in re.findall(r"<p[^>]*><strong>(.*?)</strong>(.*?)</p>", methods_html, re.S)
     )
-    details = "".join(question(b, q, bases, meta, pdks, records) for q in b.QUESTIONS)
+
+    hp, hq = HERO
+    hero_rec = current_record(records, hp, hq)
+    hero = ""
+    if hero_rec:
+        path = f"canvas/records/{hp}/{hq}.svg"
+        w, h = svg_size(path)
+        color = brand_color(hero_rec["author"])
+        hero = (
+            f'<a class="box" href="#{hq.lower()}"><img src="{path}" width="{w}" height="{h}" alt="Record circuit of {hq} on {P[hp].short_label}">'
+            f'<p><span>Inside the black box: {NAME[hq].lower()} record on {P[hp].short_label.split(" · ")[0]}</span>'
+            f'<b{f" style=\"--brand:{color}\"" if color else ""}>{html_mod.escape(hero_rec["author"])}</b></p></a>'
+        )
 
     return f"""<!doctype html>
 <html lang="en">
@@ -849,80 +787,74 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
 <style>
 {CSS}</style>
 </head>
-<body>
+<body data-p="0">
 <header class="top"><div class="wrap">
   <a class="brand" href="#top">{LOGO}<span>AMS Grand Challenges</span></a>
-  <nav><a href="#questions">Leaderboard</a><a href="#agreement">How it works</a><a href="#details">Details</a><a href="#open">Open questions</a><a href="#methods">Methods</a><a href="#citation">Citation</a></nav>
-  <span class="grow"></span>
-  <a class="btn-submit" href="{SUBMIT_ISSUE}" target="_blank" rel="noopener">Submit circuit</a>
-  {version_switch("modern", "./", "classic/")}
-  <a class="icon-btn" href="{GITHUB}" target="_blank" rel="noopener" aria-label="ETH-EECIS/ams-grand-challenges on GitHub" title="ETH-EECIS/ams-grand-challenges on GitHub"><svg viewBox="0 0 16 16" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="{GH_PATH}"/></svg></a>
+  <nav><a href="#questions">Leaderboard</a><a href="#details">Circuits</a><a href="#how">How it works</a><a href="#methods">Methods</a><a href="#open">Open questions</a></nav>
+  <a class="gh" href="{GITHUB}" target="_blank" rel="noopener" aria-label="ETH-EECIS/ams-grand-challenges on GitHub" title="ETH-EECIS/ams-grand-challenges on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="{GH_PATH}"/></svg></a>
 </div></header>
 
 <main id="top">
 <section class="hero"><div class="wrap">
-  <p class="kicker">ETH Zurich · Open-PDK Circuit Benchmark</p>
-  <h1>AMS Grand Challenges</h1>
-  <p class="lede">Open-ended, fundamental problems in analog and mixed-signal (AMS) circuit design: the testbench is fixed, <strong>only the black box is designed</strong>.</p>
-  <div class="stats">
-    <div class="stat"><b>{n_q}</b><span>runnable challenges</span></div>
-    <div class="stat"><b>{n_p}</b><span>open foundry PDKs</span></div>
-    <div class="stat"><b class="hl">{n_rec} / {n_q * n_p}</b><span>baselines beaten</span></div>
-    <div class="stat"><b>ngspice</b><span>reference simulator</span></div>
+  <div>
+    <h1>AMS Grand Challenges</h1>
+    <p class="lede">Open-ended, fundamental problems in analog and mixed-signal circuit design. The testbench is fixed, <strong>only the black box is designed</strong>.</p>
+    <p class="act"><a class="btn" href="{SUBMIT_ISSUE}" target="_blank" rel="noopener">Submit a circuit</a><a class="link" href="{SUBMIT_GUIDE}" target="_blank" rel="noopener">Submission guide</a></p>
   </div>
+  {hero}
 </div></section>
 
 <section class="blk" id="questions"><div class="wrap">
-  <div class="sec-h">
-    <div class="sec-h-l"><h2>Runnable challenges</h2><p>Top-3 ranking per PDK on ngspice. Baseline competes in the ranking until knocked out of top 3; every name links to its SPICE netlist.</p></div>
-    <div class="sec-actions">
-      <a class="btn-ghost" href="{SUBMIT_GUIDE}" target="_blank" rel="noopener">Submission guide</a>
-      <a class="btn-submit" href="{SUBMIT_ISSUE}" target="_blank" rel="noopener">Submit circuit</a>
-    </div>
+  <div class="hd">
+    <div><h2>Leaderboard</h2><p>The best three circuits of each challenge on each PDK, measured in ngspice. The baseline holds its place until three designs beat it.{room} Every name links to its netlist.</p></div>
+    <p class="score"><b>{n_rec} / {n_q * n_p}</b><span>baselines beaten</span></p>
   </div>
-  <div class="key">
-    <span class="key-item"><span class="key-ranks">{_trophy(1, "Gold")}{_trophy(2, "Silver")}{_trophy(3, "Bronze")}</span><span>Gold / Silver / Bronze podium — Baseline enters the ranking and drops out once 3+ designs beat it</span></span>
-  </div>
-  <div class="ov"><table>
-    <thead><tr><th>Challenge &amp; Goal</th>{"".join(pdk_hdrs)}</tr></thead>
+  {pick(b, pdks)}
+  <table class="ov">
+    <thead><tr><th>Challenge</th>{pdk_hdrs}</tr></thead>
     <tbody>{"".join(ov)}</tbody>
-  </table></div>
+  </table>
 </div></section>
 
-<section class="blk" id="agreement"><div class="wrap"><div class="duo">
-  <div><div class="sec-h"><div class="sec-h-l"><h2>How a challenge works</h2></div></div><div class="panel">
-  <div class="how">
-    <div class="step"><em>1</em><h3>The testbench is fixed</h3><p>Sources, loads, clocks and measurements are frozen. Your circuit plugs in as one <code>.subckt DUT</code> black box, built from legal open-PDK devices only.</p></div>
-    <div class="step"><em>2</em><h3>One topology, three PDKs</h3><p>The same circuit must work on SKY130, IHP SG13G2 and GF180MCU. Only the sizing may change.</p></div>
-    <div class="step"><em>3</em><h3>Push the physical figure of merit directly</h3><p>Circuits that pass every PVT, mismatch Monte Carlo and functional gate compete directly on the physical metric itself, evaluated in <code>ngspice</code>.</p></div>
-    <div class="step"><em>4</em><h3>Open submissions &amp; transparent attribution</h3><p>Anyone can submit three <code>.sp</code> netlists via the <a href="{SUBMIT_ISSUE}" target="_blank" rel="noopener">GitHub submission form</a> or a Pull Request (<a href="{SUBMIT_GUIDE}" target="_blank" rel="noopener">submission guide</a>). Every admitted design carries its <code>* Author:</code> name and links directly to its netlist.</p></div>
-  </div>
-  <pre class="sp-ex">* Challenge Q1 / Q2: folded-cascode OTA
-* Author: baseline   <span class="cm">; or AI agent / human designer name</span>
-.subckt DUT VSS INP INN OUT IB ... .ends DUT</pre>
-  </div></div>
-  {agreement(b, bases, zest, pdks)}
-</div></div></section>
-
 <section class="blk" id="details"><div class="wrap">
-  <div class="sec-h"><div class="sec-h-l"><h2>Challenges in detail</h2><p>Testbench, baseline and record schematics, ngspice FoM breakdown, side-by-side measurements and gates.</p></div></div>
+  <div class="hd"><div><h2>Circuits</h2><p>The record of each challenge with every device size, next to the baseline it beat.</p></div></div>
+  <nav class="tabs" aria-label="Challenge">{tabs}</nav>
   {details}
 </div></section>
 
-<section class="blk" id="open"><div class="wrap">
-  <div class="sec-h"><div class="sec-h-l"><h2>Open questions</h2><p>Fundamental architectural and theoretical problems, not yet runnable.</p></div></div>
-  <div class="open">{opens}</div>
+<section class="blk" id="how"><div class="wrap">
+  <div class="hd"><h2>How it works</h2></div>
+  <div class="four">
+    <div><h3>The testbench is fixed</h3><p>Sources, loads, clocks and measurements are frozen. Your circuit plugs in as one <code>.subckt DUT</code>, built from legal open-PDK devices only.</p></div>
+    <div><h3>One topology, three PDKs</h3><p>The same circuit must work on SKY130, IHP SG13G2 and GF180MCU. Only the sizing may change.</p></div>
+    <div><h3>The physics is the score</h3><p>Circuits that pass every PVT, mismatch Monte Carlo and functional gate compete directly on the physical figure of merit.</p></div>
+    <div><h3>Anyone can submit</h3><p>Send three netlists through the <a href="{SUBMIT_ISSUE}" target="_blank" rel="noopener">GitHub form</a> or a pull request (<a href="{SUBMIT_GUIDE}" target="_blank" rel="noopener">guide</a>). Every admitted design carries its author's name.</p></div>
+  </div>
+  <div class="try">
+    <div><p>A submission is one netlist per PDK</p><pre>* Author: your name   <span class="cm">; a person, a lab or an AI model</span>
+.subckt DUT VSS INP INN OUT IB ...
+...
+.ends DUT</pre></div>
+    <div><p>Check it before you send it, without a PDK or simulator</p><pre>git clone {GITHUB}
+cd ams-grand-challenges
+python3 sim/check_submission.py Q1 submissions/Q1-my-ota</pre></div>
+  </div>
 </div></section>
 
-<section class="blk" id="methods"><div class="wrap">
-  <div class="sec-h"><div class="sec-h-l"><h2>Methods and rules</h2></div></div>
-  <div class="panel">{methods}</div>
-</div></section>
+<section class="blk" id="methods"><div class="wrap"><div class="side">
+  <h2>Methods</h2>
+  <div>{methods}{agreement(b, bases, zest, pdks)}</div>
+</div></div></section>
 
-<section class="blk" id="citation"><div class="wrap">
-  <div class="sec-h"><div class="sec-h-l"><h2>Citation</h2><p>Zhishuai Zhang, Oscar Toomey, Taekwang Jang · ETH Zurich</p></div></div>
-  <div class="bib-box">
-    <button type="button" class="copy-btn" data-copy-bib>Copy</button>
+<section class="blk" id="open"><div class="wrap"><div class="side">
+  <div><h2>Open questions</h2><p style="margin-top:.4rem;color:var(--ink-2)">Fundamental problems that are not runnable yet.</p></div>
+  <div>{opens}</div>
+</div></div></section>
+
+<section class="blk" id="citation"><div class="wrap"><div class="side">
+  <div><h2>Citation</h2><p style="margin-top:.4rem;color:var(--ink-2)">Zhishuai Zhang, Oscar Toomey, Taekwang Jang<br>ETH Zurich</p></div>
+  <div class="bib">
+    <button type="button" class="copy" data-copy-bib>Copy</button>
     <pre id="bibtex-src">@misc{{zhang2026ams,
   title  = {{AMS Grand Challenges}},
   author = {{Zhang, Zhishuai and Toomey, Oscar and Jang, Taekwang}},
@@ -930,11 +862,11 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
   url    = {{https://grand-challenges.chip-arena.com}}
 }}</pre>
   </div>
-</div></section>
+</div></div></section>
 </main>
 
-<footer><div class="wrap"><span>AMS Grand Challenges · ETH Zurich · MIT License</span><span><a href="{SUBMIT_ISSUE}" target="_blank" rel="noopener">Submit circuit</a> · <a href="{SUBMIT_GUIDE}" target="_blank" rel="noopener">Contributing</a> · <a href="{GITHUB}" target="_blank" rel="noopener">GitHub</a> · <a href="classic/">Classic version</a></span></div></footer>
-<dialog class="lb"><header><b></b><button type="button" aria-label="Close">×</button></header><img alt=""></dialog>
+<footer><div class="wrap"><span>AMS Grand Challenges, ETH Zurich. MIT License.</span><nav><a href="{SUBMIT_ISSUE}" target="_blank" rel="noopener">Submit a circuit</a><a href="{SUBMIT_GUIDE}" target="_blank" rel="noopener">Contributing</a><a href="{GITHUB}" target="_blank" rel="noopener">GitHub</a><a href="classic/">Classic version</a></nav></div></footer>
+<dialog aria-label="Drawing"><div><b></b><button type="button">Close</button></div><img alt=""></dialog>
 {SCRIPT}
 </body>
 </html>
