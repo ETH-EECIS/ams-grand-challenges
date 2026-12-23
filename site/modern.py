@@ -47,7 +47,6 @@ REPEATED = {
     "Q6": (2,),
     "Q8": (0,),
 }
-HERO = ("sky130", "Q2")  # record drawn at the top of the page
 PDK_COLOR = {"sky130": ETH_BLUE, "ihp_sg13g2": ETH_RED, "gf180": ETH_GREY}
 
 # Model-family brand colours (readable on #ffffff pure white background)
@@ -152,17 +151,13 @@ th{font-weight:500;text-align:left}
 .btn{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 1.15rem;background:var(--accent);color:#fff;font-weight:600;white-space:nowrap}
 .btn:hover{background:var(--deep);text-decoration:none}
 
-/* opening: the black box opened; schematics are always black lines on white */
-.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:3rem;align-items:center;padding-top:1rem;padding-bottom:3.5rem}
+/* opening: what this is and how to take part, then straight to the leaderboard */
+.hero .wrap{padding-top:1.5rem;padding-bottom:2.75rem}
 h1{font-size:clamp(2.5rem,4.6vw,3.9rem);line-height:1;font-weight:700;letter-spacing:-.02em}
-.lede{margin-top:1.25rem;font-size:1.25rem;line-height:1.45;color:var(--ink-2);max-width:30em}
+.intro{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.5rem 3rem;margin-top:1.1rem}
+.lede{font-size:1.25rem;line-height:1.45;color:var(--ink-2);max-width:36em}
 .lede strong{color:var(--ink);font-weight:600}
-.act{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;margin-top:1.75rem}
-.box{display:block;background:#fff;border:2px solid var(--ink);padding:1.5rem 1.75rem 1.1rem}
-.box:hover{text-decoration:none}
-.box img{display:block;width:100%;height:auto;max-height:21rem;object-fit:contain}
-.box p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.1rem 1.5rem;margin-top:1rem;color:var(--ink-2);font-size:1rem}
-.box b{color:var(--brand,var(--ink));font-weight:600}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem}
 
 /* sections */
 .blk{padding-bottom:4.5rem}
@@ -307,7 +302,6 @@ dialog button{min-height:2.75rem;padding:0 1.1rem;border:0;background:var(--ink)
   .tabs a{padding-right:0;white-space:nowrap}
 }
 @media(max-width:1020px){
-  .hero .wrap{grid-template-columns:minmax(0,1fr);gap:2rem}
   .side{grid-template-columns:minmax(0,1fr)}
   .pick{display:flex}
   body[data-p="0"] :is(.c1,.c2),body[data-p="1"] :is(.c0,.c2),body[data-p="2"] :is(.c0,.c1){display:none}
@@ -319,8 +313,7 @@ dialog button{min-height:2.75rem;padding:0 1.1rem;border:0;background:var(--ink)
   body{font-size:16px}
   .wrap{padding:0 1.1rem}
   .top .wrap{gap:.9rem}
-  .hero .wrap{padding-bottom:2.5rem}
-  .box{padding:1rem 1rem .9rem}
+  .hero .wrap{padding-top:.75rem;padding-bottom:2.25rem}
   .blk{padding-bottom:3rem}
   .ov thead{display:none}
   .ov tbody td{display:block;border:0;padding:.35rem 0 .85rem}
@@ -760,19 +753,6 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
         for t, body in re.findall(r"<p[^>]*><strong>(.*?)</strong>(.*?)</p>", methods_html, re.S)
     )
 
-    hp, hq = HERO
-    hero_rec = current_record(records, hp, hq)
-    hero = ""
-    if hero_rec:
-        path = f"canvas/records/{hp}/{hq}.svg"
-        w, h = svg_size(path)
-        color = brand_color(hero_rec["author"])
-        hero = (
-            f'<a class="box" href="#{hq.lower()}"><img src="{path}" width="{w}" height="{h}" alt="Record circuit of {hq} on {P[hp].short_label}">'
-            f'<p><span>Inside the black box: {NAME[hq].lower()} record on {P[hp].short_label.split(" · ")[0]}</span>'
-            f'<b{f" style=\"--brand:{color}\"" if color else ""}>{html_mod.escape(hero_rec["author"])}</b></p></a>'
-        )
-
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -796,12 +776,11 @@ def render(b, bases, zest, meta, pdks, methods_html: str, open_html: str, record
 
 <main id="top">
 <section class="hero"><div class="wrap">
-  <div>
-    <h1>AMS Grand Challenges</h1>
+  <h1>AMS Grand Challenges</h1>
+  <div class="intro">
     <p class="lede">Open-ended, fundamental problems in analog and mixed-signal circuit design. The testbench is fixed, <strong>only the black box is designed</strong>.</p>
     <p class="act"><a class="btn" href="{SUBMIT_ISSUE}" target="_blank" rel="noopener">Submit a circuit</a><a class="link" href="{SUBMIT_GUIDE}" target="_blank" rel="noopener">Submission guide</a></p>
   </div>
-  {hero}
 </div></section>
 
 <section class="blk" id="questions"><div class="wrap">
