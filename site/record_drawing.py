@@ -285,8 +285,47 @@ def q8(s):
     s.w(("RF", "2"), ("R1S", "2"), (20, 140), (20, 240))
 
 
+def q4(s):
+    # PMOS-reservoir complementary current-reuse StrongARM comparator
+    s.rail(180, 1120, 100)
+    # Left: PMOS reservoir (CP, MRP) + complementary current-reuse input pair (MP1/MN1, MP2/MN2, MT)
+    s.dev("CP", 200, 140); s.dev("MRP", 310, 140, True)
+    s.w(("CP", "1"), (200, 100)); s.w(("MRP", "S"), (300, 100))
+    s.w(("MRP", "G"), (360, 140)); s.lab("MRP", "G", "CLK", 360, 140)
+    s.dev("MP1", 140, 230); s.dev("MN1", 140, 350); s.dev("MP2", 360, 230, True); s.dev("MN2", 360, 350, True)
+    s.dev("MT", 240, 430); s.gnd(250, 450)
+    s.w(("CP", "2"), ("MP1", "S"), (200, 180), (150, 180)); s.w(("CP", "2"), ("MRP", "D"), (200, 180), (300, 180))
+    s.w(("MRP", "D"), ("MP2", "S"), (300, 180), (350, 180))
+    s.w(("MP1", "D"), ("MN1", "D")); s.w(("MP2", "D"), ("MN2", "D"))
+    s.port("INP", "input", 70, 290); s.port("INN", "input", 430, 290, right=True); s.port("CLK", "input", 180, 430)
+    s.w(("INP", "P"), ("MP1", "G"), (100, 290), (100, 230)); s.w(("INP", "P"), ("MN1", "G"), (100, 290), (100, 350))
+    s.w(("INN", "P"), ("MP2", "G"), (400, 290), (400, 230)); s.w(("INN", "P"), ("MN2", "G"), (400, 290), (400, 350))
+    s.w(("MN1", "D"), (200, 290), (150, 290)); s.lab("MN1", "D", "p", 200, 290)
+    s.w(("MN2", "D"), (300, 290), (350, 290)); s.lab("MN2", "D", "q", 300, 290)
+    s.w(("MN1", "S"), ("MN2", "S"), (150, 390), (350, 390)); s.w(("MT", "D"), ("MN1", "S"), (250, 390), (150, 390))
+    s.w(("CLK", "P"), ("MT", "G"))
+    # Right: StrongARM regenerative latch (M5, M6, M3, M4) + reset switches (MS1..MS4)
+    s.port("OUTN", "output", 630, 190); s.port("OUTP", "output", 1050, 190, right=True)
+    s.dev("MS1", 570, 140); s.dev("M5", 730, 140, True); s.dev("M6", 950, 140); s.dev("MS2", 1110, 140, True)
+    s.dev("M3", 730, 240, True); s.dev("M4", 950, 240)
+    s.dev("MS3", 570, 310); s.dev("MS4", 1110, 310, True)
+    for n, x in (("MS1", 580), ("M5", 720), ("M6", 960), ("MS2", 1100)):
+        s.w((n, "S"), (x, 100))
+    s.vdd(580, 290); s.vdd(1100, 290)
+    for a, b in (("M5", "M3"), ("M6", "M4")):
+        s.w((a, "D"), (b, "D")); s.w((a, "G"), (b, "G"))
+    s.w(("MS1", "D"), ("M5", "D")); s.w(("MS2", "D"), ("M6", "D"))
+    s.w(("M3", "G"), ("M4", "D"), (750, 180), (960, 180)); s.w(("M4", "G"), ("M3", "D"), (930, 200), (720, 200))
+    s.w(("OUTN", "P"), ("M5", "D"), (720, 190)); s.w(("OUTP", "P"), ("M6", "D"), (960, 190))
+    s.w(("MS3", "D"), ("M3", "S"), (580, 350), (720, 350)); s.w(("MS4", "D"), ("M4", "S"), (1100, 350), (960, 350))
+    s.w(("M3", "S"), (760, 350), (720, 350)); s.lab("M3", "S", "p", 760, 350)
+    s.w(("M4", "S"), (920, 350), (960, 350)); s.lab("M4", "S", "q", 920, 350)
+    for n, x, y in (("MS1", 520, 140), ("MS2", 1160, 140), ("MS3", 520, 310), ("MS4", 1160, 310)):
+        s.w((n, "G"), (x, y)); s.lab(n, "G", "CLK", x, y)
+
+
 def layout(q, names):
-    return {"Q1": q1x, "Q2": q2p, "Q3": q3, "Q5": q5, "Q6": q6, "Q7": q6, "Q8": q8}[q]
+    return {"Q1": q1x, "Q2": q2p, "Q3": q3, "Q4": q4, "Q5": q5, "Q6": q6, "Q7": q6, "Q8": q8}[q]
 
 
 BASELINES = {"amp_sky130": ("sim/dut/amp_cr.sp", folded)}  # drawn here; shown without sizes, which differ per PDK

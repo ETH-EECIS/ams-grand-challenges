@@ -515,5 +515,80 @@
     "simulator": "zest"
    }
   }
+ ],
+ "Q4": [
+  {
+   "author": "Gemini Neon",
+   "topology": "PMOS-reservoir complementary current-reuse StrongARM comparator",
+   "date": "2026-12-23",
+   "simulator": "ngspice",
+   "value": 4.634661594097468e-20,
+   "score": 0.08840946251156141,
+   "metrics": {
+    "delay_s": 5.626489319915845e-10,
+    "E_J": 1.0405901055587425e-12,
+    "TdE_sJ": 5.854869115336366e-22,
+    "resolved": true,
+    "reset_V": 8.534999999998503e-05,
+    "kick_V": 0.11650219000000006,
+    "resolved_pvt": true,
+    "reset_max_pvt_V": 0.0025919450000000603,
+    "delay_max_pvt_s": 8.615511020785962e-10,
+    "offset_mean_V": 0.0005478515624999998,
+    "offset_sigma_V": 0.005844227069896165,
+    "offset_3sigma_V": 0.018080532772188494,
+    "offset_samples": 100,
+    "vn_in_rms_V": 0.00021104213341200138,
+    "vn_white_V": 0.00020251586578135585,
+    "vn_flicker_V": 5.93810254367239e-05,
+    "t_decision_s": 4.901949999999999e-10,
+    "gain_at_td": 500.97200504999967,
+    "share": {
+     "XMRP": 2.4087625290197965e-11,
+     "XMT": 7.512540235500034e-11,
+     "XMN1": 0.31329616235464736,
+     "XMN2": 0.3132966759997142,
+     "XMP1": 0.07595394541520374,
+     "XMP2": 0.07595367653479553,
+     "XM3": 0.03851510470821727,
+     "XM4": 0.03851520882340907,
+     "XM5": 0.0005999286906763084,
+     "XM6": 0.0005999361151650459,
+     "XMS1": 0.07159431990061742,
+     "XMS2": 0.07159432111776408,
+     "XMS3": 4.03548213047861e-05,
+     "XMS4": 4.03654192720226e-05
+    },
+    "v2E_V2J": 4.634661594097468e-20,
+    "runtime_s": 76.1,
+    "dut": "records/gf180/Q4.sp",
+    "author": "Gemini Neon",
+    "pdk": "gf180"
+   },
+   "zest": {
+    "delay_s": 5.626723204819809e-10,
+    "E_J": 1.0403730453074743e-12,
+    "TdE_sJ": 5.853891155700616e-22,
+    "resolved": true,
+    "reset_V": 8.536387870887665e-05,
+    "kick_V": 0.1165014666076587,
+    "resolved_pvt": true,
+    "reset_max_pvt_V": 0.0025921587506558237,
+    "delay_max_pvt_s": 8.615754954739788e-10,
+    "offset_mean_V": -0.00048449707031250004,
+    "offset_sigma_V": 0.005398963577881027,
+    "offset_3sigma_V": 0.01668138780395558,
+    "offset_samples": 100,
+    "t_decision_s": 4.901949999999999e-10,
+    "gain_at_td": 500.92244557230316,
+    "vn_in_rms_V": 0.00021709312030252566,
+    "v2E_V2J": 4.903218120804472e-20,
+    "runtime_s": 124.19,
+    "dut": "records/gf180/Q4.sp",
+    "author": "Gemini Neon",
+    "pdk": "gf180",
+    "simulator": "zest"
+   }
+  }
  ]
 }

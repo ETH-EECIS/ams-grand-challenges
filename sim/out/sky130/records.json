@@ -523,5 +523,80 @@
     "simulator": "zest"
    }
   }
+ ],
+ "Q4": [
+  {
+   "author": "Gemini Neon",
+   "topology": "PMOS-reservoir complementary current-reuse StrongARM comparator",
+   "date": "2026-12-23",
+   "simulator": "ngspice",
+   "value": 1.0556447714058254e-20,
+   "score": 0.10416306353403769,
+   "metrics": {
+    "delay_s": 4.770786200106221e-10,
+    "E_J": 2.1591581117838862e-13,
+    "TdE_sJ": 1.0300881723545969e-22,
+    "resolved": true,
+    "reset_V": 0.0001241499999999908,
+    "kick_V": 0.07614432400000004,
+    "resolved_pvt": true,
+    "reset_max_pvt_V": 0.0017116750000000377,
+    "delay_max_pvt_s": 6.898705880358706e-10,
+    "offset_mean_V": -6.188964843750004e-05,
+    "offset_sigma_V": 0.00357625182422144,
+    "offset_3sigma_V": 0.010790645121101821,
+    "offset_samples": 100,
+    "vn_in_rms_V": 0.00022111422211411894,
+    "vn_white_V": 0.00021451843649507118,
+    "vn_flicker_V": 5.360354115953578e-05,
+    "t_decision_s": 4.373637500000002e-10,
+    "gain_at_td": 500.81051336300015,
+    "share": {
+     "XMRP": 6.730010313728386e-13,
+     "XMT": 7.468734504474378e-13,
+     "XMN1": 0.3832676036548005,
+     "XMN2": 0.38326740638504825,
+     "XMP1": 0.038105845828582605,
+     "XMP2": 0.038105847435919375,
+     "XM3": 0.04117007020769054,
+     "XM4": 0.04117010735663686,
+     "XM5": 7.517533282321056e-05,
+     "XM6": 7.517545248563847e-05,
+     "XMS1": 0.03716305616019294,
+     "XMS2": 0.037163093142840026,
+     "XMS3": 0.000218310684745183,
+     "XMS4": 0.00021830835681514737
+    },
+    "v2E_V2J": 1.0556447714058254e-20,
+    "runtime_s": 330.4,
+    "dut": "records/sky130/Q4.sp",
+    "author": "Gemini Neon",
+    "pdk": "sky130"
+   },
+   "zest": {
+    "delay_s": 4.771208015435959e-10,
+    "E_J": 2.158703926077283e-13,
+    "TdE_sJ": 1.0299625475053006e-22,
+    "resolved": true,
+    "reset_V": 0.00012416950525254278,
+    "kick_V": 0.07615354565681842,
+    "resolved_pvt": true,
+    "reset_max_pvt_V": 0.0017121787009034086,
+    "delay_max_pvt_s": 6.899099376706531e-10,
+    "offset_mean_V": -0.00028161621093749994,
+    "offset_sigma_V": 0.003574444535803998,
+    "offset_3sigma_V": 0.011004949818349494,
+    "offset_samples": 100,
+    "t_decision_s": 4.374624999999998e-10,
+    "gain_at_td": 501.9028871640357,
+    "vn_in_rms_V": 0.00023963934101636482,
+    "v2E_V2J": 1.2396792007255897e-20,
+    "runtime_s": 399.71,
+    "dut": "records/sky130/Q4.sp",
+    "author": "Gemini Neon",
+    "pdk": "sky130",
+    "simulator": "zest"
+   }
+  }
  ]
 }
