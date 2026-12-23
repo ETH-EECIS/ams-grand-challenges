@@ -31,6 +31,31 @@ FAMILY = {
 }
 PDK_COLOR = {"sky130": ETH_BLUE, "ihp_sg13g2": ETH_RED, "gf180": ETH_GREY}
 
+# Model-family brand colours (readable on #ffffff pure white background)
+MODEL_BRANDS: tuple[tuple[tuple[str, ...], str], ...] = (
+    (("claude", "anthropic", "opus", "sonnet", "haiku"), "#C15F3C"),  # Anthropic terracotta
+    (("gemini", "google", "deepmind"), "#1A73E8"),                     # Google Gemini blue
+    (("gpt", "openai", "codex", "o1", "o3", "o4"), "#0F766E"),         # OpenAI teal
+    (("deepseek",), "#3B56E0"),                                        # DeepSeek cobalt
+    (("qwen", "alibaba"), "#615CED"),                                  # Qwen violet
+    (("llama", "meta"), "#0668E1"),                                    # Meta blue
+    (("mistral", "codestral"), "#D9531E"),                             # Mistral orange
+    (("grok", "xai"), "#111827"),                                      # xAI obsidian
+    (("kimi", "moonshot"), "#2563EB"),                                 # Moonshot blue
+)
+
+
+def brand_color(author: str) -> str:
+    """Return a model family's brand hex colour for an author name, or '' for default ink."""
+    low = author.strip().lower()
+    if not low or low == "baseline":
+        return ""
+    tokens = set(re.findall(r"[a-z0-9]+", low))
+    for keys, color in MODEL_BRANDS:
+        if any(k in tokens or (len(k) >= 4 and k in low) for k in keys):
+            return color
+    return ""
+
 # Clean single-line objectives aligned with the exact reported metric & unit
 OBJECTIVE = {
     "Q1": 'max <span class="m"><i>f</i><sub>u</sub>/<i>P</i></span>',
@@ -55,8 +80,8 @@ HOLDER_CSS = """/* classic page record/baseline cells */
 .was{font:500 .8rem/1.2 var(--sans);color:var(--ink-3);white-space:nowrap}
 .cs{display:flex;align-items:baseline;gap:.6rem;margin-top:.08rem;font:500 .8rem/1.35 var(--sans);color:var(--ink-3)}
 .z2{color:var(--ze)}
-.cs a.who,a.who{white-space:nowrap;font-weight:600;color:var(--ink);text-decoration:none}
-.who svg{margin-right:.3rem;vertical-align:-.12em;color:var(--accent)}
+.cs a.who,a.who{white-space:nowrap;font-weight:600;color:var(--brand,var(--ink));text-decoration:none}
+.who svg{margin-right:.3rem;vertical-align:-.12em;color:var(--brand,var(--accent))}
 .cs a.base,a.base{color:var(--ink-3);font-weight:500;text-decoration:none}
 a.who:hover,a.base:hover{text-decoration:underline;text-underline-offset:2px}
 [data-sim="both"] .n-ze,[data-sim="ngspice"] .n-ze,[data-sim="ngspice"] .z2,[data-sim="zest"] .n-ng,[data-sim="zest"] .z2{display:none}
@@ -177,15 +202,15 @@ table{border-collapse:collapse;width:100%}
 .ph{min-width:0;white-space:nowrap;color:var(--ink-2)}
 .ph a{text-decoration:none}
 .ph a:hover{text-decoration:underline;text-underline-offset:2px}
-.ph a.who{font-weight:600;color:var(--ink)}
+.ph a.who{font-weight:600;color:var(--brand,var(--ink))}
 .ph a.base{font-weight:500;color:var(--ink-3)}
 
-/* unified 14px size — distinguish beating records vs Baseline strictly by weight & colour */
-.pr.r1.is-rec .pv{font-weight:700;color:var(--accent)}
-.pr.r2.is-rec .pv,.pr.r3.is-rec .pv{font-weight:600;color:var(--ink)}
+/* unified 14px size — crisp dark numbers let each model's brand colour stand out cleanly */
+.pr.r1.is-rec .pv{font-weight:700;color:var(--ink)}
+.pr.r2.is-rec .pv,.pr.r3.is-rec .pv{font-weight:600;color:var(--ink-2)}
 .pr.r1.is-base .pv{font-weight:700;color:var(--ink)}
 .pr.r1.is-base .ph a.base{font-weight:600;color:var(--ink-2)}
-.pr.r2.is-base .pv,.pr.r3.is-base .pv{font-weight:500;color:var(--ink-2)}
+.pr.r2.is-base .pv,.pr.r3.is-base .pv{font-weight:500;color:var(--ink-3)}
 .pr.empty .pv{font-weight:400;color:#cbd5e1}
 
 /* how it works & simulator agreement */
@@ -252,7 +277,7 @@ table{border-collapse:collapse;width:100%}
 .fac tr.pod-first th,.fac tr.pod-first td{border-top:1.5px solid var(--line-2);padding-top:.56rem}
 .fac .pod-val{font:700 .875rem/1.25 var(--sans);color:var(--accent)}
 .fac .pod-by{display:block;margin-top:.1rem;font-size:.82rem;font-weight:500}
-.fac .pod-by a.who{font-weight:600;color:var(--ink);text-decoration:none}
+.fac .pod-by a.who{font-weight:600;color:var(--brand,var(--ink));text-decoration:none}
 .fac .pod-by a.base{color:var(--ink-3);text-decoration:none}
 .fac .pod-by a:hover{text-decoration:underline;text-underline-offset:2px}
 
@@ -265,7 +290,7 @@ table{border-collapse:collapse;width:100%}
 .rf-h label{padding:.36rem .74rem;border-radius:6px;font:600 .8rem/1 var(--sans);color:var(--ink-2);cursor:pointer;transition:background .14s,color .14s}
 .rf-p{display:none;padding:.8rem 1rem .95rem}
 .rf-p .rf-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .65rem;margin:0 0 .7rem;font-size:.875rem;color:var(--ink-2)}
-.rf-p .rf-meta a.who{font-weight:600;color:var(--ink);text-decoration:none}
+.rf-p .rf-meta a.who{font-weight:600;color:var(--brand,var(--ink));text-decoration:none}
 .rf-p .rf-meta a.who:hover{text-decoration:underline}
 .rf-p .rf-meta .rf-date{color:var(--ink-3);font-size:.8rem}
 .rf>input:nth-of-type(1):checked~.rf-p:nth-of-type(2){display:block}
@@ -294,8 +319,8 @@ table{border-collapse:collapse;width:100%}
 .meas tr:first-child th,.meas tr:first-child td{border-top:0}
 .meas tr.m-hd th{font-size:.76rem;font-weight:700;color:var(--ink-3);padding-top:0;padding-bottom:.34rem;border-bottom:1px solid var(--line);white-space:nowrap}
 .meas tr.m-hd th:nth-child(n+2){text-align:right;padding-right:0;padding-left:.5rem}
-.meas tr.m-hd th.col-rec{color:var(--accent)}
-.meas tr.m-hd th.col-rec a{color:var(--accent);text-decoration:none}
+.meas tr.m-hd th.col-rec{color:var(--brand,var(--accent))}
+.meas tr.m-hd th.col-rec a{color:var(--brand,var(--accent));text-decoration:none}
 .meas tr.m-hd th.col-rec a:hover{text-decoration:underline}
 .meas tbody th{font-weight:500;color:var(--ink-2);white-space:nowrap}
 .meas tbody td{text-align:right;font-weight:600;color:var(--ink);padding-right:0;padding-left:.5rem;white-space:nowrap}
@@ -403,13 +428,15 @@ def version_switch(current: str, to_modern: str, to_classic: str) -> str:
 
 
 def holder(author: str, rel_path: str, text: str | None = None, *, icon: bool = True) -> str:
-    """Link to a netlist: the name of a record holder, or a quiet `Baseline`."""
+    """Link to a netlist: the name of a record holder (in its model brand colour), or a quiet `Baseline`."""
     base = author.strip().lower() == "baseline"
     label = text or ("Baseline" if base else author)
     title = html_mod.escape(f"SPICE netlist by {author} ({rel_path})")
     mark = CUP if (icon and not base) else ""
+    color = "" if base else brand_color(author)
+    style = f' style="--brand:{color}"' if color else ""
     return (
-        f'<a class="{"base" if base else "who"}" href="{GITHUB_BLOB}/{rel_path}" target="_blank" rel="noopener" '
+        f'<a class="{"base" if base else "who"}"{style} href="{GITHUB_BLOB}/{rel_path}" target="_blank" rel="noopener" '
         f'title="{title}">{mark}{html_mod.escape(label)}</a>'
     )
 
@@ -708,9 +735,11 @@ def question(b, q, bases, meta, pdks, records) -> str:
         if rec:
             rec_url = f"{GITHUB_BLOB}/sim/records/{p}/{qid}.sp"
             rec_title = html_mod.escape(f"1st place by {rec['author']} (sim/records/{p}/{qid}.sp)")
+            bc = brand_color(rec["author"])
+            bstyle = f' style="--brand:{bc}"' if bc else ""
             m_head = (
                 f'<tr class="m-hd"><th>Metric</th><th>Baseline</th>'
-                f'<th class="col-rec"><a href="{rec_url}" target="_blank" rel="noopener" title="{rec_title}">{html_mod.escape(rec["author"])}</a></th></tr>'
+                f'<th class="col-rec"{bstyle}><a href="{rec_url}" target="_blank" rel="noopener" title="{rec_title}">{html_mod.escape(rec["author"])}</a></th></tr>'
             )
             mrows = "".join(
                 f'<tr><th>{lab}</th>'
