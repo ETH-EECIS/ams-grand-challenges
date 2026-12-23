@@ -6,6 +6,7 @@
         canvas apply actions.json                   # answer.icproj.json, answer.svg
         node grade.mjs answer.icproj.json reference.sp grade | tail -1 > grade.txt    # 1 = same circuit
     python3 record_drawing.py finish <workspace>    # writes the size under every device name
+                                                    # (one drawing: add its question, or its folder for a baseline)
     python3 record_drawing.py check                 # every record has a drawing with its netlist's sizes
 
 A layout below belongs to a topology. Devices, connections to check and sizes all come from
@@ -131,6 +132,7 @@ class Sheet:
         s.a.append(c)
     def lab(s, dev, pin, text, x, y): s.a += [{"kind": "add-label", "target": P(s.ref(dev), pin), "text": text, "position": {"x": x, "y": y}}]
     def label(s, name, x, y, anchor): s.lbl[name] = (x, y, anchor)
+    def name(s, dev, x, y): s.a.append({"kind": "move", "target": {"kind": "annotation", "id": f"instance-label-i-{dev.lower()}"}, "position": {"x": x, "y": y}})
     def done(s):
         assert s.used == set(s.d), set(s.d) ^ s.used
         return s.a + [{"kind": "apply-label-preset", "preset": "textbook"}]
@@ -399,11 +401,43 @@ def q1c(s):
         s.w((name, "G"), (x - 40, y)); s.lab(name, "G", g, x - 40, y)
 
 
+def miller2(s):
+    """Baseline of Q1c and Q2c: 2-stage fully-differential Miller OTA, both stages equalized while CLK is low."""
+    # clock inverter and the output equalizer it drives
+    s.port("CLK", "input", -200, 200); s.dev("MIP", -140, 160); s.dev("MIN", -140, 240); s.dev("MRST", -60, 200); s.vdd(-130, 140); s.gnd(-130, 260)
+    s.w(("MIP", "G"), ("MIN", "G")); s.w(("CLK", "P"), ("MIP", "G"), (-160, 200)); s.w(("MIP", "D"), ("MIN", "D")); s.w(("MRST", "G"), ("MIP", "D"), (-130, 200)); s.lab("MRST", "G", "ckb", -105, 192)
+    s.w(("MRST", "D"), (-50, 160)); s.lab("MRST", "D", "OUTP", -50, 160); s.w(("MRST", "S"), (-50, 240)); s.lab("MRST", "S", "OUTN", -50, 240)
+    # bias
+    s.dev("RB", -50, 360); s.dev("MBN", -60, 450); s.vdd(-50, 340); s.gnd(-50, 470); s.w(("RB", "2"), ("MBN", "D")); s.w(("MBN", "G"), ("MBN", "D"), (-100, 450), (-100, 410), (-50, 410))
+    s.w(("RB", "2"), (-10, 390), (-50, 390)); s.lab("RB", "2", "nb", -10, 390)
+    # first stage: resistive common-mode feedback on the loads, two switches between its outputs
+    s.rail(100, 700, 100); s.dev("MP1", 320, 140, True); s.dev("MP2", 480, 140); s.dev("R1A", 350, 200, rot=270); s.dev("R1B", 450, 200, rot=90)
+    s.dev("MEQP", 400, 260, rot=90); s.dev("MEQ", 400, 320, rot=270); s.dev("MN1", 300, 390); s.dev("MN2", 500, 390, True); s.dev("MT1", 390, 450); s.gnd(400, 470)
+    s.port("INP", "input", 280, 390); s.port("INN", "input", 520, 390, right=True)
+    s.w(("MP1", "D"), ("MN1", "D")); s.w(("MP2", "D"), ("MN2", "D")); s.w(("MP1", "G"), ("MP2", "G")); s.w(("R1A", "2"), ("R1B", "2")); s.w(("R1A", "2"), ("MP1", "G"), (400, 200), (400, 140))
+    s.w(("R1A", "1"), ("MP1", "D"), (310, 200)); s.w(("R1B", "1"), ("MP2", "D"), (490, 200))
+    s.w(("MEQP", "D"), ("MP1", "D"), (310, 270)); s.w(("MEQP", "S"), ("MP2", "D"), (490, 270)); s.w(("MEQ", "D"), ("MP1", "D"), (310, 310)); s.w(("MEQ", "S"), ("MP2", "D"), (490, 310))
+    s.w(("MEQP", "G"), (400, 220)); s.lab("MEQP", "G", "CLK", 400, 230); s.w(("MEQ", "G"), (400, 360)); s.lab("MEQ", "G", "ckb", 400, 360)
+    s.w(("MN1", "S"), ("MT1", "D"), (310, 420), (400, 420)); s.w(("MN2", "S"), ("MT1", "D"), (490, 420), (400, 420)); s.w(("MT1", "G"), (340, 450)); s.lab("MT1", "G", "nb", 340, 450)
+    # second stage of each half: Miller capacitor with nulling resistor, common mode sensed on cm2
+    for sx, i, j, o, ab in ((1, 1, 3, "OUTP", "A"), (-1, 2, 4, "OUTN", "B")):
+        X = lambda x: 400 + sx * (x - 400)
+        mp, mn, cm, rz, c, r, d = f"MP{j}", f"MN{j}", f"CM{i}", f"RZ{i}", f"C2{ab}", f"R2{ab}", f"MP{i}"
+        s.dev(mp, X(130), 140, sx > 0); s.dev(mn, X(130), 450, sx > 0); s.gnd(X(120), 470); s.w((mp, "D"), (mn, "D")); s.w((mp, "G"), (d, "D"), (X(180), 140), (X(180), 180), (X(310), 180))
+        s.dev(cm, X(170), 240, rot=270 if sx > 0 else 90); s.dev(rz, X(240), 240, rot=270 if sx > 0 else 90)
+        s.w((cm, "1"), (mp, "D"), (X(120), 240)); s.w((cm, "2"), (rz, "1")); s.w((rz, "2"), (d, "D"), (X(310), 240))
+        s.port(o, "output", X(80), 270, right=sx < 0); s.w((o, "P"), (mp, "D"), (X(120), 270))
+        s.dev(c, X(160), 350); s.dev(r, X(220), 350); s.w((c, "1"), (mp, "D"), (X(160), 300), (X(120), 300)); s.w((r, "1"), (c, "1"), (X(220), 300), (X(160), 300))
+        s.w((c, "2"), (mn, "G"), (X(160), 450)); s.w((r, "2"), (mn, "G"), (X(220), 450)); s.w((r, "2"), (X(250), 450), (X(220), 450)); s.lab(r, "2", "cm2", X(250), 450)
+        for n, x in ((mp, X(120)), (d, X(310))): s.w((n, "S"), (x, 100))
+    for n, x, y in (("R1B", 450, 186), ("RZ2", 560, 226), ("CM2", 630, 223), ("MEQP", 355, 258), ("MEQ", 355, 335), ("C2B", 600, 355), ("R2B", 540, 355)): s.name(n, x, y)
+
+
 def layout(q, names):
     return {"Q1": q1x, "Q1c": q1c, "Q2": q2p, "Q2c": q1c, "Q3": q3, "Q4": q4, "Q5": q5, "Q6": q6, "Q7": q6, "Q8": q8}[q]
 
 
-BASELINES = {"amp_sky130": ("sim/dut/amp_cr.sp", folded)}  # drawn here; shown without sizes, which differ per PDK
+BASELINES = {"amp_sky130": ("sim/dut/amp_cr.sp", folded), "amp_clk_sky130": ("sim/dut/amp_clk_cr.sp", miller2)}  # drawn here; shown without sizes, which differ per PDK
 
 
 def records():
@@ -448,6 +482,12 @@ LABEL = r'(<text data-object-id="instance-label-i-{}"[^>]*?) x="([^"]*)" y="([^"
 SIZE = '<text data-size-of="{}" x="{:g}" y="{:g}" text-anchor="{}" font-size="11.8" fill="#215CAF" style="font-style:normal;font-weight:600">{}</text>'
 
 
+def trim(svg, w=0):
+    """The drawing with a narrower margin, at least w wide before that."""
+    x0, y0, w0, h = (float(v) for v in re.search(r'viewBox="([^"]*)"', svg)[1].split())
+    return re.sub(r'viewBox="[^"]*"', f'viewBox="{x0 + 22:g} {y0 + 24:g} {max(w, w0) - 44:g} {h - 48:g}"', svg, count=1)
+
+
 def finish(ws, only_q=None):
     """Write the size of every device under its name and store the drawing with the hash of its netlist."""
     for p, q, f in records():
@@ -472,22 +512,21 @@ def finish(ws, only_q=None):
             name = f'{m[1]} x="{lx:g}" y="{ly:g}" text-anchor="{anchor}"{m[5]}'
             svg = svg[: m.start()] + name + SIZE.format(x.name, sx, sy, anchor, x.size) + svg[m.end():]
         svg = svg.replace("<svg ", f'<svg data-netlist="{sha}" ', 1).replace(">DUT</title>", f">{q} record circuit, {p}</title>", 1)
-        x0, y0, w, h = (float(v) for v in re.search(r'viewBox="([^"]*)"', svg)[1].split())
+        x0 = float(re.search(r'viewBox="(\S+)', svg)[1])
         ends = [float(x) + 6.8 * len(t) for x, t in re.findall(r'<text data-size-of="[^"]*" x="([^"]*)" y="[^"]*" text-anchor="start"[^>]*>([^<]*)<', svg)]
-        w = max(w, max(ends, default=0) + 30 - x0)
-        svg = re.sub(r'viewBox="[^"]*"', f'viewBox="{x0 + 22:g} {y0 + 24:g} {w - 44:g} {h - 48:g}"', svg, count=1)   # narrower margin
+        svg = trim(svg, max(ends, default=0) + 30 - x0)
         out = OUT / p / f"{q}.svg"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(svg)
         print(out.relative_to(ROOT))
-    if only_q:
-        return
     for name, (path, _) in BASELINES.items():
+        if only_q and name != only_q:
+            continue
         pins, devs, _sha = circuit(ROOT / path)
         d = Path(ws) / f"baseline-{name}"
         assert (d / "reference.sp").read_text() == reference("baseline", name, pins, devs), f"{d.name}: drawn for another netlist"
         assert (d / "grade.txt").read_text().strip() == "1", f"{d.name}: the drawing is not the baseline"
-        (ROOT / "site/canvas" / name / "cell-DUT.svg").write_text((d / "answer.svg").read_text())
+        (ROOT / "site/canvas" / name / "cell-DUT.svg").write_text(trim((d / "answer.svg").read_text()))
         print(f"site/canvas/{name}/cell-DUT.svg")
 
 
