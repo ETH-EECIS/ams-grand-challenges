@@ -324,8 +324,83 @@ def q4(s):
         s.w((n, "G"), (x, y)); s.lab(n, "G", "CLK", x, y)
 
 
+def q1c(s):
+    # 2-stage dual-reservoir dynamic floating-inverter amplifier (Q1c & Q2c)
+    s.rail(330, 900, 80)
+    # Block A: 2-stage non-overlapping clock buffer (CLK -> ckb -> ckd)
+    s.port("CLK", "input", 20, 290)
+    s.dev("MIP1", 100, 230); s.dev("MIN1", 100, 350); s.dev("MIP2", 190, 230); s.dev("MIN2", 190, 350)
+    s.vdd(110, 210); s.vdd(200, 210); s.gnd(110, 370); s.gnd(200, 370)
+    s.w(("CLK", "P"), ("MIP1", "G"), (60, 290), (60, 230)); s.w(("CLK", "P"), ("MIN1", "G"), (60, 290), (60, 350))
+    s.w(("MIP1", "D"), ("MIN1", "D"))
+    s.w(("MIP1", "D"), ("MIP2", "G"), (110, 290), (150, 290), (150, 230)); s.w(("MIP1", "D"), ("MIN2", "G"), (110, 290), (150, 290), (150, 350))
+    s.lab("MIP1", "D", "ckb", 135, 275)
+    s.w(("MIP2", "D"), ("MIN2", "D")); s.w(("MIP2", "D"), (240, 290), (200, 290)); s.lab("MIP2", "D", "ckd", 240, 290)
+
+    # Block B: Stage-1 floating reservoir + complementary diff pair (INP -> n1n, INN -> n1p)
+    s.dev("MPR1", 340, 120); s.dev("CR1", 350, 300); s.dev("MNR1", 340, 500)
+    s.label("CR1", 332, 294, "end")
+    s.w(("MPR1", "S"), (350, 80)); s.gnd(350, 520)
+    s.w(("MPR1", "G"), (290, 120)); s.lab("MPR1", "G", "CLK", 290, 120)
+    s.w(("MNR1", "G"), (290, 500)); s.lab("MNR1", "G", "ckb", 290, 500)
+    s.w(("MPR1", "D"), ("CR1", "1")); s.w(("CR1", "2"), ("MNR1", "D"))
+    s.dev("MPE1", 560, 180); s.dev("MNE1", 560, 430)
+    s.w(("MPE1", "S"), ("MPR1", "D"), (570, 150), (350, 150)); s.w(("MPE1", "G"), (500, 180)); s.lab("MPE1", "G", "ckb", 500, 180)
+    s.w(("MNE1", "S"), ("MNR1", "D"), (570, 460), (350, 460)); s.w(("MNE1", "G"), (500, 430)); s.lab("MNE1", "G", "ckd", 500, 430)
+    s.dev("MP1", 470, 250); s.dev("MN1", 470, 350); s.dev("MP2", 670, 250, True); s.dev("MN2", 670, 350, True)
+    s.w(("MPE1", "D"), ("MP1", "S"), (570, 210), (480, 210)); s.w(("MPE1", "D"), ("MP2", "S"), (570, 210), (660, 210))
+    s.w(("MNE1", "D"), ("MN1", "S"), (570, 390), (480, 390)); s.w(("MNE1", "D"), ("MN2", "S"), (570, 390), (660, 390))
+    s.w(("MP1", "D"), ("MN1", "D")); s.w(("MP2", "D"), ("MN2", "D"))
+    s.port("INP", "input", 400, 300); s.port("INN", "input", 740, 300, right=True)
+    s.w(("INP", "P"), ("MP1", "G"), (430, 300), (430, 250)); s.w(("INP", "P"), ("MN1", "G"), (430, 300), (430, 350))
+    s.w(("INN", "P"), ("MP2", "G"), (710, 300), (710, 250)); s.w(("INN", "P"), ("MN2", "G"), (710, 300), (710, 350))
+    s.w(("MN1", "D"), (530, 300), (480, 300)); s.lab("MN1", "D", "n1n", 530, 300)
+    s.w(("MN2", "D"), (610, 300), (660, 300)); s.lab("MN2", "D", "n1p", 610, 300)
+
+    # Block C: Stage-2 floating reservoir + complementary diff pair (n1n -> OUTP, n1p -> OUTN)
+    s.dev("MPR2", 870, 120); s.dev("CR2", 880, 300); s.dev("MNR2", 870, 500)
+    s.label("CR2", 862, 294, "end")
+    s.w(("MPR2", "S"), (880, 80)); s.gnd(880, 520)
+    s.w(("MPR2", "G"), (820, 120)); s.lab("MPR2", "G", "CLK", 820, 120)
+    s.w(("MNR2", "G"), (820, 500)); s.lab("MNR2", "G", "ckb", 820, 500)
+    s.w(("MPR2", "D"), ("CR2", "1")); s.w(("CR2", "2"), ("MNR2", "D"))
+    s.dev("MPE2", 1110, 180); s.dev("MNE2", 1110, 430)
+    s.w(("MPE2", "S"), ("MPR2", "D"), (1120, 150), (880, 150)); s.w(("MPE2", "G"), (1050, 180)); s.lab("MPE2", "G", "ckb", 1050, 180)
+    s.w(("MNE2", "S"), ("MNR2", "D"), (1120, 460), (880, 460)); s.w(("MNE2", "G"), (1050, 430)); s.lab("MNE2", "G", "ckd", 1050, 430)
+    s.dev("MP3", 980, 250); s.dev("MN3", 980, 350); s.dev("MP4", 1260, 250, True); s.dev("MN4", 1260, 350, True)
+    s.w(("MPE2", "D"), ("MP3", "S"), (1120, 210), (990, 210)); s.w(("MPE2", "D"), ("MP4", "S"), (1120, 210), (1250, 210))
+    s.w(("MNE2", "D"), ("MN3", "S"), (1120, 390), (990, 390)); s.w(("MNE2", "D"), ("MN4", "S"), (1120, 390), (1250, 390))
+    s.w(("MP3", "D"), ("MN3", "D")); s.w(("MP4", "D"), ("MN4", "D"))
+    s.w(("MP3", "G"), ("MN3", "G"), (940, 250), (940, 350)); s.w(("MP3", "G"), (910, 300), (940, 250), (940, 300)); s.lab("MP3", "G", "n1n", 910, 300)
+    s.w(("MP4", "G"), ("MN4", "G"), (1300, 250), (1300, 350)); s.w(("MP4", "G"), (1330, 300), (1300, 250), (1300, 300)); s.lab("MP4", "G", "n1p", 1330, 300)
+    s.port("OUTP", "output", 1040, 300, right=True); s.port("OUTN", "output", 1200, 300)
+    s.w(("OUTP", "P"), ("MN3", "D"), (990, 300)); s.w(("OUTN", "P"), ("MN4", "D"), (1250, 300))
+
+    # Block D: Miller compensation + Phase-1 differential equalization & auto-zero CM reset
+    s.dev("CM1", 1470, 130, rot=90); s.dev("RZ1", 1590, 130, rot=90)
+    s.w(("CM1", "2"), (1410, 130)); s.lab("CM1", "2", "OUTP", 1410, 130)
+    s.w(("CM1", "1"), ("RZ1", "2")); s.w(("RZ1", "1"), (1650, 130)); s.lab("RZ1", "1", "n1n", 1650, 130)
+    s.dev("CM2", 1470, 210, rot=90); s.dev("RZ2", 1590, 210, rot=90)
+    s.w(("CM2", "2"), (1410, 210)); s.lab("CM2", "2", "OUTN", 1410, 210)
+    s.w(("CM2", "1"), ("RZ2", "2")); s.w(("RZ2", "1"), (1650, 210)); s.lab("RZ2", "1", "n1p", 1650, 210)
+    # 6 reset switches in 2x3 grid
+    for name, x, y, top, g, bot, is_p in (
+        ("MEQ",  1430, 330, "n1n",  "ckb", "n1p",  False),
+        ("MEQ1", 1560, 330, "INP",  "CLK", "n1n",  True),
+        ("MEQ2", 1690, 330, "INN",  "CLK", "n1p",  True),
+        ("MRST", 1430, 470, "OUTP", "ckb", "OUTN", False),
+        ("MR1",  1560, 470, "INP",  "CLK", "OUTN", True),
+        ("MR2",  1690, 470, "INN",  "CLK", "OUTP", True),
+    ):
+        s.dev(name, x, y)
+        p_top, p_bot = ("S", "D") if is_p else ("D", "S")
+        s.w((name, p_top), (x + 10, y - 40)); s.lab(name, p_top, top, x + 10, y - 40)
+        s.w((name, p_bot), (x + 10, y + 40)); s.lab(name, p_bot, bot, x + 10, y + 40)
+        s.w((name, "G"), (x - 40, y)); s.lab(name, "G", g, x - 40, y)
+
+
 def layout(q, names):
-    return {"Q1": q1x, "Q2": q2p, "Q3": q3, "Q4": q4, "Q5": q5, "Q6": q6, "Q7": q6, "Q8": q8}[q]
+    return {"Q1": q1x, "Q1c": q1c, "Q2": q2p, "Q2c": q1c, "Q3": q3, "Q4": q4, "Q5": q5, "Q6": q6, "Q7": q6, "Q8": q8}[q]
 
 
 BASELINES = {"amp_sky130": ("sim/dut/amp_cr.sp", folded)}  # drawn here; shown without sizes, which differ per PDK
